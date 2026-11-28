@@ -55,8 +55,8 @@ export const DEFAULT_TRACK = 'music-theme-menu';
  *
  * 1 is the family and the rent notice, 2 and 3 are the interview and the
  * negotiation - both pressure scenes - 4 is the workshop floor in the city,
- * 5 and 6 are the invitation and the lesson, which are warm rather than tense,
- * and 7 is the race itself.
+ * 5 is the invitation, warm rather than tense, 6 is the night before the race
+ * by the river, quiet and emotional, and 7 is race day itself.
  */
 export const TRACK_FOR_CHAPTER = {
   1: 'music-story-family',
@@ -64,8 +64,8 @@ export const TRACK_FOR_CHAPTER = {
   3: 'music-story-tension',
   4: 'music-story-city',
   5: 'music-theme-menu',
-  6: 'music-theme-menu',
-  7: 'music-race',
+  6: 'music-story-river',
+  7: 'music-story-raceday',
 };
 
 /** The track for a chapter, falling back to the city bed for chapters 8-10. */
@@ -93,11 +93,13 @@ export const AMBIENCE_FOR_TRACK = {
   'music-story-family': 'home-ambience',
   'music-story-city': 'city-ambience',
   'music-story-tension': 'city-ambience',
+  'music-story-river': 'river-ambience',
+  'music-story-raceday': 'pit-lane-ambience',
   'music-race': 'pit-lane-ambience',
 };
 
 /** Every ambience slot, so they can all be stopped as one group. */
-export const AMBIENCE_SLOTS = ['city-ambience', 'home-ambience', 'workshop-ambience', 'pit-lane-ambience', 'forest-birds'];
+export const AMBIENCE_SLOTS = ['city-ambience', 'home-ambience', 'workshop-ambience', 'pit-lane-ambience', 'forest-birds', 'river-ambience', 'night-ambience'];
 
 /**
  * Story scenes name their own bed (`story:ambience` with the scene kind), which
@@ -112,6 +114,8 @@ export const AMBIENCE_FOR_STORY = {
   workshop: 'workshop-ambience',
   circuit: 'pit-lane-ambience',
   pit: 'pit-lane-ambience',
+  river: 'river-ambience',
+  night: 'night-ambience',
 };
 
 /**

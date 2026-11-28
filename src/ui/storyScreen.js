@@ -149,6 +149,8 @@ export function buildStoryScreen(config) {
       workshop: 'The workshop floor: an impact wrench, metal being set down, a radio.',
       circuit: 'The Vettaru circuit: one car far away, then the air changing as it passes.',
       pit: 'The paddock behind the pit lane, before the heat. A generator running.',
+      river: 'Night by the river. Low water over stones, and nothing else.',
+      night: 'Night streets on the walk home. Wind, distant crickets, quiet houses.',
     }[kind] ?? '';
   }
 
@@ -173,7 +175,11 @@ export function buildStoryScreen(config) {
     ambienceEl.hidden = !ambienceLine(node.ambience);
 
     if (node.ambience) bus.emit('story:ambience', { ambience: node.ambience });
-    if (node.sfx) audio?.play(node.sfx, { group: 'sfx', volume: 0.7 });
+    if (node.sfx) {
+      // A node may stack several cues (the lights: heartbeat plus ticks).
+      const cues = Array.isArray(node.sfx) ? node.sfx : [node.sfx];
+      for (const cue of cues) audio?.play(cue, { group: 'sfx', volume: 0.7 });
+    }
     if (node.music) audio?.play(node.music, { group: 'music', volume: 0.55 });
 
     switch (node.kind) {
@@ -277,7 +283,13 @@ export function buildStoryScreen(config) {
         makeButton({
           label: `Start chapter ${nextChapter}`,
           className: 'ui-button-primary',
-          onActivate: () => screens.openStory(nextChapter),
+          // A soft whoosh carries the player across the chapter break, the way
+          // a film carries a scene change. The next screen's own music and
+          // ambience take over from there.
+          onActivate: () => {
+            audio?.play('transition-whoosh', { group: 'sfx', volume: 0.6 });
+            screens.openStory(nextChapter);
+          },
         })
       );
     }

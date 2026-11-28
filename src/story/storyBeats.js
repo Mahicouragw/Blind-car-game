@@ -2,7 +2,7 @@
  * Narrator/character beat splits for mixed story nodes.
  *
  * Most story nodes are already single-voiced: scene nodes belong to the
- * narrator and dialogue nodes belong to one character. Thirty-two nodes mix
+ * narrator and dialogue nodes belong to one character. Twenty-six nodes mix
  * both in one text ("She closes the folder. I am going to make you an
  * offer..."), and a single recording can only speak them in one voice. Those
  * nodes are split here into ordered beats so the narrator speaks only scene,
@@ -169,38 +169,6 @@ export const STORY_BEATS = {
   ch5_leela: [
     { speaker: null, text: 'A woman in a white shirt with a radio comes over. Joseph introduces you and she does not look at Joseph while she does it, she looks at you, which is a thing you notice. She says:' },
     { speaker: 'Ms. Leela Varma, race official', text: 'Leela Varma, I run club days. You are not driving today unless you have done the induction, and the induction is not a form, it is thirty minutes of me explaining how not to hurt yourself. Are you here to watch or to learn?' },
-  ],
-  ch6_confident: [
-    { speaker: 'Ms. Leela Varma, race official', text: 'Right.' },
-    { speaker: null, text: 'She has a clipboard but she does not write on it.' },
-    { speaker: 'Ms. Leela Varma, race official', text: 'You accelerated, you let go and coasted, you tapped twice and braked while moving, you steered gradually without the car jumping sideways, and you asked for a U-turn and the car actually turned around under its own steering instead of being picked up and dropped. That is the whole of it. That is driving.' },
-  ],
-  ch6_mithin_helmet: [
-    { speaker: null, text: 'Mithin takes the helmet back off you and looks at it as though checking for damage, and then, still not looking at you, he says:' },
-    { speaker: 'Mithin', text: 'there is a beginner race in two weeks. Two laps. Joseph has already put your name down, which is typical of Joseph.' },
-    { speaker: null, text: 'He puts the helmet in the bag.' },
-    { speaker: 'Mithin', text: 'I will be there. I am not racing. I am holding the bag.' },
-  ],
-  ch7_joseph_words: [
-    { speaker: 'Joseph', text: 'Listen. There are two of them out there and both of them have done this before and neither of them is fast.' },
-    { speaker: null, text: 'He crouches down by the front wheel.' },
-    { speaker: 'Joseph', text: 'Do not try to win it in the first corner. You will lose it in the first corner if you try to win it in the first corner. Brake early. You can always take the throttle back on and you cannot take the wall back off.' },
-  ],
-  ch7_mithin_bag: [
-    { speaker: 'Mithin', text: 'He is right and he will say it four more times.' },
-    { speaker: null, text: 'Mithin holds up the helmet.' },
-    { speaker: 'Mithin', text: 'Your radio is not working, so if you need anything, stop. Stopping is allowed. Everybody on this circuit would rather you stopped than guessed.' },
-    { speaker: null, text: 'Then, quietly, so that Joseph does not hear it:' },
-    { speaker: 'Mithin', text: 'I have put your name on the entry as well. You are third on the grid.' },
-  ],
-  ch7_answer_corners: [
-    { speaker: 'Ms. Leela Varma, race official', text: 'Turn eleven, the last one, because it puts you onto the straight and the straight is where everything you got wrong earlier gets counted. But if you want the honest answer, it is the U-turn at four, because that is where new drivers run wide and end up in the gravel with the race over and their dignity in the boot.' },
-    { speaker: null, text: 'She hands you the helmet.' },
-    { speaker: 'Ms. Leela Varma, race official', text: 'Brake before it, not during it.' },
-  ],
-  ch7_lost: [
-    { speaker: null, text: 'You finish third, last of the finishers. Nothing is broken and nobody is angry and the race happened exactly as it should have, which is that you lost it. Mithin has the helmet bag open and does not comment. Joseph says, later, in the car park:' },
-    { speaker: 'Joseph', text: 'right, now you know what it feels like. Come back in two weeks and lose it slightly less.' },
   ],
 };
 
