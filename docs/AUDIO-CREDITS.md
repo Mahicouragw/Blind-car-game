@@ -1,11 +1,11 @@
 # Audio credits, licences and honest gaps
 
-**269 sound files, 48.6 MB.** Every one is a real *file* that the game plays back;
+**275 sound files.** Every one is a real *file* that the game plays back;
 there is no oscillator, no generated noise buffer and no synthesised tone
 anywhere in this project's audio *code* — `src/core/audio.js` only ever plays
 files.
 
-The files have three provenances, and this document records each:
+The files have four provenances, and this document records each:
 
 1. **75 third-party recordings** (21.8 MB): 69 short effects and stingers
    (0.8 MB, all CC0 Kenney) plus **six full-length music beds (21.0 MB)**,
@@ -19,18 +19,26 @@ The files have three provenances, and this document records each:
    synthesised sound effect ships**: the eleven synthesised `.wav` fills this
    project once carried were deleted and replaced by these recordings. See
    [Field recordings (CC0)](#field-recordings-cc0) below.
-3. **178 AI voice clips** (12.1 MB): ten short spoken cues plus one hundred and
-   sixty-eight recorded story-dialogue files (fifty-nine whole-node recordings, one hundred
-   and two beat recordings — fifty-six character beats and forty-six narrator beats — and the
-   seven interview questions, covering chapters 1 to 7 apart from the dynamic salary line and
-   the unspoken tutorial/race handoffs), all generated as
-   `.mp3` files and preferred over device speech synthesis whenever the line
-   is one of them. These are the ONLY generated audio in the project (AI voices
-   are allowed). See [AI voice clips](#ai-voice-clips) and
+3. **170 AI voice clips**: ten short spoken cues plus one hundred and
+   sixty recorded story-dialogue files (seventy-one whole-node recordings, eighty-two
+   beat recordings — forty-four character beats and thirty-eight narrator beats — and the
+   seven interview questions, covering chapters 1 to 7 apart from the dynamic salary line),
+   all generated as `.mp3` files and preferred over device speech synthesis whenever the line
+   is one of them. See [AI voice clips](#ai-voice-clips) and
    [Recorded story dialogue](#recorded-story-dialogue-ai-character-voices) below.
+4. **14 crafted cinematic beds and effects** (river water, night wind, a heartbeat,
+   a stone splash, two story music beds, a transition whoosh, a tension riser,
+   an epic braam, a soft downlifter, a thunderous impact, countdown ticks,
+   a triumph swell and war drums), rendered deterministically by
+   `scripts/render-cinematic-audio.mjs` into `.wav` files. The game's owner
+   explicitly approved crafted audio for chapters 6 and 7 after real CC0
+   recordings of these beds proved unreachable from the build environment; the
+   files are original, licence-clean by construction, and swappable one-for-one
+   for real field recordings later with no code change. See
+   [Crafted cinematic audio](#crafted-cinematic-audio) below.
 
-There is no AI-generated music, no AI-generated sound effect and no placeholder
-beep. Nothing is hotlinked; nothing is synthesised in the browser.
+There is no placeholder beep. Nothing is hotlinked; nothing is synthesised in
+the browser — even the crafted beds ship as rendered files.
 
 ---
 
@@ -133,7 +141,7 @@ incorrect, level up, race win and lose, and chapter completion.
 speed), `glass-light`, `generic-light`, `bell-heavy`, `footstep-concrete-0`,
 `footstep-concrete-1`, `footstep-grass-0`, `footstep-wood-0`
 
-### `scene/` — 21 files
+### `scene/` — 33 files
 
 Short Kenney CC0 one-shots: `door-open`, `door-close`, `coins`, `coins-2`,
 `workshop-chop`, `creak`, `cloth`, `metal-click`, `metal-latch`, `bag-drop`,
@@ -143,15 +151,22 @@ Field-recorded CC0 beds and weather (lazy-loaded): `crowd-cheer.mp3`,
 `city-ambience.mp3`, `home-ambience.mp3`, `workshop-ambience.mp3`,
 `pit-lane-ambience.mp3`, `rain.mp3`, `wiper.mp3`.
 
-### `music/` — 15 files
+Crafted in-repo beds and effects (lazy-loaded, `.wav`, rendered by
+`scripts/render-cinematic-audio.mjs`): `river-ambience`, `night-ambience`,
+`heartbeat`, `water-splash`, `transition-whoosh`, `cinematic-riser`,
+`cinematic-braam`, `cinematic-down`, `cinematic-impact`,
+`cinematic-ticks`, `cinematic-triumph`, `cinematic-drums`.
+
+### `music/` — 17 files
 
 Nine short stingers, all CC0 Kenney: `stinger-warm`, `stinger-bright`,
 `stinger-light`, `stinger-hit`, `stinger-retro`, `achievement`, `three-tone`,
 `high-up`, `high-down`.
 
-Six full-length music beds, licensed individually — see the next section:
-`theme-menu`, `story-city`, `story-family`, `story-tension`, `race`,
-`results-fanfare`.
+Eight full-length music beds — six licensed individually (see the next
+section) plus two crafted in-repo originals: `theme-menu`, `story-city`,
+`story-family`, `story-tension`, `race`, `results-fanfare`, `story-river`,
+`story-raceday`.
 
 ---
 
@@ -323,9 +338,9 @@ voice asset and no third-party licence applies.
 
 ## Recorded story dialogue (AI character voices)
 
-Chapters 1 to 7 are recorded with AI character voices: fifty-nine single-voice nodes
-as one file per node, plus one hundred and two beats as one file per beat
-(fifty-six character beats and forty-six narrator beats)
+Chapters 1 to 7 are recorded with AI character voices: seventy-one single-voice nodes
+as one file per node, plus eighty-two beats as one file per beat
+(forty-four character beats and thirty-eight narrator beats)
 (`<nodeId>_b<N>`, played in sequence with a short pause wherever the voice
 changes), plus the seven interview questions, all in `assets/audio/story/` and
 played by `src/story/storyVoice.js` instead of device speech synthesis. Women are voiced by women and men by men;
@@ -382,16 +397,28 @@ the in-game Audio and credits screen.
 | `story/ch5_controls_settings.mp3` | Leela | ch5_controls_settings |
 | `story/ch5_questions.mp3` | Leela | ch5_questions |
 | `story/ch5_end.mp3` | Narrator | ch5_end |
-| `story/ch6_briefing.mp3` | Leela | ch6_briefing |
-| `story/ch6_more_practice.mp3` | Leela | ch6_more_practice |
+| `story/ch6_river.mp3` | Narrator | ch6_river |
+| `story/ch6_joseph_river.mp3` | Joseph | ch6_joseph_river |
+| `story/ch6_joseph_fear.mp3` | Joseph | ch6_joseph_fear |
+| `story/ch6_joseph_first.mp3` | Joseph | ch6_joseph_first |
+| `story/ch6_silence.mp3` | Narrator | ch6_silence |
+| `story/ch6_walk_home.mp3` | Narrator | ch6_walk_home |
+| `story/ch6_morning_call.mp3` | Leela | ch6_morning_call |
 | `story/ch6_end.mp3` | Narrator | ch6_end |
 | `story/ch7_paddock.mp3` | Narrator | ch7_paddock |
+| `story/ch7_joseph_words.mp3` | Joseph | ch7_joseph_words |
+| `story/ch7_mithin_bag.mp3` | Mithin | ch7_mithin_bag |
 | `story/ch7_leela_briefing.mp3` | Leela | ch7_leela_briefing |
+| `story/ch7_answer_corners.mp3` | Leela | ch7_answer_corners |
 | `story/ch7_grid.mp3` | Narrator | ch7_grid |
 | `story/ch7_lights.mp3` | Narrator | ch7_lights |
-| `story/ch7_result_none.mp3` | Narrator | ch7_result_none |
+| `story/ch7_start_choice.mp3` | Narrator | ch7_start_choice |
+| `story/ch7_mid_race.mp3` | Narrator | ch7_mid_race |
+| `story/ch7_final_choice.mp3` | Narrator | ch7_final_choice |
 | `story/ch7_won.mp3` | Narrator | ch7_won |
 | `story/ch7_podium.mp3` | Narrator | ch7_podium |
+| `story/ch7_lost.mp3` | Narrator | ch7_lost |
+| `story/ch7_result_none.mp3` | Narrator | ch7_result_none |
 | `story/ch7_end.mp3` | Narrator | ch7_end |
 | `story/ch1_argument_choice_b1.mp3` | Sudha | ch1_argument_choice beat 1 |
 | `story/ch1_argument_choice_b2.mp3` | Narrator | ch1_argument_choice beat 2 |
@@ -475,26 +502,6 @@ the in-game Audio and credits screen.
 | `story/ch5_invite_b5.mp3` | Narrator | ch5_invite beat 5 |
 | `story/ch5_leela_b1.mp3` | Narrator | ch5_leela beat 1 |
 | `story/ch5_leela_b2.mp3` | Leela | ch5_leela beat 2 |
-| `story/ch6_confident_b1.mp3` | Leela | ch6_confident beat 1 |
-| `story/ch6_confident_b2.mp3` | Narrator | ch6_confident beat 2 |
-| `story/ch6_confident_b3.mp3` | Leela | ch6_confident beat 3 |
-| `story/ch6_mithin_helmet_b1.mp3` | Narrator | ch6_mithin_helmet beat 1 |
-| `story/ch6_mithin_helmet_b2.mp3` | Mithin | ch6_mithin_helmet beat 2 |
-| `story/ch6_mithin_helmet_b3.mp3` | Narrator | ch6_mithin_helmet beat 3 |
-| `story/ch6_mithin_helmet_b4.mp3` | Mithin | ch6_mithin_helmet beat 4 |
-| `story/ch7_joseph_words_b1.mp3` | Joseph | ch7_joseph_words beat 1 |
-| `story/ch7_joseph_words_b2.mp3` | Narrator | ch7_joseph_words beat 2 |
-| `story/ch7_joseph_words_b3.mp3` | Joseph | ch7_joseph_words beat 3 |
-| `story/ch7_mithin_bag_b1.mp3` | Mithin | ch7_mithin_bag beat 1 |
-| `story/ch7_mithin_bag_b2.mp3` | Narrator | ch7_mithin_bag beat 2 |
-| `story/ch7_mithin_bag_b3.mp3` | Mithin | ch7_mithin_bag beat 3 |
-| `story/ch7_mithin_bag_b4.mp3` | Narrator | ch7_mithin_bag beat 4 |
-| `story/ch7_mithin_bag_b5.mp3` | Mithin | ch7_mithin_bag beat 5 |
-| `story/ch7_answer_corners_b1.mp3` | Leela | ch7_answer_corners beat 1 |
-| `story/ch7_answer_corners_b2.mp3` | Narrator | ch7_answer_corners beat 2 |
-| `story/ch7_answer_corners_b3.mp3` | Leela | ch7_answer_corners beat 3 |
-| `story/ch7_lost_b1.mp3` | Narrator | ch7_lost beat 1 |
-| `story/ch7_lost_b2.mp3` | Joseph | ch7_lost beat 2 |
 | `story/interview-q_intro.mp3` | Qureshi | interview q_intro |
 | `story/interview-q_reliability.mp3` | Qureshi | interview q_reliability |
 | `story/interview-q_mistake.mp3` | Qureshi | interview q_mistake |
@@ -545,18 +552,6 @@ the in-game Audio and credits screen.
 | `story/ch5_no_b2.mp3` | Joseph | ch5_no beat 2 |
 | `story/ch5_no_b4.mp3` | Joseph | ch5_no beat 4 |
 | `story/ch5_leela_b2.mp3` | Leela | ch5_leela beat 2 |
-| `story/ch6_confident_b1.mp3` | Leela | ch6_confident beat 1 |
-| `story/ch6_confident_b3.mp3` | Leela | ch6_confident beat 3 |
-| `story/ch6_mithin_helmet_b2.mp3` | Mithin | ch6_mithin_helmet beat 2 |
-| `story/ch6_mithin_helmet_b4.mp3` | Mithin | ch6_mithin_helmet beat 4 |
-| `story/ch7_joseph_words_b1.mp3` | Joseph | ch7_joseph_words beat 1 |
-| `story/ch7_joseph_words_b3.mp3` | Joseph | ch7_joseph_words beat 3 |
-| `story/ch7_mithin_bag_b1.mp3` | Mithin | ch7_mithin_bag beat 1 |
-| `story/ch7_mithin_bag_b3.mp3` | Mithin | ch7_mithin_bag beat 3 |
-| `story/ch7_mithin_bag_b5.mp3` | Mithin | ch7_mithin_bag beat 5 |
-| `story/ch7_answer_corners_b1.mp3` | Leela | ch7_answer_corners beat 1 |
-| `story/ch7_answer_corners_b3.mp3` | Leela | ch7_answer_corners beat 3 |
-| `story/ch7_lost_b2.mp3` | Joseph | ch7_lost beat 2 |
 | `story/interview-q_intro.mp3` | Qureshi | interview q_intro |
 | `story/interview-q_reliability.mp3` | Qureshi | interview q_reliability |
 | `story/interview-q_mistake.mp3` | Qureshi | interview q_mistake |
@@ -578,6 +573,31 @@ synthesis voices and are labelled as synthesis. Dynamic race lines (lap times,
 positions) are still spoken by the device synthesiser and are labelled as synthesis.
 
 ---
+
+## Crafted cinematic audio
+
+Fourteen files for the cinematic story sound are rendered in-repo by
+`scripts/render-cinematic-audio.mjs` (seeded, deterministic, 22050 Hz mono
+WAV): `scene/river-ambience.wav`, `scene/night-ambience.wav`,
+`scene/heartbeat.wav`, `scene/water-splash.wav`, `music/story-river.wav`
+(chapter 6 bed, slow minor-to-major pads), `music/story-raceday.wav`
+(chapter 7 bed, warm major pads over a soft pulse), plus a transition whoosh
+(chapter breaks, Leela's arrival), a tension riser (the argument, the
+interview, the negotiation, both racing calls), an epic braam (the racing
+question, the earned-respect beat), a soft downlifter (the father's offer,
+the safety warning), a thunderous impact (the salary reveal, the first sight of
+the circuit), countdown ticks (the starting lights), a triumph swell (the invitation,
+the passed interview, the podium) and war drums (race-day morning, the last lap).
+They are original works
+with no third-party rights, credited as such in `MUSIC_CREDITS`.
+
+Why crafted instead of recorded: the build environment cannot reach sound
+libraries, and no reachable host carried verified CC0 recordings of these
+beds. The game's owner explicitly approved crafted audio for these two
+chapters. The standing rule still holds everywhere else — and if real field
+recordings of a river, night wind or cinematic beds are supplied later, they
+replace these files one-for-one with no code change, because the manifest
+keys stay the same.
 
 ## Open gaps — declared, not faked
 

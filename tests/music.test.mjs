@@ -68,12 +68,14 @@ test('every chapter maps to a real music track', () => {
 test('the chapter beds match what the chapters are about', () => {
   // Chapter 1 is the family and the rent notice; 2 and 3 are the interview and
   // the negotiation, which are pressure scenes; 4 is the workshop in the city;
-  // 5 and 6 are warm rather than tense; 7 is the race.
+  // 5 is warm rather than tense; 6 is the emotional night before the race by
+  // the river; 7 is race day.
   assert.equal(trackForChapter(1), 'music-story-family');
   assert.equal(trackForChapter(2), 'music-story-tension');
   assert.equal(trackForChapter(3), 'music-story-tension');
   assert.equal(trackForChapter(4), 'music-story-city');
-  assert.equal(trackForChapter(7), 'music-race');
+  assert.equal(trackForChapter(6), 'music-story-river');
+  assert.equal(trackForChapter(7), 'music-story-raceday');
 });
 
 test('chapters that are not playable yet still get a bed, not a crash', () => {

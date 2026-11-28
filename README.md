@@ -95,8 +95,8 @@ as a static site. Pages serves it from a **sub-directory**
 | 3 | The Number | Salary negotiation driven by the offer, the interview result and your story state |
 | 4 | The First Day | The workshop floor; **Joseph** and **Mithin** as separate characters; friendships via choices |
 | 5 | An Invitation | "Do you like car racing?" — a circuit visit and the controls explained in dialogue |
-| 6 | Learning the Car | A forgiving lesson on an empty circuit. Chapter 7 stays locked until the controls are understood |
-| 7 | The First Race | Grid, opponents, start lights, countdown, two laps, a genuine finishing result |
+| 6 | The Night Before | No driving: the river, Joseph's counsel, the walk home, Leela's morning call |
+| 7 | Race Day | Paddock, grid, lights — then your racing calls decide win, second or last |
 
 Chapters 8-10 are **declared in the architecture but not implemented**. They
 appear in the chapter list labelled *"Not yet playable"*, are disabled, and

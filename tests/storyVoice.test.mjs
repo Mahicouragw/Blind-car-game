@@ -110,12 +110,14 @@ test('recorded voice files cover every single-voice node; split nodes use beats'
     'ch4_end', 'ch5_sunday',
     'ch5_circuit', 'ch5_controls', 'ch5_controls_gestures', 'ch5_controls_settings',
     'ch5_watch', 'ch5_questions', 'ch5_end',
-    'ch6_briefing', 'ch6_more_practice', 'ch6_end',
-    'ch7_paddock', 'ch7_leela_briefing',
-    'ch7_grid', 'ch7_lights', 'ch7_won', 'ch7_podium',
+    'ch6_river', 'ch6_joseph_river', 'ch6_joseph_fear', 'ch6_joseph_first',
+    'ch6_silence', 'ch6_walk_home', 'ch6_morning_call', 'ch6_end',
+    'ch7_paddock', 'ch7_joseph_words', 'ch7_mithin_bag', 'ch7_leela_briefing',
+    'ch7_answer_corners', 'ch7_grid', 'ch7_lights', 'ch7_start_choice',
+    'ch7_mid_race', 'ch7_final_choice', 'ch7_won', 'ch7_podium', 'ch7_lost',
     'ch7_result_none', 'ch7_end',
   ];
-  assert.equal(recorded.length, 59);
+  assert.equal(recorded.length, 71);
   for (const id of recorded) {
     assert.equal(storyVoiceKey(id), `story-${id}`);
   }
@@ -126,10 +128,8 @@ test('recorded voice files cover every single-voice node; split nodes use beats'
     'ch4_mithin_respect', 'ch4_friends', 'ch4_qureshi',
     'ch4_joseph_mumble', 'ch4_joseph_joke', 'ch4_keen', 'ch4_mithin_fair',
     'ch5_question', 'ch5_yes', 'ch5_leela', 'ch5_never', 'ch5_no', 'ch5_invite',
-    'ch6_confident', 'ch6_mithin_helmet',
-    'ch7_joseph_words', 'ch7_mithin_bag', 'ch7_answer_corners', 'ch7_lost',
   ];
-  assert.equal(split.length, 31);
+  assert.equal(split.length, 25);
   for (const id of split) {
     assert.equal(storyVoiceKey(id), null, `${id} is split into beats and must not keep a whole-node file`);
     assert.ok(beatsFor(id), `${id} must declare its beats`);
@@ -158,7 +158,7 @@ test('every recorded-file key is a lazy manifest entry', () => {
 
 test('every story manifest entry exists on disk as a non-empty file', () => {
   const keys = Object.keys(AUDIO_MANIFEST).filter((k) => k.startsWith('story-'));
-  assert.equal(keys.length, 168);
+  assert.equal(keys.length, 160);
   for (const key of keys) {
     const file = fileURLToPath(new URL(`../${AUDIO_MANIFEST[key]}`, import.meta.url));
     assert.ok(fs.existsSync(file), `${key} is announced but ${AUDIO_MANIFEST[key]} is missing from the checkout`);
@@ -187,7 +187,7 @@ test('a renamed hero falls back to synthesis rather than hearing the wrong name'
   assert.equal(bakedVoiceUsable('ch1_home', {}), true);
   assert.equal(bakedVoiceUsable('ch1_home', { heroName: 'Meera' }), false);
   assert.equal(bakedVoiceUsable('ch1_letter', { heroName: 'Meera' }), true);
-  assert.equal(bakedVoiceUsable('ch6_after', { heroName: 'Aarav' }), false);
+  assert.equal(bakedVoiceUsable('ch7_result', { heroName: 'Aarav' }), false);
 });
 
 test('the scene effect plays before the voice starts', () => {
@@ -667,12 +667,11 @@ test('characters never announce their own names aloud, but captions keep them', 
 
 test('every split node rejoins its text exactly with cast-mapped voices', () => {
   assert.deepEqual(validateStoryBeats(), []);
-  assert.equal(Object.keys(STORY_BEATS).length, 32);
+  assert.equal(Object.keys(STORY_BEATS).length, 26);
   // Quoted lines inside another node's scene keep their own voice: Joseph
   // speaks his words even when the node belongs to Mithin or the narrator.
   assert.equal(speakerKey(STORY_BEATS.ch4_mithin_fair[1].speaker), 'joseph');
   assert.equal(speakerKey(STORY_BEATS.ch4_friends[2].speaker), 'joseph');
-  assert.equal(speakerKey(STORY_BEATS.ch7_lost[1].speaker), 'joseph');
   assert.equal(speakerKey(STORY_BEATS.ch3_saturdays[1].speaker), 'qureshi');
 });
 

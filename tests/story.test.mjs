@@ -694,3 +694,75 @@ test('the car catalogue is complete and every car differs', () => {
   assert.equal(availableCars(1).filter((c) => !c.locked).length, 2, 'a new player has two cars');
   assert.equal(availableCars(10).filter((c) => !c.locked).length, CAR_IDS.length, 'every car is eventually available');
 });
+
+// ------------------------------------------------- chapters 6 and 7 (no driving)
+
+test('chapter six is a driving-free story walk from the river to the morning', () => {
+  const engine = createStoryEngine({});
+  assert.equal(CHAPTER_ENTRIES[6], 'ch6_river');
+  let node = engine.goto('ch6_river');
+  const seen = new Set();
+  let guard = 0;
+  while (node && node.kind !== 'chapter_end' && guard++ < 30) {
+    seen.add(node.id);
+    assert.ok(
+      node.kind === 'scene' || node.kind === 'dialogue',
+      `${node.id} is story, not a ${node.kind} gate`
+    );
+    node = node.choices?.length ? engine.choose(0) : engine.advance();
+  }
+  assert.ok(node && node.kind === 'chapter_end', 'the chapter ends');
+  assert.equal(node.id, 'ch6_end');
+  assert.ok(seen.has('ch6_joseph_fear'), 'the first choice admits fear to Joseph');
+  assert.ok(seen.has('ch6_morning_call'), "Leela's morning call is on the path");
+  engine.completeChapter(6);
+  assert.equal(engine.chapterAvailable(7), true, 'chapter 7 opens without any driving test');
+});
+
+test('chapter seven results come from race calls, never from driving', () => {
+  const resultFor = (flags) => {
+    const engine = createStoryEngine({});
+    engine.setState({ flags });
+    engine.goto('ch7_result');
+    return engine.advance().id;
+  };
+  assert.equal(resultFor({ raceStart: 'clean', raceFinal: 'clean' }), 'ch7_won', 'two patient calls win it');
+  assert.equal(resultFor({ raceStart: 'calm', raceFinal: 'clean' }), 'ch7_podium', 'one patient call podiums');
+  assert.equal(resultFor({ raceStart: 'wild', raceFinal: 'clean' }), 'ch7_podium', 'a wild start still podiums with a clean finish');
+  assert.equal(resultFor({ raceStart: 'wild', raceFinal: 'wild' }), 'ch7_lost', 'two wild calls lose it');
+  assert.equal(resultFor({}), 'ch7_result_none', 'a lost thread relives the laps instead of inventing a result');
+  const retry = createStoryEngine({});
+  retry.goto('ch7_result_none');
+  assert.equal(retry.choose(0).id, 'ch7_start_choice', 'the retry returns to the first racing call');
+});
+
+test('chapters six and seven play the river night and race day beds', async () => {
+  const { trackForChapter, AMBIENCE_FOR_STORY } = await import('../src/core/musicDirector.js');
+  const { AUDIO_MANIFEST } = await import('../src/core/audio.js');
+  assert.equal(trackForChapter(6), 'music-story-river');
+  assert.equal(trackForChapter(7), 'music-story-raceday');
+  assert.equal(AMBIENCE_FOR_STORY.river, 'river-ambience');
+  assert.equal(AMBIENCE_FOR_STORY.night, 'night-ambience');
+  for (const key of ['music-story-river', 'music-story-raceday', 'river-ambience', 'night-ambience', 'heartbeat', 'water-splash']) {
+    assert.ok(AUDIO_MANIFEST[key], `${key} is in the manifest`);
+  }
+});
+
+test('cinematic effects are wired to the moments that earn them', async () => {
+  const { AUDIO_MANIFEST } = await import('../src/core/audio.js');
+  for (const key of ['transition-whoosh', 'cinematic-riser', 'cinematic-braam', 'cinematic-down', 'cinematic-impact', 'cinematic-ticks', 'cinematic-triumph', 'cinematic-drums']) {
+    assert.ok(AUDIO_MANIFEST[key], `${key} is in the manifest`);
+  }
+  // Tension rises toward questions; heavy moments land softly; the story's big
+  // turn and the earned-respect beat hit hard.
+  assert.equal(STORY_NODES.ch1_argument.sfx, 'cinematic-riser');
+  assert.equal(STORY_NODES.ch2_interview.sfx, 'cinematic-riser');
+  assert.equal(STORY_NODES.ch3_negotiation.sfx, 'cinematic-riser');
+  assert.equal(STORY_NODES.ch7_start_choice.sfx, 'cinematic-riser');
+  assert.equal(STORY_NODES.ch7_final_choice.sfx, 'cinematic-riser');
+  assert.equal(STORY_NODES.ch1_offer.sfx, 'cinematic-down');
+  assert.equal(STORY_NODES.ch4_keen.sfx, 'cinematic-down');
+  assert.equal(STORY_NODES.ch5_question.sfx, 'cinematic-braam');
+  assert.equal(STORY_NODES.ch4_mithin_fair.sfx, 'cinematic-braam');
+  assert.equal(STORY_NODES.ch5_leela.sfx, 'transition-whoosh');
+});

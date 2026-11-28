@@ -677,12 +677,12 @@ export function bootApp(config = {}) {
       beginRace(lvl);
     },
 
-    /** Chapter 7 hands off to the real race. */
+    /** Story handoff to a real race. Chapters 6 and 7 are choice-driven and no longer use it; kept for future chapters. */
     startRaceFromStory(chapterId) {
       storyReturnChapter = chapterId;
       if (!gameState.save.controlsUnderstood) {
         speech.sayCritical(
-          'Chapter seven needs the controls to be understood first, and the tutorial is not complete yet. Let us go back to the lesson. Nothing is lost; your story progress is saved.'
+          'This story race needs the controls to be understood first, and the tutorial is not complete yet. Let us go back to the lesson. Nothing is lost; your story progress is saved.'
         );
         gameState.syncStory();
         screensApi.openTutorial();

@@ -127,18 +127,20 @@ club day at the circuit. Ms. Leela Varma explains Game TalkBack, every gesture,
 both routes into the settings, and what happens if you leave the track — **in
 dialogue**, as the brief requires, before any race can start.
 
-### 6 — Learning the Car
-A forgiving first driving experience on an empty circuit. No opponents, nothing
-timed, nothing penalised. The lesson runs in small steps and **chapter 7 stays
-locked until the controls are understood** — and "understood" means the player
-actually demonstrated each gesture, not that they tapped Finish.
+### 6 — The Night Before
+No driving. The night before the race: a walk to the river, Joseph's company
+and counsel (or a shared silence), the walk home under night wind, and Leela's
+morning call. River water, night ambience and an emotional music bed carry it.
+**Chapter 7 opens when the story is finished** — there is no driving test.
 
-### 7 — The First Race
+### 7 — Race Day
 The paddock at six in the morning. Joseph's advice, Mithin's helmet and the entry
 form. The driver briefing with a real question you can ask. The grid, six painted
-staggered positions, you third on the left. The five-light gantry. Two laps, two
-opponents, and a **real result** taken from where your car actually crosses the
-line. Three different endings — win, second, last — each written as its own scene.
+staggered positions, you third on the left. The five-light gantry. Then the race
+is driven by **your calls at racing speed** — turn one, then the last-lap U-turn —
+and the **result follows from those calls**, not from driving skill. Three
+different endings — win, second, last — each written and recorded as its own
+scene, with crowd, heartbeat and a warm race-day music bed.
 
 ### 8, 9, 10 — declared, not implemented
 *The Second Season*, *Away From Home*, *The Vettaru Championship*. They exist in
