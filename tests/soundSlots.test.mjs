@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const slots = JSON.parse(readFileSync(resolve(here, '../tools/sound-upload/slots.json'), 'utf8'));
+
+test('sound upload slots are well-formed and unique', () => {
+  assert.ok(Array.isArray(slots) && slots.length >= 10, 'at least 10 real-sound slots');
+  const keys = new Set();
+  const files = new Set();
+  for (const s of slots) {
+    for (const f of ['key', 'file', 'title', 'plays', 'tip', 'target']) {
+      assert.ok(s[f] && typeof s[f] === 'string', `${s.key}: ${f} present`);
+    }
+    assert.ok(!keys.has(s.key), `${s.key} listed once`);
+    assert.ok(!files.has(s.file), `${s.file} listed once`);
+    assert.ok(!s.file.includes('/') && !s.file.includes('\\'), `${s.file} is a bare filename`);
+    keys.add(s.key);
+    files.add(s.file);
+  }
+});
+
+test('every upload slot matches a real manifest key', async () => {
+  const { AUDIO_MANIFEST } = await import('../src/core/audio.js');
+  for (const s of slots) {
+    assert.ok(AUDIO_MANIFEST[s.key], `${s.key} exists in AUDIO_MANIFEST`);
+  }
+});
+
+test('the upload station files exist', () => {
+  assert.ok(existsSync(resolve(here, '../tools/sound-upload/server.mjs')));
+  assert.ok(existsSync(resolve(here, '../tools/sound-upload/index.html')));
+  assert.ok(existsSync(resolve(here, '../docs/REAL-SOUNDS.md')));
+});

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind Car Game — Real Sound Uploads</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #101418; color: #f0f0f0; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .sub { color: #9fb0c0; margin: 0 0 16px; line-height: 1.5; }
+  .card { background: #1a2129; border: 1px solid #2c3844; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .card h2 { font-size: 1.05rem; margin: 0 0 6px; }
+  .badge { display: inline-block; font-size: 0.75rem; font-weight: bold; border-radius: 20px; padding: 3px 10px; margin-bottom: 8px; }
+  .badge.missing { background: #5a4a12; color: #ffd75e; }
+  .badge.done { background: #14532d; color: #7dffa8; }
+  .row { margin: 6px 0; font-size: 0.9rem; line-height: 1.5; }
+  .label { color: #9fb0c0; }
+  audio { width: 100%; margin-top: 6px; }
+  input[type=file] { margin: 8px 0; max-width: 100%; }
+  button { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-size: 0.95rem; margin: 4px 4px 0 0; }
+  button:disabled { background: #444; }
+  button.secondary { background: #374151; }
+  .status { font-size: 0.85rem; margin-top: 6px; min-height: 1.2em; }
+  .ok { color: #7dffa8; } .err { color: #ff8a8a; }
+  footer { color: #9fb0c0; font-size: 0.85rem; line-height: 1.6; margin: 20px 0 40px; }
+</style>
+</head>
+<body>
+<h1>🎙️ Real Sound Uploads</h1>
+<p class="sub">Each card is one sound the game needs as a <b>real recording</b> — no synthetic sounds.
+Record it on your phone, pick the file, listen, then upload. When every card shows green,
+tell me <b>“wire them in”</b> and I will swap the game over to your recordings.</p>
+<div id="slots"><p>Loading…</p></div>
+<footer>Tip: MP3 or WAV is best. Phone voice-recorder files (m4a) also work. Max 10&nbsp;MB per sound.
+Your uploads never touch the game's current files until the wiring pass.</footer>
+<script>
+async function load() {
+  const res = await fetch('/api/slots');
+  const slots = await res.json();
+  const wrap = document.getElementById('slots');
+  wrap.innerHTML = '';
+  slots.forEach((s, i) => wrap.appendChild(card(s, i)));
+}
+function card(s, i) {
+  const el = document.createElement('div');
+  el.className = 'card';
+  const badge = s.uploaded
+    ? `<span class="badge done">✓ YOUR RECORDING (${fmtBytes(s.uploaded.bytes)})</span>`
+    : `<span class="badge missing">SYNTHETIC PLACEHOLDER — needs your recording</span>`;
+  el.innerHTML = `
+    <h2>${i + 1}. ${esc(s.title)}</h2>
+    ${badge}
+    <div class="row"><span class="label">Plays during:</span> ${esc(s.plays)}</div>
+    <div class="row"><span class="label">How to record:</span> ${esc(s.tip)}</div>
+    <div class="row"><span class="label">Target:</span> ${esc(s.target)}</div>
+    <div class="row"><span class="label">Hear what the game plays now:</span>
+      <audio controls preload="none" src="/current?key=${encodeURIComponent(s.key)}"></audio></div>
+    ${s.uploaded ? `<div class="row"><span class="label">Hear what you uploaded:</span>
+      <audio controls preload="none" src="/mine/${encodeURIComponent(s.uploaded.file)}"></audio></div>` : ''}
+    <div class="row"><input type="file" accept="audio/*" aria-label="Pick your recording for ${esc(s.title)}"></div>
+    <div class="row mine" hidden><span class="label">Preview your file:</span><audio controls></audio></div>
+    <button class="secondary" disabled>Pick a file first</button>
+    <div class="status"></div>`;
+  const input = el.querySelector('input[type=file]');
+  const btn = el.querySelector('button');
+  const mineRow = el.querySelector('.mine');
+  const mineAudio = mineRow.querySelector('audio');
+  const status = el.querySelector('.status');
+  let dataUrl = null, fileName = '';
+  input.addEventListener('change', () => {
+    const f = input.files[0];
+    if (!f) return;
+    fileName = f.name;
+    const reader = new FileReader();
+    reader.onload = () => {
+      dataUrl = reader.result;
+      mineAudio.src = dataUrl;
+      mineRow.hidden = false;
+      btn.disabled = false;
+      btn.textContent = `Upload “${f.name}”`;
+      status.textContent = '';
+    };
+    reader.readAsDataURL(f);
+  });
+  btn.addEventListener('click', async () => {
+    if (!dataUrl) return;
+    btn.disabled = true;
+    status.innerHTML = 'Uploading…';
+    try {
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slot: s.key, filename: fileName, dataBase64: dataUrl.split(',')[1] }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.message || 'upload failed');
+      status.innerHTML = `<span class="ok">✓ Uploaded as ${esc(body.file)}. This card will turn green on reload.</span>`;
+      setTimeout(load, 1200);
+    } catch (e) {
+      status.innerHTML = `<span class="err">Upload failed: ${esc(e.message)}</span>`;
+      btn.disabled = false;
+    }
+  });
+  return el;
+}
+function esc(t) { return String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function fmtBytes(n) {
+  if (n > 1048576) return (n / 1048576).toFixed(1) + ' MB';
+  return Math.round(n / 1024) + ' KB';
+}
+load();
+</script>
+</body>
+</html>
