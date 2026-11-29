@@ -36,6 +36,7 @@ export const ROOT = resolve(import.meta.dirname, '..');
  */
 export const PUBLISH_INCLUDE = [
   'index.html',
+  'owner-sounds.html',
   'styles',
   'src',
   'assets',

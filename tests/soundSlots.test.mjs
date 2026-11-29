@@ -49,3 +49,16 @@ test('the standalone offline page covers every slot and needs no network', () =>
     assert.ok(html.includes(s.key), `standalone covers ${s.key}`);
   }
 });
+
+test('the published owner page covers every slot and embeds no secret', () => {
+  const html = readFileSync(resolve(here, '../owner-sounds.html'), 'utf8');
+  for (const s of slots) assert.ok(html.includes(s.key), `owner page covers ${s.key}`);
+  assert.ok(html.includes('functions/v1/upload-sound'), 'page targets the upload function');
+  assert.ok(!/[0-9a-f]{48}/.test(html), 'no 48-hex owner key embedded in the page');
+  assert.ok(html.includes('noindex'), 'page asks search engines to stay out');
+});
+
+test('the owner page ships with the site', async () => {
+  const { PUBLISH_INCLUDE } = await import('../scripts/publish-list.mjs');
+  assert.ok(PUBLISH_INCLUDE.includes('owner-sounds.html'), 'owner page is published');
+});

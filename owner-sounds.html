@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Owner — Real Sound Uploads</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #101418; color: #f0f0f0; }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  .sub { color: #c6d2de; line-height: 1.6; background: #1a2129; border: 1px solid #2c3844; border-radius: 12px; padding: 12px; }
+  .sub ol { margin: 8px 0 0; padding-left: 20px; }
+  #gate { background: #1a2129; border: 1px solid #7f1d1d; border-radius: 12px; padding: 20px; margin: 16px 0; text-align: center; }
+  #gate input { padding: 10px; font-size: 1rem; border-radius: 8px; border: 1px solid #444; width: min(320px, 90%); }
+  #progress { font-weight: bold; margin: 14px 0; font-size: 1.05rem; }
+  .card { background: #1a2129; border: 1px solid #2c3844; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .card.live { border-color: #14532d; }
+  .card h2 { font-size: 1.02rem; margin: 0 0 6px; }
+  .badge { display: inline-block; font-size: 0.75rem; font-weight: bold; border-radius: 20px; padding: 3px 10px; margin-bottom: 8px; }
+  .badge.missing { background: #5a4a12; color: #ffd75e; }
+  .badge.done { background: #14532d; color: #7dffa8; }
+  .row { margin: 6px 0; font-size: 0.9rem; line-height: 1.5; }
+  .label { color: #9fb0c0; }
+  audio { width: 100%; margin-top: 6px; }
+  input[type=file] { margin: 8px 0; max-width: 100%; }
+  button { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-size: 0.95rem; margin: 4px 4px 0 0; }
+  button:disabled { background: #444; }
+  button.secondary { background: #374151; }
+  .status { font-size: 0.85rem; margin-top: 6px; min-height: 1.2em; }
+  .ok { color: #7dffa8; } .err { color: #ff8a8a; }
+  footer { color: #9fb0c0; font-size: 0.85rem; line-height: 1.6; margin: 20px 0 40px; }
+</style>
+</head>
+<body>
+<h1>🎙️ Real Sound Uploads <span style="font-size:0.8rem;color:#9fb0c0">(owner only)</span></h1>
+<div class="sub">Record each sound, upload it here, and it goes <b>live in the game for all players</b> — no update needed.
+<ol>
+<li>Enter your secret key (given privately in chat — it is never stored in this page).</li>
+<li>On each card: <b>Choose file</b>, listen to check it, then <b>Upload &amp; publish</b>.</li>
+<li>Green <b>LIVE</b> badge = every player hears your recording on their next game load.</li>
+</ol></div>
+<div id="gate">
+<p>🔒 Enter your owner key to unlock uploads:</p>
+<input id="keyInput" type="password" placeholder="Owner key" autocomplete="off">
+<button id="keyBtn">Unlock</button>
+<p class="status" id="gateMsg"></p>
+</div>
+<div id="progress" hidden></div>
+<div id="slots"></div>
+<footer>Max 4&nbsp;MB per sound; MP3/WAV/M4A. Re-upload anytime to replace a sound — players get the new one automatically. This page is not linked from the game.</footer>
+<script>
+const FUNCTION_URL = 'https://tmkpdvljhnlnvbckbnsc.supabase.co/functions/v1/upload-sound';
+const REMOTE_BASE = 'https://tmkpdvljhnlnvbckbnsc.supabase.co/storage/v1/object/public/real-sounds';
+const MAX_BYTES = 4 * 1024 * 1024;
+const SLOTS = [
+{key:"footstep-concrete-0",title:"Footsteps on hard floor — take 1",plays:"Walking on roads and floors.",tip:"Phone on the floor, walk past it in hard shoes on tiles or concrete. 2–4 steps, then stop. Quiet room.",target:"1–3 seconds."},
+{key:"footstep-concrete-1",title:"Footsteps on hard floor — take 2",plays:"Second variation so steps don't repeat.",tip:"Same as take 1 but a slightly different walk — slower, or different shoes.",target:"1–3 seconds."},
+{key:"footstep-grass-0",title:"Footsteps on grass",plays:"The night walk to the river (chapter 6).",tip:"Walk on grass, mud, or dry leaves with the phone near your feet. 2–4 steps.",target:"1–3 seconds."},
+{key:"footstep-wood-0",title:"Footsteps on wood",plays:"Home and office interiors.",tip:"Walk on a wooden floor or plank in shoes, phone near your feet. 2–4 steps.",target:"1–3 seconds."},
+{key:"cinematic-drums",title:"Hitting drums (war drums)",plays:"Race-day morning and the last lap (chapter 7).",tip:"Hit a bucket, water can, or table with your palms. Start slow, end with one BIG hit. Real hits only.",target:"3–5 seconds."},
+{key:"cinematic-impact",title:"Cinematic impact boom",plays:"Salary reveal, first sight of circuit, race win.",tip:"One big deep boom: slam a heavy book on a table, thump a mattress, or kick a cardboard box softly.",target:"2–3 seconds."},
+{key:"cinematic-ticks",title:"Starting-lights countdown",plays:"The five lights counting down (chapter 7).",tip:"One recording: tap wood 5 times (one per second), then one deep palm thump for lights-out.",target:"About 6 seconds."},
+{key:"transition-whoosh",title:"Whoosh",plays:"Every chapter break, Leela's arrival.",tip:"Swing a towel past the phone fast, or one breathy “whooosh”. One clean pass.",target:"1–2 seconds."},
+{key:"water-splash",title:"Water splash",plays:"Joseph's stone in the river (chapter 6).",tip:"Drop a stone into a bucket of water, phone held close above it. One drop.",target:"1–2 seconds."},
+{key:"crowd-cheer",title:"Crowd cheering",plays:"The grid and last-lap grandstand (chapter 7).",tip:"Cheer and clap with family/friends — loud and joyful. Or record yourself 3 times.",target:"3–6 seconds."},
+{key:"door-open",title:"Door opening",plays:"Doors in chapters 1–4.",tip:"Real door: handle click plus the swing. Phone near the hinges.",target:"About 1 second."},
+{key:"door-close",title:"Door closing",plays:"Doors closing.",tip:"Real door: the swing plus the latch click at the end.",target:"About 1 second."},
+{key:"coins",title:"Coins",plays:"Salary and winnings moments.",tip:"Drop a handful of coins into a steel bowl. Let them settle.",target:"1–2 seconds."}
+];
+let SECRET = sessionStorage.getItem('ownerSoundSecret') || '';
+let LIVE = {};
+const esc = (t) => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function loadManifest() {
+  try {
+    const res = await fetch(REMOTE_BASE + '/manifest.json', { cache: 'no-store' });
+    if (res.ok) LIVE = (await res.json()).files || {};
+  } catch { LIVE = {}; }
+  render();
+}
+function render() {
+  const unlocked = !!SECRET;
+  document.getElementById('gate').style.display = unlocked ? 'none' : 'block';
+  const prog = document.getElementById('progress');
+  const liveCount = SLOTS.filter((s) => LIVE[s.key]).length;
+  prog.hidden = !unlocked;
+  prog.textContent = unlocked ? ('🎧 ' + liveCount + ' / ' + SLOTS.length + ' live for all players') : '';
+  const wrap = document.getElementById('slots');
+  wrap.innerHTML = '';
+  if (!unlocked) return;
+  SLOTS.forEach((s, i) => wrap.appendChild(card(s, i)));
+}
+function card(s, i) {
+  const live = LIVE[s.key];
+  const el = document.createElement('div');
+  el.className = 'card' + (live ? ' live' : '');
+  el.innerHTML =
+    '<h2>' + (i + 1) + '. ' + esc(s.title) + '</h2>' +
+    (live
+      ? '<span class="badge done">✓ LIVE for all players</span>'
+      : '<span class="badge missing">PLACEHOLDER — needs your recording</span>') +
+    '<div class="row"><span class="label">Plays during:</span> ' + esc(s.plays) + '</div>' +
+    '<div class="row"><span class="label">How to record:</span> ' + esc(s.tip) + '</div>' +
+    '<div class="row"><span class="label">Target:</span> ' + esc(s.target) + '</div>' +
+    (live ? '<div class="row"><span class="label">Hear what players hear now:</span><audio controls preload="none" src="' +
+      REMOTE_BASE + '/' + encodeURIComponent(live.path) + '?v=' + encodeURIComponent(live.updatedAt || '') + '"></audio></div>' : '') +
+    '<div class="row"><input type="file" accept="audio/*,.m4a" aria-label="Pick recording for ' + esc(s.title) + '"></div>' +
+    '<div class="row preview" hidden><span class="label">Preview your file:</span><audio controls></audio></div>' +
+    '<button disabled>Pick a file first</button> ' +
+    '<div class="status"></div>';
+  const input = el.querySelector('input[type=file]');
+  const btn = el.querySelector('button');
+  const prevRow = el.querySelector('.preview');
+  const audio = prevRow.querySelector('audio');
+  const status = el.querySelector('.status');
+  let dataUrl = null, ext = '';
+  input.addEventListener('change', () => {
+    const f = input.files[0];
+    if (!f) return;
+    if (f.size > MAX_BYTES) {
+      status.innerHTML = '<span class="err">Too big (' + Math.round(f.size / 1048576) + ' MB) — trim it under 4 MB.</span>';
+      return;
+    }
+    ext = (f.name.split('.').pop() || '').toLowerCase();
+    const reader = new FileReader();
+    reader.onload = () => {
+      dataUrl = reader.result;
+      audio.src = dataUrl;
+      prevRow.hidden = false;
+      btn.disabled = false;
+      btn.textContent = 'Upload & publish “' + f.name + '”';
+      status.textContent = '';
+    };
+    reader.readAsDataURL(f);
+  });
+  btn.addEventListener('click', async () => {
+    if (!dataUrl) return;
+    btn.disabled = true;
+    status.textContent = 'Uploading & publishing…';
+    try {
+      const res = await fetch(FUNCTION_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slot: s.key, ext, dataBase64: dataUrl.split(',')[1], secret: SECRET }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 403) throw new Error('wrong owner key — re-enter it at the top');
+      if (!res.ok) throw new Error(body.error || 'upload failed');
+      status.innerHTML = '<span class="ok">🎉 LIVE for all players! Refreshing…</span>';
+      setTimeout(loadManifest, 1200);
+    } catch (e) {
+      status.innerHTML = '<span class="err">Failed: ' + esc(e.message) + '</span>';
+      btn.disabled = false;
+    }
+  });
+  return el;
+}
+document.getElementById('keyBtn').addEventListener('click', () => {
+  const v = document.getElementById('keyInput').value.trim();
+  if (!v) { document.getElementById('gateMsg').textContent = 'Paste the key from the chat.'; return; }
+  SECRET = v;
+  sessionStorage.setItem('ownerSoundSecret', v);
+  document.getElementById('keyInput').value = '';
+  render();
+});
+loadManifest();
+</script>
+</body>
+</html>

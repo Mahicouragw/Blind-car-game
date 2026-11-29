@@ -1,29 +1,44 @@
-# Real Sounds — Recording & Upload Guide
+# Real Sounds — Owner Uploads (Live for All Players)
 
-The game currently plays **synthetic placeholder sounds** for several effects.
-This guide lists every sound the owner records for real, how to record each one,
-and how the swap-in works. No synthetic sound stays once its real recording is wired in.
+The 13 sounds below play from **cloud storage** when the owner has uploaded a
+real recording, and from the local placeholder file otherwise. An upload goes
+**live for every player on their next game load** — no game update needed.
 
-## How to upload
+## How to upload (owner only)
 
-1. Start the upload station: `node tools/sound-upload/server.mjs` (default port 8137).
-2. Open the page it prints (or the live preview URL) — on the phone you record with, if possible.
-3. Each card is one sound: read the recording tip, record, pick the file, preview it, upload.
-4. Uploads land in `assets/audio/real/` and are logged in `tools/sound-upload/uploads.json`.
-   **Nothing in the game changes until the wiring pass.**
-5. When every card is green, say "wire them in": the manifest keys flip to the
-   `real/` files, credits update to "recorded by the owner", and tests verify every file.
+1. Open the private upload page (URL + owner key shared in chat only):
+   `https://mahicouragw.github.io/Blind-car-game/owner-sounds.html`
+2. Enter the owner key. It lives only in your browser tab — never in the page.
+3. On each card: choose your recording, listen, then **Upload & publish**.
+4. A green **LIVE** badge means every player hears your recording.
+
+The page is deliberately **not linked from the game**, carries `noindex`, and
+uploads are rejected without the owner key (enforced server-side, not in the
+page). Re-upload anytime to replace a sound.
+
+## How the game picks recordings up
+
+- `src/core/audio.js` keeps `REMOTE_SOUND_BASE` + `REMOTE_SOUND_KEYS` (public
+  reads, nothing secret). The loader fetches the bucket's `manifest.json` once,
+  plays `real-sounds/<slot>.<ext>?v=<upload time>` when an entry exists, and
+  falls back to the local `AUDIO_MANIFEST` file on any failure.
+- The `upload-sound` edge function (Supabase project `tmkpdvljhnlnvbckbnsc`,
+  bucket `real-sounds`, public read, writes via service role only) stores the
+  file and refreshes `manifest.json` with the new upload time, which doubles as
+  the cache-buster — overwrites reach players immediately.
+- `tests/remoteSounds.test.mjs` pins the behaviour: cloud-first, local fallback
+  when the slot/manifest/file is missing, and no cloud traffic for other keys.
 
 ## Recording rules (all sounds)
 
-- MP3 or WAV preferred; phone recorder files (m4a) also accepted. Max 10 MB each.
+- MP3, WAV, OGG, M4A or WebM. Max 4 MB each.
 - Record in a quiet room. No talking, no TV, no wind.
 - Hold the phone close to the sound, not across the room.
 - One clean sound per file, then stop the recording.
 
 ## The 13 slots
 
-| # | Slot (manifest key) | Where it plays | How to record |
+| # | Slot | Where it plays | How to record |
 |---|---|---|---|
 | 1 | `footstep-concrete-0` | Walking on roads/floors | Walk past the phone in hard shoes on tiles/concrete, 2–4 steps |
 | 2 | `footstep-concrete-1` | Step variation | Same, different shoes or slower pace |
@@ -39,10 +54,10 @@ and how the swap-in works. No synthetic sound stays once its real recording is w
 | 12 | `door-close` | Doors closing | Real door: swing plus latch click |
 | 13 | `coins` | Salary/winnings moments | Handful of coins into a steel bowl, let them settle |
 
-## After wiring
+## Local tools (offline backup)
 
-- `src/core/audio.js` points each key at its `assets/audio/real/` file.
-- `MUSIC_CREDITS` lists the owner as the recording artist.
-- The synthetic originals stay on disk as backups but are no longer played.
-- `tests/soundSlots.test.mjs` keeps guarding the slot list; the audio suite
-  verifies every wired file exists.
+- `tools/sound-upload/server.mjs` + `index.html`: the earlier sandbox upload
+  station (needs the sandbox running; kept as a backup).
+- `tools/sound-upload/standalone.html`: fully offline single-file packer that
+  renames recordings to exact game filenames for chat handoff.
+- `tools/sound-upload/slots.json`: the canonical slot list tests pin against.
