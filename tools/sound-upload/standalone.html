@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Real Sounds — offline packer</title>
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #101418; color: #f0f0f0; }
+  h1 { font-size: 1.3rem; margin: 0 0 4px; }
+  .sub { color: #c6d2de; line-height: 1.6; background: #1a2129; border: 1px solid #2c3844; border-radius: 12px; padding: 12px; }
+  .sub ol { margin: 8px 0 0; padding-left: 20px; }
+  #progress { font-weight: bold; margin: 14px 0; font-size: 1.05rem; }
+  .card { background: #1a2129; border: 1px solid #2c3844; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .card.ready { border-color: #14532d; }
+  .card h2 { font-size: 1.02rem; margin: 0 0 6px; }
+  .badge { display: inline-block; font-size: 0.75rem; font-weight: bold; border-radius: 20px; padding: 3px 10px; margin-bottom: 8px; }
+  .badge.missing { background: #5a4a12; color: #ffd75e; }
+  .badge.done { background: #14532d; color: #7dffa8; }
+  .row { margin: 6px 0; font-size: 0.9rem; line-height: 1.5; }
+  .label { color: #9fb0c0; }
+  .final { color: #7dffa8; font-family: monospace; word-break: break-all; }
+  audio { width: 100%; margin-top: 6px; }
+  input[type=file] { margin: 8px 0; max-width: 100%; }
+  button { background: #2563eb; color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; font-size: 0.95rem; margin: 4px 4px 0 0; }
+  button.secondary { background: #374151; }
+  button.small { padding: 7px 12px; font-size: 0.85rem; }
+  .actions { position: sticky; bottom: 0; background: #101418; padding: 12px 0; border-top: 1px solid #2c3844; }
+  #msg { min-height: 1.4em; font-size: 0.9rem; }
+  .ok { color: #7dffa8; } .err { color: #ff8a8a; }
+  footer { color: #9fb0c0; font-size: 0.85rem; line-height: 1.6; margin: 16px 0 40px; }
+</style>
+</head>
+<body>
+<h1>🎙️ My Real Sounds — offline packer</h1>
+<div class="sub">This file works <b>without internet and without any server</b>. Everything happens on your device.
+<ol>
+<li>Record each sound on your phone (read the card's tip).</li>
+<li>On each card, tap <b>Choose file</b>, pick your recording, and listen to check it.</li>
+<li>Tap <b>⬇ Download ALL ready files</b> — every file is <b>automatically renamed</b> to its exact game name.</li>
+<li>Attach the downloaded files back in the chat + say <b>“wire them in”</b>.</li>
+</ol></div>
+<div id="progress">0 / 13 ready</div>
+<div id="slots"></div>
+<div class="actions">
+<button id="dlAll">⬇ Download ALL ready files</button>
+<button id="dlManifest" class="secondary">⬇ Download manifest (my-sounds.json)</button>
+<div id="msg"></div>
+</div>
+<footer>MP3 or WAV is best; phone recorder files (m4a) also work. If your browser blocks multiple downloads, tap “allow”, or use each card's own download button.</footer>
+<script>
+const SLOTS = [
+{key:"footstep-concrete-0",base:"footstep-concrete-0",title:"Footsteps on hard floor — take 1",plays:"Walking on roads and floors.",tip:"Phone on the floor, walk past it in hard shoes on tiles or concrete. 2–4 steps, then stop. Quiet room.",target:"1–3 seconds."},
+{key:"footstep-concrete-1",base:"footstep-concrete-1",title:"Footsteps on hard floor — take 2",plays:"Second variation so steps don't repeat.",tip:"Same as take 1 but a slightly different walk — slower, or different shoes.",target:"1–3 seconds."},
+{key:"footstep-grass-0",base:"footstep-grass-0",title:"Footsteps on grass",plays:"The night walk to the river (chapter 6).",tip:"Walk on grass, mud, or dry leaves with the phone near your feet. 2–4 steps.",target:"1–3 seconds."},
+{key:"footstep-wood-0",base:"footstep-wood-0",title:"Footsteps on wood",plays:"Home and office interiors.",tip:"Walk on a wooden floor or plank in shoes, phone near your feet. 2–4 steps.",target:"1–3 seconds."},
+{key:"cinematic-drums",base:"cinematic-drums",title:"Hitting drums (war drums)",plays:"Race-day morning and the last lap (chapter 7).",tip:"Hit a bucket, water can, or table with your palms. Start slow, end with one BIG hit. Real hits only.",target:"3–5 seconds."},
+{key:"cinematic-impact",base:"cinematic-impact",title:"Cinematic impact boom",plays:"Salary reveal, first sight of circuit, race win.",tip:"One big deep boom: slam a heavy book on a table, thump a mattress, or kick a cardboard box softly.",target:"2–3 seconds."},
+{key:"cinematic-ticks",base:"cinematic-ticks",title:"Starting-lights countdown",plays:"The five lights counting down (chapter 7).",tip:"One recording: tap wood 5 times (one per second), then one deep palm thump for lights-out.",target:"±6 seconds."},
+{key:"transition-whoosh",base:"transition-whoosh",title:"Whoosh",plays:"Every chapter break, Leela's arrival.",tip:"Swing a towel past the phone fast, or one breathy “whooosh”. One clean pass.",target:"1–2 seconds."},
+{key:"water-splash",base:"water-splash",title:"Water splash",plays:"Joseph's stone in the river (chapter 6).",tip:"Drop a stone into a bucket of water, phone held close above it. One drop.",target:"1–2 seconds."},
+{key:"crowd-cheer",base:"crowd-cheer",title:"Crowd cheering",plays:"The grid and last-lap grandstand (chapter 7).",tip:"Cheer and clap with family/friends — loud and joyful. Or record yourself 3 times.",target:"3–6 seconds."},
+{key:"door-open",base:"door-open",title:"Door opening",plays:"Doors in chapters 1–4.",tip:"Real door: handle click plus the swing. Phone near the hinges.",target:"±1 second."},
+{key:"door-close",base:"door-close",title:"Door closing",plays:"Doors closing.",tip:"Real door: the swing plus the latch click at the end.",target:"±1 second."},
+{key:"coins",base:"coins",title:"Coins",plays:"Salary and winnings moments.",tip:"Drop a handful of coins into a steel bowl. Let them settle.",target:"1–2 seconds."}
+];
+const GOOD_EXT = ["mp3","wav","ogg","m4a","webm","aac","flac"];
+const ready = {};
+const wrap = document.getElementById("slots");
+const progress = document.getElementById("progress");
+const msg = document.getElementById("msg");
+
+function updateProgress() {
+  const n = Object.keys(ready).length;
+  progress.textContent = n + " / " + SLOTS.length + " ready";
+}
+function download(url, name) {
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+SLOTS.forEach((s, i) => {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.innerHTML =
+    "<h2>" + (i + 1) + ". " + s.title + "</h2>" +
+    '<span class="badge missing">NEEDS RECORDING</span>' +
+    '<div class="row"><span class="label">Plays during:</span> ' + s.plays + "</div>" +
+    '<div class="row"><span class="label">How to record:</span> ' + s.tip + "</div>" +
+    '<div class="row"><span class="label">Target:</span> ' + s.target + "</div>" +
+    '<div class="row"><input type="file" accept="audio/*,.m4a" aria-label="Pick recording for ' + s.title + '"></div>' +
+    '<div class="row preview" hidden><audio controls></audio></div>' +
+    '<div class="row dl" hidden><span class="label">Saved as:</span> <span class="final"></span><br>' +
+    '<button class="small secondary">⬇ Download this file</button></div>';
+  const badge = el.querySelector(".badge");
+  const input = el.querySelector("input[type=file]");
+  const prevRow = el.querySelector(".preview");
+  const audio = prevRow.querySelector("audio");
+  const dlRow = el.querySelector(".dl");
+  const finalName = dlRow.querySelector(".final");
+  const dlBtn = dlRow.querySelector("button");
+  input.addEventListener("change", () => {
+    const f = input.files[0];
+    if (!f) return;
+    const ext = (f.name.split(".").pop() || "").toLowerCase();
+    const name = s.base + "." + ext;
+    const url = URL.createObjectURL(f);
+    ready[s.key] = { url: url, name: name, size: f.size };
+    audio.src = url;
+    prevRow.hidden = false;
+    dlRow.hidden = false;
+    finalName.textContent = name + " (" + Math.round(f.size / 1024) + " KB)";
+    badge.className = "badge done";
+    badge.textContent = "✓ READY";
+    el.classList.add("ready");
+    if (!GOOD_EXT.includes(ext)) {
+      badge.textContent = "✓ READY (odd format ." + ext + " — mp3/wav/m4a preferred)";
+    }
+    updateProgress();
+    msg.innerHTML = "";
+  });
+  dlBtn.addEventListener("click", () => {
+    const r = ready[s.key];
+    if (r) download(r.url, r.name);
+  });
+  wrap.appendChild(el);
+});
+document.getElementById("dlAll").addEventListener("click", () => {
+  const keys = Object.keys(ready);
+  if (!keys.length) { msg.innerHTML = '<span class="err">No files yet — pick a recording on at least one card first.</span>'; return; }
+  msg.innerHTML = '<span class="ok">Downloading ' + keys.length + ' renamed file(s)… if the browser asks, allow multiple downloads.</span>';
+  keys.forEach((k, i) => setTimeout(() => download(ready[k].url, ready[k].name), i * 450));
+});
+document.getElementById("dlManifest").addEventListener("click", () => {
+  const keys = Object.keys(ready);
+  if (!keys.length) { msg.innerHTML = '<span class="err">Nothing ready yet — the manifest lists the files you prepared.</span>'; return; }
+  const manifest = { exportedAt: new Date().toISOString(), files: {} };
+  keys.forEach((k) => { manifest.files[k] = ready[k].name; });
+  const url = URL.createObjectURL(new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json" }));
+  download(url, "my-sounds.json");
+  msg.innerHTML = '<span class="ok">Manifest downloaded. Attach it + the sound files in the chat.</span>';
+});
+updateProgress();
+</script>
+</body>
+</html>

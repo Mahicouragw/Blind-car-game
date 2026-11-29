@@ -36,6 +36,7 @@ export const ROOT = resolve(import.meta.dirname, '..');
  */
 export const PUBLISH_INCLUDE = [
   'index.html',
+  'owner-sounds.html',
   'styles',
   'src',
   'assets',
@@ -50,6 +51,7 @@ export const PUBLISH_EXCLUDE = new Set([
   'node_modules',
   'tests',
   'scripts',
+  'tools',
   'coverage',
   '_site',
 ]);

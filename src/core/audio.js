@@ -336,6 +336,31 @@ export const AUDIO_MANIFEST = {
 };
 
 /**
+ * Owner-recorded sounds, served from cloud storage so an upload goes live for
+ * every player without a new deploy. The owner uploads through the private
+ * owner-sounds.html page; each upload refreshes `manifest.json` in the bucket,
+ * and the loader below prefers the cloud file (versioned by its upload time)
+ * and falls back to the local AUDIO_MANIFEST file when the cloud has nothing
+ * yet or cannot be reached. Nothing here is secret: these are public reads.
+ */
+export const REMOTE_SOUND_BASE = 'https://tmkpdvljhnlnvbckbnsc.supabase.co/storage/v1/object/public/real-sounds';
+export const REMOTE_SOUND_KEYS = new Set([
+  'footstep-concrete-0',
+  'footstep-concrete-1',
+  'footstep-grass-0',
+  'footstep-wood-0',
+  'cinematic-drums',
+  'cinematic-impact',
+  'cinematic-ticks',
+  'transition-whoosh',
+  'water-splash',
+  'crowd-cheer',
+  'door-open',
+  'door-close',
+  'coins',
+]);
+
+/**
  * Sound slots the brief asks for. Earlier builds could not verify a CC0
  * recording for several of them and declared the gaps honestly here rather than
  * silently faking them. The brief then allowed generated files ("generated AI
@@ -925,6 +950,37 @@ export function createAudio(config = {}) {
    * Failures are recorded and returned as null rather than thrown: a missing
    * track must never break a race.
    */
+  let remoteManifestPromise = null;
+
+  /**
+   * Versioned cloud URL for an owner-recorded sound, or null when the slot has
+   * no recording yet. The manifest is fetched once per audio instance; any
+   * failure (offline, or an old test double without .json()) means no cloud
+   * file, and the caller falls back to the local manifest.
+   */
+  async function remoteUrlFor(name) {
+    if (!REMOTE_SOUND_KEYS.has(name) || !fetchImpl) return null;
+    try {
+      if (!remoteManifestPromise) {
+        remoteManifestPromise = (async () => {
+          try {
+            const res = await fetchImpl(`${REMOTE_SOUND_BASE}/manifest.json`, { mode: 'cors', credentials: 'omit' });
+            if (!res.ok || typeof res.json !== 'function') return null;
+            return await res.json();
+          } catch {
+            return null;
+          }
+        })();
+      }
+      const entry = (await remoteManifestPromise)?.files?.[name];
+      if (!entry || typeof entry.path !== 'string') return null;
+      const v = entry.updatedAt ? `?v=${encodeURIComponent(entry.updatedAt)}` : '';
+      return `${REMOTE_SOUND_BASE}/${entry.path}${v}`;
+    } catch {
+      return null;
+    }
+  }
+
   async function ensureLoaded(name) {
     ensureContext();
     if (buffers.has(name)) return buffers.get(name);
@@ -937,18 +993,29 @@ export function createAudio(config = {}) {
       failed.set(name, 'Web Audio is not available in this browser');
       return null;
     }
-    try {
-      const res = await fetchImpl(url, { mode: 'same-origin', credentials: 'omit' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.arrayBuffer();
-      const buf = await ctx.decodeAudioData(data);
-      buffers.set(name, buf);
-      failed.delete(name);
-      return buf;
-    } catch (err) {
-      failed.set(name, err?.message || 'could not be loaded');
-      return null;
+    const attempts = [{ url, mode: 'same-origin' }];
+    // Awaited only for remote-capable keys: every other sound keeps the old
+    // synchronous behaviour of starting its fetch before play() returns.
+    if (REMOTE_SOUND_KEYS.has(name)) {
+      const remoteUrl = await remoteUrlFor(name);
+      if (remoteUrl) attempts.unshift({ url: remoteUrl, mode: 'cors' });
     }
+    let lastErr = null;
+    for (const attempt of attempts) {
+      try {
+        const res = await fetchImpl(attempt.url, { mode: attempt.mode, credentials: 'omit' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.arrayBuffer();
+        const buf = await ctx.decodeAudioData(data);
+        buffers.set(name, buf);
+        failed.delete(name);
+        return buf;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    failed.set(name, lastErr?.message || 'could not be loaded');
+    return null;
   }
 
   function applyVolumes() {
