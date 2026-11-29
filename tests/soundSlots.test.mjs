@@ -41,3 +41,11 @@ test('the upload station is never published to players', async () => {
   assert.ok(!PUBLISH_INCLUDE.some((e) => e === 'tools' || e.startsWith('tools/')), 'tools/ not in publish includes');
   assert.ok(PUBLISH_EXCLUDE.has('tools'), 'tools/ explicitly excluded');
 });
+
+test('the standalone offline page covers every slot and needs no network', () => {
+  const html = readFileSync(resolve(here, '../tools/sound-upload/standalone.html'), 'utf8');
+  assert.ok(!html.includes('http://') && !html.includes('https://') && !html.includes('/api/'), 'fully self-contained');
+  for (const s of slots) {
+    assert.ok(html.includes(s.key), `standalone covers ${s.key}`);
+  }
+});
