@@ -50,6 +50,7 @@ export const PUBLISH_EXCLUDE = new Set([
   'node_modules',
   'tests',
   'scripts',
+  'tools',
   'coverage',
   '_site',
 ]);

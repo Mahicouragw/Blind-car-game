@@ -24,6 +24,10 @@ const ROOT = resolve(here, '..', '..');
 const REAL_DIR = resolve(ROOT, 'assets/audio/real');
 const LOG_PATH = resolve(here, 'uploads.json');
 const PORT = Number(process.argv[2] || process.env.PORT || 8137);
+// Private page: when UPLOAD_TOKEN is set, every route requires it (query
+// ?token= or x-upload-token header). The token is shared with the owner only.
+const TOKEN = process.env.UPLOAD_TOKEN || '';
+const LOCK_HTML = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Locked</title><style>body{font-family:system-ui;background:#101418;color:#f0f0f0;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}form{text-align:center}input{padding:10px;font-size:1rem;border-radius:8px;border:1px solid #444;margin-right:8px}button{padding:10px 16px;font-size:1rem;border-radius:8px;border:0;background:#2563eb;color:#fff}</style></head><body><form id="f"><h1>🔒 Private upload page</h1><p>This page is for the game owner only.</p><input id="t" type="password" placeholder="Access key" autocomplete="off"><button>Open</button></form><script>document.getElementById('f').onsubmit=e=>{e.preventDefault();location='/?token='+encodeURIComponent(document.getElementById('t').value)}</script></body></html>`;
 
 const ALLOWED_EXT = new Set(['.mp3', '.wav', '.ogg', '.m4a', '.webm']);
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -77,6 +81,15 @@ function readBody(req, limit) {
 const server = createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
+    const given = url.searchParams.get('token') || req.headers['x-upload-token'] || '';
+    if (TOKEN && given !== TOKEN) {
+      if (req.method === 'GET' && url.pathname === '/') {
+        send(res, 403, LOCK_HTML, MIME['.html']);
+        return;
+      }
+      send(res, 403, 'locked: owner access only');
+      return;
+    }
 
     if (req.method === 'GET' && url.pathname === '/') {
       const html = await readFile(resolve(here, 'index.html'));

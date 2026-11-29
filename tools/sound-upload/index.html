@@ -35,8 +35,11 @@ tell me <b>“wire them in”</b> and I will swap the game over to your recordin
 <footer>Tip: MP3 or WAV is best. Phone voice-recorder files (m4a) also work. Max 10&nbsp;MB per sound.
 Your uploads never touch the game's current files until the wiring pass.</footer>
 <script>
+const TOKEN = new URLSearchParams(location.search).get('token') || sessionStorage.getItem('uploadToken') || '';
+if (TOKEN) sessionStorage.setItem('uploadToken', TOKEN);
+const withToken = (u) => u + (u.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(TOKEN);
 async function load() {
-  const res = await fetch('/api/slots');
+  const res = await fetch(withToken('/api/slots'));
   const slots = await res.json();
   const wrap = document.getElementById('slots');
   wrap.innerHTML = '';
@@ -55,9 +58,9 @@ function card(s, i) {
     <div class="row"><span class="label">How to record:</span> ${esc(s.tip)}</div>
     <div class="row"><span class="label">Target:</span> ${esc(s.target)}</div>
     <div class="row"><span class="label">Hear what the game plays now:</span>
-      <audio controls preload="none" src="/current?key=${encodeURIComponent(s.key)}"></audio></div>
+      <audio controls preload="none" src="/current?key=${encodeURIComponent(s.key)}&token=${encodeURIComponent(TOKEN)}"></audio></div>
     ${s.uploaded ? `<div class="row"><span class="label">Hear what you uploaded:</span>
-      <audio controls preload="none" src="/mine/${encodeURIComponent(s.uploaded.file)}"></audio></div>` : ''}
+      <audio controls preload="none" src="/mine/${encodeURIComponent(s.uploaded.file)}?token=${encodeURIComponent(TOKEN)}"></audio></div>` : ''}
     <div class="row"><input type="file" accept="audio/*" aria-label="Pick your recording for ${esc(s.title)}"></div>
     <div class="row mine" hidden><span class="label">Preview your file:</span><audio controls></audio></div>
     <button class="secondary" disabled>Pick a file first</button>
@@ -88,7 +91,7 @@ function card(s, i) {
     btn.disabled = true;
     status.innerHTML = 'Uploading…';
     try {
-      const res = await fetch('/api/upload', {
+      const res = await fetch(withToken('/api/upload'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ slot: s.key, filename: fileName, dataBase64: dataUrl.split(',')[1] }),

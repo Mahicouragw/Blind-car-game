@@ -35,3 +35,9 @@ test('the upload station files exist', () => {
   assert.ok(existsSync(resolve(here, '../tools/sound-upload/index.html')));
   assert.ok(existsSync(resolve(here, '../docs/REAL-SOUNDS.md')));
 });
+
+test('the upload station is never published to players', async () => {
+  const { PUBLISH_INCLUDE, PUBLISH_EXCLUDE } = await import('../scripts/publish-list.mjs');
+  assert.ok(!PUBLISH_INCLUDE.some((e) => e === 'tools' || e.startsWith('tools/')), 'tools/ not in publish includes');
+  assert.ok(PUBLISH_EXCLUDE.has('tools'), 'tools/ explicitly excluded');
+});
