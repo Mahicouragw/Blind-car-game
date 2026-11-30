@@ -861,7 +861,7 @@ export const AUDIO_GAPS = [
   { slot: 'handbrake', want: 'A handbrake sound for the drift input.', cueUsed: 'handbrake (CC0 field recording, ninebilly via freesound.org)', status: 'filled' },
   { slot: 'rain-wipers', want: 'Rain and working wipers for wet races.', cueUsed: 'rain and wiper (CC0 field recordings, unfa and itinerantmonk108 via freesound.org)', status: 'filled' },
   { slot: 'background-music', want: 'Full-length looping background music.', cueUsed: 'six full-length CC0 recordings from freepd.com, lazily loaded', status: 'filled' },
-  { slot: 'voice-acting', want: 'Recorded voice acting for story dialogue.', cueUsed: 'chapters 1 to 7 recorded as narrator/character beats apart from the dynamic salary line and unspoken handoffs; the salary line and negotiation answers use distinct per-character synthesis, labelled as synthesis', status: 'partly-recorded' },
+  { slot: 'voice-acting', want: 'Recorded voice acting for story dialogue.', cueUsed: 'chapters 1 to 7 recorded as narrator/character beats apart from the dynamic salary line and unspoken handoffs; the salary line and negotiation answers use distinct per-character synthesis, labelled as synthesis; chapters 8 to 13 use distinct per-character synthesis until recordings are made', status: 'partly-recorded' },
 ];
 
 /** Compatibility mix constants: speech NEVER changes music/effect/engine gains.

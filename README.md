@@ -97,10 +97,16 @@ as a static site. Pages serves it from a **sub-directory**
 | 5 | An Invitation | "Do you like car racing?" — a circuit visit and the controls explained in dialogue |
 | 6 | The Night Before | No driving: the river, Joseph's counsel, the walk home, Leela's morning call |
 | 7 | Race Day | Paddock, grid, lights — then your racing calls decide win, second or last |
+| 8 | The Second Season | The week after: work, the training day, and the winter-series entry decision |
+| 9 | Away From Home | Night bus, cheap lodge, dusty track — one racing call, three finishes |
+| 10 | The Vettaru Championship | Home finale: full grandstand, five lights, turn eleven decides it |
+| 11 | The Christmas Market | December lights, plum cake, and what the race money is for |
+| 12 | Christmas Eve | Two invitations, one evening: midnight service or the crew |
+| 13 | Christmas Morning | A stopwatch, the helmet given never lent, and next season |
 
-Chapters 8-10 are **declared in the architecture but not implemented**. They
-appear in the chapter list labelled *"Not yet playable"*, are disabled, and
-cannot be entered. There are no fake buttons anywhere in this game.
+All thirteen chapters are playable. Chapters 1–7 use recorded voice clips;
+chapters 8–13 speak in the same cast's synthesis voices until recordings are
+made. There are no fake buttons anywhere in this game.
 
 **Racing:** 4 difficulty levels plus an unlimited practice session, 5 cars with
 measurably different physics, opponents that drive the same physics model as the

@@ -60,7 +60,7 @@ test('every chapter maps to a real music track', () => {
   for (const [chapter, track] of Object.entries(TRACK_FOR_CHAPTER)) {
     assert.ok(AUDIO_MANIFEST[track], `chapter ${chapter} maps to "${track}", which is not in the manifest`);
   }
-  for (let chapter = 1; chapter <= 7; chapter += 1) {
+  for (let chapter = 1; chapter <= 13; chapter += 1) {
     assert.ok(AUDIO_MANIFEST[trackForChapter(chapter)], `chapter ${chapter} has no playable bed`);
   }
 });
@@ -69,19 +69,26 @@ test('the chapter beds match what the chapters are about', () => {
   // Chapter 1 is the family and the rent notice; 2 and 3 are the interview and
   // the negotiation, which are pressure scenes; 4 is the workshop in the city;
   // 5 is warm rather than tense; 6 is the emotional night before the race by
-  // the river; 7 is race day.
+  // the river; 7 is race day; 8 returns to city life; 9 is an away round
+  // under pressure; 10 is the home championship; 11 to 13 are Christmas.
   assert.equal(trackForChapter(1), 'music-story-family');
   assert.equal(trackForChapter(2), 'music-story-tension');
   assert.equal(trackForChapter(3), 'music-story-tension');
   assert.equal(trackForChapter(4), 'music-story-city');
   assert.equal(trackForChapter(6), 'music-story-river');
   assert.equal(trackForChapter(7), 'music-story-raceday');
+  assert.equal(trackForChapter(8), 'music-story-city');
+  assert.equal(trackForChapter(9), 'music-story-tension');
+  assert.equal(trackForChapter(10), 'music-story-raceday');
+  assert.equal(trackForChapter(11), 'music-theme-menu');
+  assert.equal(trackForChapter(12), 'music-theme-menu');
+  assert.equal(trackForChapter(13), 'music-theme-menu');
 });
 
-test('chapters that are not playable yet still get a bed, not a crash', () => {
-  // Chapters 8-10 are declared but not implemented. They are disabled in the
-  // menu, but the mapping must not throw or return undefined if reached.
-  for (const chapter of [8, 9, 10]) {
+test('unknown future chapters still get a bed, not a crash', () => {
+  // Chapters 1-13 are all mapped. Anything beyond them must fall back to a
+  // real track rather than throwing or returning undefined.
+  for (const chapter of [14, 99]) {
     const track = trackForChapter(chapter);
     assert.ok(track, `chapter ${chapter} should fall back to a bed`);
     assert.ok(AUDIO_MANIFEST[track], `the fallback for chapter ${chapter} must be a real track`);

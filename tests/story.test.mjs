@@ -64,17 +64,13 @@ test('every chapter declares an entry node and that node exists', () => {
   }
 });
 
-test('planned chapters are labelled not-playable and are not enterable', () => {
-  const engine = createStoryEngine({});
+test('every declared chapter is playable and enterable', () => {
+  assert.equal(CHAPTERS.length, 13, 'thirteen chapters are declared');
   const planned = CHAPTERS.filter((c) => !c.playable);
-  assert.ok(planned.length >= 3, 'there are declared future chapters');
-  for (const chapter of planned) {
-    assert.equal(engine.chapterAvailable(chapter.id), false, `chapter ${chapter.id} cannot be started`);
-    assert.match(chapter.status, /not yet playable/i);
-    const placeholder = STORY_NODES[CHAPTER_ENTRIES[chapter.id]];
-    assert.ok(placeholder, 'a placeholder node exists for the label');
-    assert.equal(placeholder.notPlayable, true);
-    assert.match(placeholder.text, /not playable|not implemented/i, 'the placeholder says so honestly');
+  assert.equal(planned.length, 0, 'no chapter is planned-but-unplayable any more');
+  for (const chapter of CHAPTERS) {
+    assert.ok(chapter.entry, `chapter ${chapter.id} has a real entry node`);
+    assert.ok(STORY_NODES[chapter.entry], `chapter ${chapter.id} entry resolves`);
   }
 });
 
@@ -93,19 +89,19 @@ test('every node reference in the graph resolves', () => {
   assert.ok(links > 60, `the graph has ${links} links`);
 });
 
-test('chapters one to seven are playable and gated in order', () => {
+test('chapters one to thirteen are playable and gated in order', () => {
   const engine = createStoryEngine({});
-  for (let c = 1; c <= 7; c++) {
+  for (let c = 1; c <= 13; c++) {
     const chapter = CHAPTERS.find((x) => x.id === c);
     assert.equal(chapter.playable, true, `chapter ${c} is playable`);
     if (c > 1) assert.equal(engine.chapterAvailable(c), false, `chapter ${c} is locked until its predecessor is done`);
     engine.completeChapter(c - 1);
     assert.equal(engine.chapterAvailable(c), true, `chapter ${c} opens once chapter ${c - 1} is complete`);
   }
-  assert.equal(engine.chapterAvailable(8), false, 'chapter 8 never opens because it is not playable');
+  assert.equal(CHAPTERS.filter((c) => c.playable).length, 13, 'all thirteen chapters are playable');
 });
 
-test('the story is reachable end to end from chapter one to chapter seven', () => {
+test('the story is reachable end to end from chapter one to chapter thirteen', () => {
   const engine = createStoryEngine({});
   const visited = new Set();
   let node = engine.goto('ch1_intro');
@@ -115,7 +111,7 @@ test('the story is reachable end to end from chapter one to chapter seven', () =
     if (node.kind === 'chapter_end') {
       engine.completeChapter(node.chapter);
       const next = node.chapter + 1;
-      if (next > 7) break;
+      if (next > 13) break;
       node = engine.goto(CHAPTER_ENTRIES[next]);
       continue;
     }
@@ -151,7 +147,7 @@ test('the story is reachable end to end from chapter one to chapter seven', () =
     else node = engine.advance();
   }
   assert.ok(guard < 400, 'the walk terminated');
-  assert.deepEqual(engine.state.chaptersCompleted, [1, 2, 3, 4, 5, 6, 7], 'all seven chapters were completed');
+  assert.deepEqual(engine.state.chaptersCompleted, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], 'all thirteen chapters were completed');
   assert.ok(visited.has('ch7_won'), 'the win branch was reached');
   assert.ok(visited.size > 40, `${visited.size} distinct nodes were visited`);
 });
@@ -765,4 +761,27 @@ test('cinematic effects are wired to the moments that earn them', async () => {
   assert.equal(STORY_NODES.ch5_question.sfx, 'cinematic-braam');
   assert.equal(STORY_NODES.ch4_mithin_fair.sfx, 'cinematic-braam');
   assert.equal(STORY_NODES.ch5_leela.sfx, 'transition-whoosh');
+});
+
+test('chapters eight to thirteen walk from entry to end with no gates', () => {
+  const entries = { 8: 'ch8_morning', 9: 'ch9_bus', 10: 'ch10_return', 11: 'ch11_market', 12: 'ch12_eve', 13: 'ch13_morning' };
+  for (const [chapter, entry] of Object.entries(entries)) {
+    assert.equal(CHAPTER_ENTRIES[chapter], entry);
+  }
+  assert.match(CHAPTERS.find((c) => c.id === 11).title, /Christmas/);
+  assert.match(CHAPTERS.find((c) => c.id === 12).title, /Christmas/);
+  assert.match(CHAPTERS.find((c) => c.id === 13).title, /Christmas/);
+  const engine = createStoryEngine({});
+  for (let c = 8; c <= 13; c++) {
+    let node = engine.goto(CHAPTER_ENTRIES[c]);
+    let guard = 0;
+    while (node && node.kind !== 'chapter_end' && guard++ < 30) {
+      assert.ok(node.kind === 'scene' || node.kind === 'dialogue', `${node.id} is story, not a ${node.kind} gate`);
+      node = node.choices?.length ? engine.choose(0) : engine.advance();
+    }
+    assert.ok(node && node.kind === 'chapter_end', `chapter ${c} ends`);
+    engine.completeChapter(c);
+    if (c < 13) assert.equal(engine.chapterAvailable(c + 1), true, `chapter ${c + 1} opens`);
+  }
+  assert.deepEqual(engine.state.chaptersCompleted, [8, 9, 10, 11, 12, 13]);
 });

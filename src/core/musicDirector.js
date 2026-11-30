@@ -56,7 +56,9 @@ export const DEFAULT_TRACK = 'music-theme-menu';
  * 1 is the family and the rent notice, 2 and 3 are the interview and the
  * negotiation - both pressure scenes - 4 is the workshop floor in the city,
  * 5 is the invitation, warm rather than tense, 6 is the night before the race
- * by the river, quiet and emotional, and 7 is race day itself.
+ * by the river, quiet and emotional, and 7 is race day itself. 8 is back to
+ * city life, 9 is an away round under pressure, 10 is the home championship,
+ * and 11 to 13 are the warm Christmas chapters.
  */
 export const TRACK_FOR_CHAPTER = {
   1: 'music-story-family',
@@ -66,9 +68,15 @@ export const TRACK_FOR_CHAPTER = {
   5: 'music-theme-menu',
   6: 'music-story-river',
   7: 'music-story-raceday',
+  8: 'music-story-city',
+  9: 'music-story-tension',
+  10: 'music-story-raceday',
+  11: 'music-theme-menu',
+  12: 'music-theme-menu',
+  13: 'music-theme-menu',
 };
 
-/** The track for a chapter, falling back to the city bed for chapters 8-10. */
+/** The track for a chapter, falling back to the city bed past chapter 13. */
 export function trackForChapter(chapterId) {
   const id = Number(chapterId);
   if (!Number.isFinite(id)) return 'music-story-city';
