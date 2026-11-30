@@ -194,9 +194,9 @@ test('every lazy track is a real manifest entry, and none is loaded eagerly', ()
   for (const name of LAZY_AUDIO) {
     assert.ok(AUDIO_MANIFEST[name], `${name} is lazy but missing from the manifest`);
     // Lazy means "long recording, load on demand": the full-length music beds,
-    // the long field-recorded scene beds (rain, wipers, ambience) and the
-    // recorded story dialogue.
-    assert.match(AUDIO_MANIFEST[name], /music\/|scene\/|adventure\/|story\//, `${name} should point at a long-recording folder`);
+    // the long field-recorded scene beds (rain, wipers, ambience), the
+    // recorded story dialogue and the recorded trailer narration.
+    assert.match(AUDIO_MANIFEST[name], /music\/|scene\/|adventure\/|story\/|trailer\//, `${name} should point at a long-recording folder`);
   }
   const eager = eagerAudioNames();
   for (const name of eager) assert.ok(!LAZY_AUDIO.has(name), `${name} is both eager and lazy`);

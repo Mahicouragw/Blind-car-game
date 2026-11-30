@@ -1,6 +1,6 @@
 # Audio credits, licences and honest gaps
 
-**282 sound files.** Every one is a real *file* that the game plays back;
+**290 sound files.** Every one is a real *file* that the game plays back;
 there is no oscillator, no generated noise buffer and no synthesised tone
 anywhere in this project's audio *code* — `src/core/audio.js` only ever plays
 files.
@@ -141,7 +141,7 @@ incorrect, level up, race win and lose, and chapter completion.
 speed), `glass-light`, `generic-light`, `bell-heavy`, `footstep-concrete-0`,
 `footstep-concrete-1`, `footstep-grass-0`, `footstep-wood-0`
 
-### `scene/` — 33 files
+### `scene/` — 35 files
 
 Short Kenney CC0 one-shots: `door-open`, `door-close`, `coins`, `coins-2`,
 `workshop-chop`, `creak`, `cloth`, `metal-click`, `metal-latch`, `bag-drop`,
@@ -155,9 +155,11 @@ Crafted in-repo beds and effects (lazy-loaded, `.wav`, rendered by
 `scripts/render-cinematic-audio.mjs`): `river-ambience`, `night-ambience`,
 `heartbeat`, `water-splash`, `transition-whoosh`, `cinematic-riser`,
 `cinematic-braam`, `cinematic-down`, `cinematic-impact`,
-`cinematic-ticks`, `cinematic-triumph`, `cinematic-drums`.
+`cinematic-ticks`, `cinematic-triumph`, `cinematic-drums`, plus the two
+trailer effects rendered by `scripts/render-trailer-audio.mjs`:
+`trailer-boom`, `trailer-bells`.
 
-### `music/` — 17 files
+### `music/` — 18 files
 
 Nine short stingers, all CC0 Kenney: `stinger-warm`, `stinger-bright`,
 `stinger-light`, `stinger-hit`, `stinger-retro`, `achievement`, `three-tone`,
@@ -166,7 +168,18 @@ Nine short stingers, all CC0 Kenney: `stinger-warm`, `stinger-bright`,
 Eight full-length music beds — six licensed individually (see the next
 section) plus two crafted in-repo originals: `theme-menu`, `story-city`,
 `story-family`, `story-tension`, `race`, `results-fanfare`, `story-river`,
-`story-raceday`.
+`story-raceday`, plus the 52-second trailer arc `trailer-epic` (rendered by
+`scripts/render-trailer-audio.mjs`).
+
+### `trailer/` — 5 files
+
+The recorded trailer narration, one file per montage beat, all in the
+narrator's voice: `trailer_line1.mp3` ("This December... magic comes to
+Anandapur."), `trailer_line2.mp3` ("Twenty-five days. Twenty-five Christmas
+stories."), `trailer_line3.mp3` ("Joseph. Mithin. Leela. And you."),
+`trailer_line4.mp3` ("Lights, laughter... and one glowing race car."),
+`trailer_line5.mp3` ("From tomorrow... the December stories begin!").
+Original generated speech, no third-party rights.
 
 ---
 

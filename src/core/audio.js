@@ -163,6 +163,14 @@ export const AUDIO_MANIFEST = {
   'story-advent01_gate': `${A}/story/advent01_gate.mp3`,
   'story-advent01_car': `${A}/story/advent01_car.mp3`,
   'story-advent01_end': `${A}/story/advent01_end.mp3`,
+  'trailer-line1': `${A}/trailer/trailer_line1.mp3`,
+  'trailer-line2': `${A}/trailer/trailer_line2.mp3`,
+  'trailer-line3': `${A}/trailer/trailer_line3.mp3`,
+  'trailer-line4': `${A}/trailer/trailer_line4.mp3`,
+  'trailer-line5': `${A}/trailer/trailer_line5.mp3`,
+  'music-trailer-epic': `${A}/music/trailer-epic.wav`,
+  'trailer-boom': `${A}/scene/trailer-boom.wav`,
+  'trailer-bells': `${A}/scene/trailer-bells.wav`,
   'story-ch1_argument_choice_b1': `${A}/story/ch1_argument_choice_b1.mp3`,
   'story-ch1_argument_choice_b3': `${A}/story/ch1_argument_choice_b3.mp3`,
   'story-ch1_offer_b1': `${A}/story/ch1_offer_b1.mp3`,
@@ -498,6 +506,14 @@ export const LAZY_AUDIO = new Set([
   'story-advent01_gate',
   'story-advent01_car',
   'story-advent01_end',
+  'trailer-line1',
+  'trailer-line2',
+  'trailer-line3',
+  'trailer-line4',
+  'trailer-line5',
+  'music-trailer-epic',
+  'trailer-boom',
+  'trailer-bells',
   'story-ch1_argument_choice_b1',
   'story-ch1_argument_choice_b3',
   'story-ch1_offer_b1',
@@ -632,6 +648,14 @@ export const MUSIC_CREDITS = [
   { key: 'cinematic-ticks', title: 'Starting-lights countdown ticks', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-cinematic-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
   { key: 'cinematic-triumph', title: 'Triumph swell', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-cinematic-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
   { key: 'cinematic-drums', title: 'War drums', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-cinematic-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
+  { key: 'trailer-line1', title: 'Trailer narration, line 1', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated speech, no third-party rights', attributionRequired: false },
+  { key: 'trailer-line2', title: 'Trailer narration, line 2', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated speech, no third-party rights', attributionRequired: false },
+  { key: 'trailer-line3', title: 'Trailer narration, line 3', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated speech, no third-party rights', attributionRequired: false },
+  { key: 'trailer-line4', title: 'Trailer narration, line 4', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated speech, no third-party rights', attributionRequired: false },
+  { key: 'trailer-line5', title: 'Trailer narration, line 5', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated speech, no third-party rights', attributionRequired: false },
+  { key: 'music-trailer-epic', title: 'December Stories Trailer', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
+  { key: 'trailer-boom', title: 'Trailer impact boom', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
+  { key: 'trailer-bells', title: 'Trailer sleigh bells', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
 ];
 
 /**
@@ -1109,7 +1133,7 @@ export function createAudio(config = {}) {
     /**
      * Play a recorded one-shot.
      * @param {string} name  a manifest key, or one of SFX_ALIASES
-     * @param {{volume?:number, rate?:number, group?:string, delay?:number}} [opts]
+     * @param {{volume?:number, rate?:number, group?:string, delay?:number, onEnded?:() => void}} [opts]
      */
     play(name, opts = {}) {
       if (!active || !ctx || !unlocked) return false;
@@ -1130,7 +1154,16 @@ export function createAudio(config = {}) {
       try {
         src.start(ctx.currentTime + (opts.delay ?? 0));
         activeSources.add(src);
-        src.onended = () => { activeSources.delete(src); src.disconnect?.(); gain.disconnect?.(); };
+        src.onended = () => {
+          activeSources.delete(src);
+          src.disconnect?.();
+          gain.disconnect?.();
+          // Chaining hook: the trailer advances its montage when each
+          // narration line ends, so the pictures always fit the recordings.
+          if (typeof opts.onEnded === 'function') {
+            try { opts.onEnded(); } catch { /* a chaining callback must never break the mixer */ }
+          }
+        };
       } catch {
         return false;
       }

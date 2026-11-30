@@ -176,6 +176,19 @@ ends here.
 cast's distinct per-character synthesis voices until recordings are made. The
 narration voice never changes.
 
+## December trailer (autoplay montage)
+
+`src/story/trailer.js` + `src/ui/trailerScreen.js`. A five-beat cinematic
+montage that opens itself over the menu shortly after boot (production only;
+tests opt in with `trailerAutoplay`). Each beat shows its caption, fires its
+sound effects, then plays its recorded narration line over the 52-second epic
+bed; beats chain on the voice clip's `ended` event, so the montage always fits
+the recordings. Sound needs a first tap on phones, so a blocked autoplay
+becomes one honest Play button instead of silence. Transport is
+Play/Pause, Replay and Skip; the end card offers December Stories, Replay, or
+the menu. The spoken welcome waits until the trailer is done, so the two never
+talk over each other.
+
 ## December Stories (one per day, December 1–25)
 
 `src/story/advent.js`. A real advent calendar: day N opens on December N (local

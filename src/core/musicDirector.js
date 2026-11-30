@@ -40,6 +40,9 @@ export const SCREEN_TRACKS = {
   settings: null,
   audio: null,
   exit: null,
+  // Silence on purpose too: the trailer plays its own epic bed, and the menu
+  // bed under it would be two soundtracks fighting.
+  trailer: null,
   ground: 'music-race',
   forest: 'music-story-family',
   city: 'music-story-city',

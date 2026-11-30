@@ -124,6 +124,14 @@ export function buildMenuScreen({ gameState, screens, speech, audio }) {
 
   buttons.push(
     makeButton({
+      label: 'Play trailer',
+      hint: 'The December Stories trailer, with music and sound effects',
+      onActivate: () => screens.openTrailer(),
+    })
+  );
+
+  buttons.push(
+    makeButton({
       label: 'Car selection',
       hint: `${gameState.car.name}. Swipe left and right to browse`,
       onActivate: () => screens.openCarSelect(),
