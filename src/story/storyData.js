@@ -1,3 +1,4 @@
+import { ADVENT_ENTRIES } from './advent.js';
 /**
  * Original story campaign: chapters, scenes, dialogue and branches.
  *
@@ -1937,6 +1938,83 @@ export const STORY_NODES = {
     next: null,
   },
 
+  // --------------------------------------- december stories: day 1
+  advent01_start: {
+    id: 'advent01_start',
+    chapter: 'advent01',
+    kind: 'scene',
+    ambience: 'workshop',
+    sfx: 'door-open',
+    text: 'December the first. Anandapur wakes up to a sky the colour of a washed shirt, and at the workshop, somebody has already hung the first string of lights.',
+    next: 'advent01_joseph',
+  },
+  advent01_joseph: {
+    id: 'advent01_joseph',
+    chapter: 'advent01',
+    kind: 'scene',
+    speaker: 'Joseph',
+    ambience: 'workshop',
+    text: 'One string of lights, and already the whole street walks slower past our gate. December does half the work. We just hang things up and take the credit.',
+    next: 'advent01_mithin',
+  },
+  advent01_mithin: {
+    id: 'advent01_mithin',
+    chapter: 'advent01',
+    kind: 'scene',
+    speaker: 'Mithin',
+    ambience: 'workshop',
+    text: 'The credit, and the electricity bill. These are low bulbs, I checked. Two strings for the gate, one for the cage, and none — none — on the race car.',
+    next: 'advent01_choice',
+  },
+  advent01_choice: {
+    id: 'advent01_choice',
+    chapter: 'advent01',
+    kind: 'scene',
+    ambience: 'workshop',
+    text: 'The box of lights sits between you. Two strings, three places that want them, and Mithin watching like a referee.',
+    choices: [
+      {
+        id: 'gate',
+        text: 'Hang both strings on the front gate.',
+        next: 'advent01_gate',
+        effects: { flags: { adventLights: 'gate' } },
+      },
+      {
+        id: 'car',
+        text: 'Sneak one string onto the Kestrel.',
+        next: 'advent01_car',
+        effects: { flags: { adventLights: 'car' } },
+      },
+    ],
+  },
+  advent01_gate: {
+    id: 'advent01_gate',
+    chapter: 'advent01',
+    kind: 'scene',
+    ambience: 'workshop',
+    sfx: 'bell-heavy',
+    text: 'The gate glows like a finish line. Mithin nods once, which from him is applause. Even the trucks look proud.',
+    next: 'advent01_end',
+  },
+  advent01_car: {
+    id: 'advent01_car',
+    chapter: 'advent01',
+    kind: 'scene',
+    speaker: 'Mithin',
+    ambience: 'workshop',
+    sfx: 'correct',
+    text: 'That is the race car, not a Christmas tree. Take it — no. Leave it. One string, until January, and if one bulb scratches the paint, you are polishing it with your toothbrush.',
+    next: 'advent01_end',
+  },
+  advent01_end: {
+    id: 'advent01_end',
+    chapter: 'advent01',
+    kind: 'chapter_end',
+    ambience: 'workshop',
+    sfx: 'mission_completed',
+    text: 'Day one of December, done. Twenty-four stories to go, and the workshop glows where it never glowed before. Come back tomorrow.',
+    next: null,
+  },
   // Legacy placeholders, kept so any old save pointing at them still resolves.
   // Every chapter is playable now; the menu no longer routes here.
   ch8_placeholder: {
@@ -1965,7 +2043,10 @@ export const STORY_NODES = {
   },
 };
 
-/** First node of every chapter, including unplayable ones. */
-export const CHAPTER_ENTRIES = Object.fromEntries(
-  CHAPTERS.map((c) => [c.id, c.playable ? c.entry : `ch${c.id}_placeholder`])
-);
+/** First node of every chapter, plus the December advent days. */
+export const CHAPTER_ENTRIES = {
+  ...Object.fromEntries(
+    CHAPTERS.map((c) => [c.id, c.playable ? c.entry : `ch${c.id}_placeholder`])
+  ),
+  ...ADVENT_ENTRIES,
+};

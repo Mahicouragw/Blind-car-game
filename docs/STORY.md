@@ -176,6 +176,20 @@ ends here.
 cast's distinct per-character synthesis voices until recordings are made. The
 narration voice never changes.
 
+## December Stories (one per day, December 1–25)
+
+`src/story/advent.js`. A real advent calendar: day N opens on December N (local
+time) and the calendar resets every January. Each open day plays a short voiced
+scene with its own music bed and effects through the normal story screen; locked
+days are disabled with their honest opening date, and a date that arrives before
+its story does reads "Arriving today". Only finished days ship an entry node,
+so there is never a button to nowhere.
+
+| Day | Title | Status |
+|---|---|---|
+| 1 | The Lights Go Up | Voiced (narrator, Joseph, Mithin), warm bed, workshop bells |
+| 2–25 | See `ADVENT_TITLES` | One per morning through December |
+
 ---
 
 ## Interview scoring

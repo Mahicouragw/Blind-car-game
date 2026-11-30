@@ -29,6 +29,7 @@ import {
   buildAudioStatusScreen,
   buildCarSelectScreen,
   buildChapterScreen,
+  buildAdventScreen,
   buildConfirmScreen,
   buildExitScreen,
   buildGarageScreen,
@@ -569,6 +570,11 @@ export function bootApp(config = {}) {
       endPreviousSpeech();
       stopPreview();
       mount(buildChapterScreen({ gameState, screens: screensApi }));
+    },
+    openAdventList() {
+      endPreviousSpeech();
+      stopPreview();
+      mount(buildAdventScreen({ gameState, screens: screensApi }));
     },
     openGarage(keepId) {
       endPreviousSpeech();

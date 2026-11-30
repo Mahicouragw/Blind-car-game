@@ -106,7 +106,8 @@ as a static site. Pages serves it from a **sub-directory**
 
 All thirteen chapters are playable. Chapters 1–7 use recorded voice clips;
 chapters 8–13 speak in the same cast's synthesis voices until recordings are
-made. There are no fake buttons anywhere in this game.
+made. **December Stories** opens one voiced Christmas scene per day, December
+1st to 25th. There are no fake buttons anywhere in this game.
 
 **Racing:** 4 difficulty levels plus an unlimited practice session, 5 cars with
 measurably different physics, opponents that drive the same physics model as the

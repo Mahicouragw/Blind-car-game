@@ -78,6 +78,7 @@ export const TRACK_FOR_CHAPTER = {
 
 /** The track for a chapter, falling back to the city bed past chapter 13. */
 export function trackForChapter(chapterId) {
+  if (typeof chapterId === 'string' && chapterId.startsWith('advent')) return 'music-theme-menu';
   const id = Number(chapterId);
   if (!Number.isFinite(id)) return 'music-story-city';
   return TRACK_FOR_CHAPTER[id] ?? 'music-story-city';

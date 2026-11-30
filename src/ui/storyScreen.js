@@ -12,6 +12,7 @@
 
 import { bus } from '../core/bus.js';
 import { trackForChapter } from '../core/musicDirector.js';
+import { adventLabel } from '../story/advent.js';
 import { createStoryVoice } from '../story/storyVoice.js';
 import { interviewVoiceKey, storyVoiceKey } from '../story/voiceCast.js';
 import { makeButton, ZONE_ROLE } from './screens.js';
@@ -166,7 +167,7 @@ export function buildStoryScreen(config) {
       renderChoices([]);
       return;
     }
-    chapterLabel.textContent = `Chapter ${node.chapter}${node.chapterTitle ? `. ${node.chapterTitle}` : ''}`;
+    chapterLabel.textContent = adventLabel(node.chapter) ?? `Chapter ${node.chapter}${node.chapterTitle ? `. ${node.chapterTitle}` : ''}`;
     chapterProgress.textContent = `Scene ${nodeCount}.`;
     speakerEl.textContent = node.speaker ?? '';
     speakerEl.hidden = !node.speaker;
@@ -256,7 +257,7 @@ export function buildStoryScreen(config) {
   const storyButtons = [];
 
   function completeChapter(node) {
-    story.completeChapter(chapterId);
+    if (typeof chapterId === 'number') story.completeChapter(chapterId);
     gameState.syncStory();
     audio?.play('voice-mission-complete', { group: 'voice', volume: 0.9 });
     audio?.play('music-achievement', { group: 'music', volume: 0.6 });

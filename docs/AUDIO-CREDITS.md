@@ -1,6 +1,6 @@
 # Audio credits, licences and honest gaps
 
-**275 sound files.** Every one is a real *file* that the game plays back;
+**282 sound files.** Every one is a real *file* that the game plays back;
 there is no oscillator, no generated noise buffer and no synthesised tone
 anywhere in this project's audio *code* — `src/core/audio.js` only ever plays
 files.

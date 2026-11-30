@@ -26,6 +26,7 @@ import { carAvailable, carPrice, tyreTier } from '../race/garage.js';
 import { buildCarMesh } from '../vehicles/carMesh.js';
 import { ACHIEVEMENTS, LEVELS, PRACTICE_LEVEL, xpForNextLevel } from '../race/levels.js';
 import { CHAPTERS } from '../story/storyData.js';
+import { ADVENT_TITLES, adventDayStatus } from '../story/advent.js';
 import { voiceCastLines } from '../story/voiceCast.js';
 import { keyboardHelpLines } from '../input/keyboard.js';
 import { formatRaceTime, formatTimeSpoken } from '../race/raceState.js';
@@ -110,6 +111,14 @@ export function buildMenuScreen({ gameState, screens, speech, audio }) {
       label: 'Chapters',
       hint: 'Choose a chapter, including ones not yet playable',
       onActivate: () => screens.openChapterList(),
+    })
+  );
+
+  buttons.push(
+    makeButton({
+      label: 'December Stories',
+      hint: 'One Christmas story every day, December 1st to 25th',
+      onActivate: () => screens.openAdventList(),
     })
   );
 
@@ -300,7 +309,7 @@ export function buildExitScreen({ gameState, screens, audio }) {
 // ----------------------------------------------------------- chapter select
 
 export function buildChapterScreen({ gameState, screens }) {
-  const { root } = screenShell('Chapters', 'Playable chapters, and the ones that are declared but not written yet');
+  const { root } = screenShell('Chapters', 'All thirteen chapters, in story order');
   const list = el('div', 'menu-list');
   root.appendChild(list);
   const items = [];
@@ -1586,6 +1595,60 @@ export function buildGarageScreen({ gameState, screens, speech, audio, keepId = 
     onMount(ring) {
       if (startIndex > 0) ring.focusAt(startIndex, { silent: true });
     },
+    destroy() {
+      root.remove();
+    },
+  };
+}
+
+// ------------------------------------------------------- december stories
+
+export function buildAdventScreen({ gameState, screens }) {
+  const { root } = screenShell('December Stories', 'One Christmas story every day from December 1st to 25th');
+  const list = el('div', 'menu-list');
+  root.appendChild(list);
+  const items = [];
+  list.appendChild(makeButton({ label: 'Back to menu', onActivate: () => screens.back() }).element);
+  const today = new Date();
+  let openCount = 0;
+  for (let day = 1; day <= 25; day++) {
+    const status = adventDayStatus(day, today);
+    if (status === 'open') openCount++;
+    const title = ADVENT_TITLES[day];
+    let label = `December ${day}. ${title}.`;
+    let hint;
+    let disabled;
+    if (status === 'open') {
+      label += ' Available now.';
+      hint = 'Play this Christmas story.';
+      disabled = false;
+    } else if (status === 'arriving') {
+      label += ' Arriving today.';
+      hint = 'This story is being wrapped right now. Come back later today.';
+      disabled = true;
+    } else {
+      label += ` Opens December ${day}.`;
+      hint = `Come back on December ${day}.`;
+      disabled = true;
+    }
+    const b = makeButton({
+      label,
+      hint,
+      disabled,
+      className: status === 'open' ? '' : 'ui-button-planned',
+      onActivate: () => screens.openStory(`advent${String(day).padStart(2, '0')}`),
+    });
+    b.element.setAttribute('data-advent-day', String(day));
+    b.element.setAttribute('data-advent-status', status);
+    list.appendChild(b.element);
+    items.push(b);
+  }
+  return {
+    id: 'advent',
+    title: 'December Stories',
+    summary: `${openCount} of 25 Christmas stories open.`,
+    element: root,
+    focusItems: items,
     destroy() {
       root.remove();
     },
