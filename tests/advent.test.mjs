@@ -41,7 +41,7 @@ test('day one walks from entry to end with voices, effects and music', () => {
   assert.equal(CHAPTER_ENTRIES.advent01, 'advent01_start');
   assert.equal(adventLabel('advent01'), 'December 1st. The Lights Go Up');
   assert.equal(adventLabel(7), null, 'normal chapters are untouched');
-  assert.equal(trackForChapter('advent01'), 'music-theme-menu', 'advent days play the warm bed');
+  assert.equal(trackForChapter('advent01'), 'music-advent-morning', 'day one plays its own music-box morning');
   const engine = createStoryEngine({});
   let node = engine.goto('advent01_start');
   const seen = [];
@@ -58,5 +58,22 @@ test('day one walks from entry to end with voices, effects and music', () => {
     const n = STORY_NODES[id];
     const cues = n.sfx == null ? [] : (Array.isArray(n.sfx) ? n.sfx : [n.sfx]);
     for (const c of cues) assert.ok(AUDIO_MANIFEST[c] || SFX_ALIASES[c], `${id} sfx ${c} resolves`);
+  }
+});
+
+test('day one has a cinematic cue sheet and no spoken-word effects under dialogue', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent01_start'), ['door-open', 'trailer-bells']);
+  assert.deepEqual(cuesOf('advent01_gate'), ['bell-heavy', 'cinematic-triumph']);
+  assert.deepEqual(cuesOf('advent01_car'), ['metal-click', 'trailer-bells']);
+  assert.deepEqual(cuesOf('advent01_end'), ['cinematic-triumph', 'trailer-bells']);
+  // Spoken recordings ("Correct!", "Mission complete") would talk over the
+  // cast; day one keeps dialogue for the characters only.
+  const SPOKEN = new Set(['correct', 'wrong', 'congratulations', 'you_win', 'you_lose', 'game_over', 'mission_completed', 'level_up', 'power_up', 'ready', 'set', 'go']);
+  for (const id of Object.keys(STORY_NODES).filter((k) => k.startsWith('advent01_'))) {
+    for (const cue of cuesOf(id)) assert.ok(!SPOKEN.has(cue), `${id} plays spoken sfx ${cue} under dialogue`);
   }
 });

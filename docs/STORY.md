@@ -200,7 +200,7 @@ so there is never a button to nowhere.
 
 | Day | Title | Status |
 |---|---|---|
-| 1 | The Lights Go Up | Voiced (narrator, Joseph, Mithin), warm bed, workshop bells |
+| 1 | The Lights Go Up | Voiced (narrator, Joseph, Mithin), music-box morning bed, cinematic cues: door + bells, bulb clink, box drop, gate bell + triumph swell, latch + jingle, closing swell + bells |
 | 2–25 | See `ADVENT_TITLES` | One per morning through December |
 
 ---

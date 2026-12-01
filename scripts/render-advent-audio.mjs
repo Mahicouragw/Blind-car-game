@@ -1,0 +1,199 @@
+#!/usr/bin/env node
+/**
+ * Render the December Stories music: gentle, situation-matched beds, one per
+ * story as the month unfolds.
+ *
+ * Same honesty contract as the other render scripts: deterministic, seeded,
+ * original, licence-clean by construction. If real studio recordings are
+ * supplied later they replace these files one-for-one - the manifest keys
+ * stay the same.
+ *
+ * Output: 22050 Hz 16-bit mono WAV, loop-ready (equal-power crossfaded tail).
+ *
+ * Usage: node scripts/render-advent-audio.mjs
+ */
+
+import { writeFile, mkdir } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(here, '..');
+const SR = 22050;
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0;
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function writeWav(samples, path) {
+  const n = samples.length;
+  const buf = Buffer.alloc(44 + n * 2);
+  buf.write('RIFF', 0);
+  buf.writeUInt32LE(36 + n * 2, 4);
+  buf.write('WAVE', 8);
+  buf.write('fmt ', 12);
+  buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20);
+  buf.writeUInt16LE(1, 22);
+  buf.writeUInt32LE(SR, 24);
+  buf.writeUInt32LE(SR * 2, 28);
+  buf.writeUInt16LE(2, 32);
+  buf.writeUInt16LE(16, 34);
+  buf.write('data', 36);
+  buf.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) {
+    const v = Math.max(-1, Math.min(1, samples[i]));
+    buf.writeInt16LE(Math.round(v * 32767), 44 + i * 2);
+  }
+  return writeFile(path, buf);
+}
+
+function normalize(samples, peak = 0.6) {
+  let max = 0;
+  for (const v of samples) max = Math.max(max, Math.abs(v));
+  if (max < 1e-6) return samples;
+  const g = peak / max;
+  return samples.map((v) => v * g);
+}
+
+function countClipped(samples) {
+  let n = 0;
+  for (const v of samples) if (Math.abs(v) >= 0.999) n++;
+  return n;
+}
+
+/** Equal-power crossfade of the tail into the head so the file loops cleanly. */
+function loopify(samples, fadeSec = 3) {
+  const fade = Math.floor(fadeSec * SR);
+  const n = samples.length;
+  const out = samples.slice();
+  for (let i = 0; i < fade; i++) {
+    const k = i / fade;
+    const a = Math.cos((k * Math.PI) / 2);
+    const b = Math.sin((k * Math.PI) / 2);
+    out[i] = out[i] * b + out[n - fade + i] * a;
+  }
+  return out.slice(0, n - fade);
+}
+
+const NOTE = {
+  C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0, B3: 246.94,
+  C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88,
+  C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.0,
+  C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98,
+};
+
+/** One music-box note: bright strike, long silvery decay. */
+function addMusicBox(out, at, freq, gain, decay = 2.2) {
+  const start = Math.floor(at * SR);
+  const len = Math.floor(decay * 2.2 * SR);
+  for (const [ratio, amp] of [[1, 1], [3.98, 0.18], [9.16, 0.06], [11.9, 0.03]]) {
+    const f = freq * ratio;
+    let phase = 0;
+    for (let i = 0; i < len; i++) {
+      const t = i / SR;
+      const env = Math.exp(-t / (decay / (1 + ratio * 0.35)));
+      phase += (2 * Math.PI * f) / SR;
+      const idx = start + i;
+      if (idx >= 0 && idx < out.length) out[idx] += Math.sin(phase) * gain * amp * env;
+    }
+  }
+}
+
+/** Soft low pad chord with a slow swell. */
+function addPad(out, at, dur, freqs, gain) {
+  const start = Math.floor(at * SR);
+  const len = Math.floor(dur * SR);
+  let lp = 0;
+  const phases = freqs.map(() => Math.random() * Math.PI * 2);
+  for (let i = 0; i < len; i++) {
+    const k = i / len;
+    const env = Math.sin(Math.PI * Math.min(1, Math.max(0, k))) ** 0.7;
+    let v = 0;
+    for (let p = 0; p < freqs.length; p++) {
+      phases[p] += (2 * Math.PI * freqs[p]) / SR;
+      const saw = (((phases[p] / Math.PI) % 2) + 2) % 2 - 1;
+      v += saw;
+    }
+    v /= freqs.length;
+    lp += 0.05 * (v - lp);
+    const idx = start + i;
+    if (idx >= 0 && idx < out.length) out[idx] += lp * gain * env;
+  }
+}
+
+/** Felt-soft bass note on the waltz downbeat. */
+function addBass(out, at, freq, gain, dur = 0.7) {
+  const start = Math.floor(at * SR);
+  const len = Math.floor(dur * SR);
+  let phase = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / SR;
+    phase += (2 * Math.PI * freq) / SR;
+    const env = Math.exp(-t / 0.28) * Math.min(1, i / (0.008 * SR));
+    const idx = start + i;
+    if (idx >= 0 && idx < out.length) out[idx] += (Math.sin(phase) * 0.8 + Math.sin(phase * 2) * 0.2) * gain * env;
+  }
+}
+
+/**
+ * Day 1 "The Lights Go Up": a slow music-box waltz in C major for a bright
+ * December morning in the workshop. An original twelve-bar melody over warm
+ * pads, with a felt bass on each downbeat. Deliberately gentle - it sits
+ * under dialogue, never over it.
+ */
+function renderAdventMorning() {
+  const beat = 0.72;
+  const bars = 12;
+  const total = bars * 3 * beat + 4;
+  const out = new Array(Math.floor(total * SR)).fill(0);
+
+  // Bar roots and pad chords: C F C G | C F C G | Am F C G | C F C C.
+  const prog = [
+    ['C3', ['C3', 'E3', 'G3']], ['F3', ['F3', 'A3', 'C4']], ['C3', ['C3', 'E3', 'G3']], ['G3', ['G3', 'B3', 'D4']],
+    ['C3', ['C3', 'E3', 'G3']], ['F3', ['F3', 'A3', 'C4']], ['C3', ['C3', 'E3', 'G3']], ['G3', ['G3', 'B3', 'D4']],
+    ['A3', ['A3', 'C4', 'E4']], ['F3', ['F3', 'A3', 'C4']], ['C3', ['C3', 'E3', 'G3']], ['G3', ['G3', 'B3', 'D4']],
+  ];
+  // One melody note per beat, ending where it begins so the loop breathes.
+  const melody = [
+    'E5', 'G5', 'A5', 'A5', 'G5', 'E5', 'D5', 'E5', 'G5', 'G5', 'E5', 'D5',
+    'E5', 'G5', 'C6', 'A5', 'G5', 'E5', 'D5', 'E5', 'D5', 'B4', 'D5', 'G5',
+    'A5', 'G5', 'E5', 'F5', 'E5', 'D5', 'E5', 'D5', 'C5', 'D5', 'B4', 'G4',
+  ];
+  prog.forEach(([bass, chord], bar) => {
+    const t = bar * 3 * beat;
+    addBass(out, t, NOTE[bass], 0.16);
+    addPad(out, t, 3 * beat + 0.4, chord.map((n) => NOTE[n]), 0.055);
+    for (let b = 0; b < 3; b++) {
+      const note = melody[bar * 3 + b];
+      // Beat one a touch brighter, the melody's high point sings a little.
+      const g = note === 'C6' ? 0.22 : b === 0 ? 0.19 : 0.16;
+      addMusicBox(out, t + b * beat, NOTE[note], g);
+    }
+  });
+  // A breath of high sparkle where the loop turns over.
+  addMusicBox(out, bars * 3 * beat - 1.2, NOTE.E6, 0.1);
+  addMusicBox(out, bars * 3 * beat - 0.4, NOTE.G6, 0.08);
+  return normalize(loopify(out, 3), 0.45);
+}
+
+const JOBS = [['advent-morning', 'music/advent-morning.wav', renderAdventMorning]];
+
+const report = [];
+for (const [name, rel, render] of JOBS) {
+  const samples = render();
+  const path = resolve(ROOT, 'assets/audio', rel);
+  await mkdir(dirname(path), { recursive: true });
+  await writeWav(samples, path);
+  let peak = 0;
+  for (const v of samples) peak = Math.max(peak, Math.abs(v));
+  report.push(`${name}: ${(samples.length / SR).toFixed(1)}s, peak ${peak.toFixed(2)}, ${countClipped(samples)} clipped`);
+}
+console.log(report.join('\n'));

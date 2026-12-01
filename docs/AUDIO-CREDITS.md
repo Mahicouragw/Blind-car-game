@@ -1,6 +1,6 @@
 # Audio credits, licences and honest gaps
 
-**290 sound files.** Every one is a real *file* that the game plays back;
+**291 sound files.** Every one is a real *file* that the game plays back;
 there is no oscillator, no generated noise buffer and no synthesised tone
 anywhere in this project's audio *code* — `src/core/audio.js` only ever plays
 files.
@@ -159,7 +159,7 @@ Crafted in-repo beds and effects (lazy-loaded, `.wav`, rendered by
 trailer effects rendered by `scripts/render-trailer-audio.mjs`:
 `trailer-boom`, `trailer-bells`.
 
-### `music/` — 18 files
+### `music/` — 19 files
 
 Nine short stingers, all CC0 Kenney: `stinger-warm`, `stinger-bright`,
 `stinger-light`, `stinger-hit`, `stinger-retro`, `achievement`, `three-tone`,
@@ -169,7 +169,14 @@ Eight full-length music beds — six licensed individually (see the next
 section) plus two crafted in-repo originals: `theme-menu`, `story-city`,
 `story-family`, `story-tension`, `race`, `results-fanfare`, `story-river`,
 `story-raceday`, plus the 52-second trailer arc `trailer-epic` (rendered by
-`scripts/render-trailer-audio.mjs`).
+`scripts/render-trailer-audio.mjs`) and the 27-second December Stories bed
+`advent-morning` (rendered by `scripts/render-advent-audio.mjs`).
+
+**Mix rule:** recorded dialogue owns the ears. While any voice recording
+plays, music, effects and engine drop to 35% of their set level
+(`DUCK_LEVELS.voiceMix`), so narration is never buried under its own
+soundtrack; the full mix restores the moment the line ends. Spoken Game
+TalkBack announcements never duck anything - only recordings do.
 
 ### `trailer/` — 5 files
 

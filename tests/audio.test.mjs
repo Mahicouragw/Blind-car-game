@@ -433,3 +433,60 @@ test('late horn download cannot begin after release, Exit or background', async 
   audio.horn.stop(); complete(); await pending;
   assert.equal(audio.horn.handle,null); assert.equal(fake.sources.length,0);
 });
+
+// ------------------------------------------- recorded voice owns the ears
+
+test('a voice recording drops music and effects under 40%, voice untouched', async () => {
+  const { audio, fake } = makeAudio();
+  await audio.unlock();
+  audio.buffers.set('trailer-line1', fakeBuffer());
+  assert.deepEqual(audio.levels, { voice: 1, sfx: 0.85, music: 0.5, engine: 0.85 });
+  assert.equal(audio.play('trailer-line1', { group: 'voice' }), true);
+  assert.equal(audio.voiceDucked, true);
+  const duck = DUCK_LEVELS.voiceMix;
+  assert.ok(duck < 0.4, 'the mix rule keeps beds and effects under 40%');
+  assert.deepEqual(audio.levels, { voice: 1, sfx: 0.85 * duck, music: 0.5 * duck, engine: 0.85 * duck });
+  fake.sources.at(-1).onended();
+  assert.equal(audio.voiceDucked, false);
+  assert.deepEqual(audio.levels, { voice: 1, sfx: 0.85, music: 0.5, engine: 0.85 });
+});
+
+test('story voice recordings duck through the voice bus too', async () => {
+  const { audio, fake } = makeAudio();
+  await audio.unlock();
+  audio.buffers.set('story-advent01_start', fakeBuffer());
+  const handle = audio.voice.play('story-advent01_start', { volume: 1 });
+  assert.ok(handle, 'the story voice bus should play');
+  assert.equal(audio.voiceDucked, true);
+  assert.ok(audio.levels.music < 0.5 * 0.4 + 1e-12, 'the bed sits under the line');
+  fake.sources.at(-1).onended();
+  assert.equal(audio.voiceDucked, false);
+  assert.deepEqual(audio.levels, { voice: 1, sfx: 0.85, music: 0.5, engine: 0.85 });
+});
+
+test('stopping or silencing voice restores the full mix', async () => {
+  const { audio } = makeAudio();
+  await audio.unlock();
+  audio.buffers.set('trailer-line2', fakeBuffer());
+  const handle = audio.voice.play('trailer-line2', { volume: 1 });
+  assert.equal(audio.voiceDucked, true);
+  handle.stop();
+  assert.equal(audio.voiceDucked, false, 'a skipped line must not leave the beds ducked');
+  assert.deepEqual(audio.levels, { voice: 1, sfx: 0.85, music: 0.5, engine: 0.85 });
+  audio.play('trailer-line2', { group: 'voice' });
+  assert.equal(audio.voiceDucked, true);
+  audio.stopAll();
+  assert.equal(audio.voiceDucked, false, 'silence restores the mix');
+  assert.deepEqual(audio.levels, { voice: 1, sfx: 0.85, music: 0.5, engine: 0.85 });
+});
+
+test('effects and music never duck the mix, only voice does', async () => {
+  const { audio, fake } = makeAudio();
+  await audio.unlock();
+  audio.buffers.set('trailer-boom', fakeBuffer());
+  audio.play('trailer-boom', { group: 'sfx' });
+  assert.equal(audio.voiceDucked, false);
+  assert.deepEqual(audio.levels, { voice: 1, sfx: 0.85, music: 0.5, engine: 0.85 });
+  fake.sources.at(-1).onended();
+  assert.deepEqual(audio.levels, { voice: 1, sfx: 0.85, music: 0.5, engine: 0.85 });
+});

@@ -171,6 +171,7 @@ export const AUDIO_MANIFEST = {
   'music-trailer-epic': `${A}/music/trailer-epic.wav`,
   'trailer-boom': `${A}/scene/trailer-boom.wav`,
   'trailer-bells': `${A}/scene/trailer-bells.wav`,
+  'music-advent-morning': `${A}/music/advent-morning.wav`,
   'story-ch1_argument_choice_b1': `${A}/story/ch1_argument_choice_b1.mp3`,
   'story-ch1_argument_choice_b3': `${A}/story/ch1_argument_choice_b3.mp3`,
   'story-ch1_offer_b1': `${A}/story/ch1_offer_b1.mp3`,
@@ -514,6 +515,7 @@ export const LAZY_AUDIO = new Set([
   'music-trailer-epic',
   'trailer-boom',
   'trailer-bells',
+  'music-advent-morning',
   'story-ch1_argument_choice_b1',
   'story-ch1_argument_choice_b3',
   'story-ch1_offer_b1',
@@ -656,6 +658,7 @@ export const MUSIC_CREDITS = [
   { key: 'music-trailer-epic', title: 'December Stories Trailer', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
   { key: 'trailer-boom', title: 'Trailer impact boom', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
   { key: 'trailer-bells', title: 'Trailer sleigh bells', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
+  { key: 'music-advent-morning', title: 'Advent Morning', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-advent-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
 ];
 
 /**
@@ -915,6 +918,10 @@ export const DUCK_LEVELS = {
   engine: 1,
   music: 1,
   sfx: 1,
+  // Recorded dialogue owns the ears: while any voice recording plays, music,
+  // effects and engine drop to 35% of their set level - under 40%, so a
+  // narration line is never buried under its own soundtrack.
+  voiceMix: 0.35,
   recoveryMs: 420,
   holdMs: 15000,
   rampSeconds: 0.09,
@@ -932,6 +939,9 @@ export function createAudio(config = {}) {
   const failed = new Map();
   const loops = new Map();
   const activeSources = new Set();
+  // Every live voice-group source. A Set, not a counter, so a source whose
+  // ended event fires twice (stop, then natural end) cannot unbalance it.
+  const voiceSources = new Set();
   let active = true;
   let unlocked = false;
 
@@ -960,12 +970,13 @@ export function createAudio(config = {}) {
     const s = getSettings();
     const sfxBase = s.sfx === false ? 0 : (s.sfxVolume ?? 0.7);
     const musicBase = s.music === false ? 0 : (s.musicVolume ?? 0.2);
+    const duck = voiceSources.size > 0 ? DUCK_LEVELS.voiceMix : 1;
     return {
       // Voice is never ducked: it is the accessibility surface.
       voice: 1,
-      sfx: sfxBase,
-      music: musicBase,
-      engine: sfxBase,
+      sfx: sfxBase * duck,
+      music: musicBase * duck,
+      engine: sfxBase * duck,
     };
   }
 
@@ -1143,7 +1154,8 @@ export function createAudio(config = {}) {
       // after a failed load) starts downloading now, so it plays from the
       // next trigger instead of staying dead until a manual retry.
       if (!buf) { void ensureLoaded(key); return false; }
-      const group = groups[opts.group ?? 'sfx'] ?? groups.sfx;
+      const groupName = opts.group ?? 'sfx';
+      const group = groups[groupName] ?? groups.sfx;
       const src = ctx.createBufferSource();
       src.buffer = buf;
       // Rate variation is applied to a RECORDING, not synthesised.
@@ -1154,8 +1166,13 @@ export function createAudio(config = {}) {
       try {
         src.start(ctx.currentTime + (opts.delay ?? 0));
         activeSources.add(src);
+        if (groupName === 'voice') {
+          voiceSources.add(src);
+          applyVolumes();
+        }
         src.onended = () => {
           activeSources.delete(src);
+          if (voiceSources.delete(src)) applyVolumes();
           src.disconnect?.();
           gain.disconnect?.();
           // Chaining hook: the trailer advances its montage when each
@@ -1230,6 +1247,8 @@ export function createAudio(config = {}) {
 
     /** Stop even one-shots, crossfading sources and delayed starts. */
     stopAll() {
+      voiceSources.clear();
+      applyVolumes();
       api.music.stop(0);
       for (const handle of loops.values()) handle._stopped = true;
       loops.clear();
@@ -1446,6 +1465,9 @@ export function createAudio(config = {}) {
           stop(fade = 0.05) {
             if (handle._stopped) return;
             handle._stopped = true;
+            // A stopped line may never fire ended: release the mix now, so a
+            // skipped line cannot leave the beds ducked.
+            if (voiceSources.delete(src)) applyVolumes();
             try {
               if (fade > 0) gain.gain.setTargetAtTime(0, ctx.currentTime, fade / 3);
               src.stop(ctx.currentTime + Math.max(0, fade));
@@ -1457,8 +1479,11 @@ export function createAudio(config = {}) {
         try {
           src.start();
           activeSources.add(src);
+          voiceSources.add(src);
+          applyVolumes();
           src.onended = () => {
             activeSources.delete(src);
+            if (voiceSources.delete(src)) applyVolumes();
             try {
               src.disconnect?.();
               gain.disconnect?.();
@@ -1497,11 +1522,13 @@ export function createAudio(config = {}) {
       },
     },
 
-    // Retained for older speech adapters, deliberately no-ops. No auto ducking.
+    // Retained for older speech adapters, deliberately no-ops: spoken
+    // announcements never duck the mix. Recorded voice does (voiceMix).
     duck() {},
     unduck() {},
     get ducked() { return false; },
     get levels() { return targetLevels(); },
+    get voiceDucked() { return voiceSources.size > 0; },
     tick() { applyVolumes(); },
 
     setVolumes() {

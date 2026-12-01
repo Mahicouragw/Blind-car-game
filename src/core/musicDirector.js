@@ -81,6 +81,8 @@ export const TRACK_FOR_CHAPTER = {
 
 /** The track for a chapter, falling back to the city bed past chapter 13. */
 export function trackForChapter(chapterId) {
+  // Day 1 has its own gentle music-box morning; later days follow as written.
+  if (chapterId === 'advent01') return 'music-advent-morning';
   if (typeof chapterId === 'string' && chapterId.startsWith('advent')) return 'music-theme-menu';
   const id = Number(chapterId);
   if (!Number.isFinite(id)) return 'music-story-city';
