@@ -159,7 +159,7 @@ export function buildStoryScreen(config) {
     const node = story.current();
     nodeCount++;
     if (!node) {
-      chapterLabel.textContent = `Chapter ${chapterId}`;
+      chapterLabel.textContent = adventLabel(chapterId) ?? `Chapter ${chapterId}`;
       chapterProgress.textContent = '';
       speakerEl.textContent = '';
       textEl.textContent = 'This chapter has reached its end.';
@@ -569,7 +569,7 @@ export function buildStoryScreen(config) {
 
   return {
     id: 'story',
-    title: `Chapter ${chapterId}`,
+    title: adventLabel(chapterId) ?? `Chapter ${chapterId}`,
     summary: gameState.story.current()?.chapterTitle ?? '',
     element: root,
     focusItems: storyButtons,

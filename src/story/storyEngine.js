@@ -11,7 +11,7 @@
  * @module story/storyEngine
  */
 
-import { STORY_NODES, CHAPTERS } from './storyData.js';
+import { STORY_NODES, CHAPTERS, CHAPTER_ENTRIES } from './storyData.js';
 
 export const NODE_KIND = {
   SCENE: 'scene',
@@ -215,6 +215,9 @@ export function createStoryEngine(config = {}) {
 
     /** Where a chapter starts. */
     chapterEntry(chapterId) {
+      // The entries table covers the numbered chapters AND the December days;
+      // the chapters table only knows numbers, so it is the fallback.
+      if (CHAPTER_ENTRIES[chapterId]) return CHAPTER_ENTRIES[chapterId];
       const ch = chapterById(chapterId);
       return ch?.entry ?? null;
     },

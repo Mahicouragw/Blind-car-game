@@ -1,0 +1,90 @@
+/**
+ * December Stories on a real screen: tapping an open day must land in a
+ * playable voiced story, never on the "declared but not playable" placeholder.
+ */
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createDom } from './helpers/dom.mjs';
+
+const env = createDom({ speech: true, audio: false });
+const { document } = env;
+
+const { bus } = await import('../src/core/bus.js');
+const { bootApp } = await import('../src/main.js');
+
+function newStorage() {
+  const map = new Map();
+  return {
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+    clear: () => map.clear(),
+  };
+}
+
+function boot(opts = {}) {
+  bus.clear();
+  return bootApp({
+    welcomeDelay: 100000,
+    storage: newStorage(),
+    canvas: document.getElementById('scene'),
+    host: document.getElementById('screen-host'),
+    overlay: document.getElementById('race-overlay'),
+    liveRegion: document.getElementById('live-region'),
+    gestureLayer: document.getElementById('gesture-layer'),
+    ...opts,
+  });
+}
+
+function click(labelPrefix) {
+  const btn = [...document.querySelectorAll('#screen-host button')].find((b) =>
+    b.textContent.trim().startsWith(labelPrefix)
+  );
+  assert.ok(btn, `button "${labelPrefix}" should be on screen`);
+  btn.click();
+  return btn;
+}
+
+test('december 1st opens a playable voiced story, not a placeholder', () => {
+  const app = boot();
+  try {
+    app.screens.openAdventList();
+    assert.equal(app.screens.current.id, 'advent');
+    click('December 1');
+    assert.equal(app.screens.current.id, 'story');
+    const text = document.querySelector('#screen-host').textContent;
+    assert.ok(!/not playable yet/.test(text), 'day one must be playable');
+    assert.ok(/December the first/.test(text), 'the opening line renders');
+    assert.ok(/December 1st\. The Lights Go Up/.test(text), 'the day is labelled, not "Chapter advent01"');
+  } finally {
+    app.destroy();
+  }
+});
+
+test('december 1st walks to its ending and returns to the menu', () => {
+  const app = boot();
+  try {
+    app.screens.openAdventList();
+    click('December 1');
+    let guard = 0;
+    while (guard++ < 20) {
+      const buttons = [...document.querySelectorAll('#screen-host button')];
+      if (buttons.some((b) => /Return to menu/.test(b.textContent))) break;
+      const choice = document.querySelector('.story-choices .ui-button-choice');
+      if (choice) {
+        choice.click();
+        continue;
+      }
+      const cont = buttons.find((b) => b.textContent.trim() === 'Continue');
+      if (!cont) break;
+      cont.click();
+    }
+    const buttons = [...document.querySelectorAll('#screen-host button')];
+    assert.ok(buttons.some((b) => /Return to menu/.test(b.textContent)), 'day one completes');
+    click('Return to menu');
+    assert.equal(app.screens.current.id, 'menu');
+  } finally {
+    app.destroy();
+  }
+});

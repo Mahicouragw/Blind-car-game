@@ -179,8 +179,32 @@ export function buildTrailerScreen(config = {}) {
       ok = false;
     }
     if (!ok) {
-      blocked('Tap Play to watch the trailer with sound.');
+      if (audio?.ready) {
+        // Unlocked but the clip itself would not play (a failed download on
+        // a slow connection): the device voice reads the caption, so a blind
+        // player still hears the trailer instead of sitting in silence.
+        speakFallback(beat, gen);
+      } else {
+        blocked('Tap Play to watch the trailer with sound.');
+      }
     }
+  }
+
+  function speakFallback(beat, gen) {
+    setStatus(`Playing part ${beatIndex + 1} of ${TRAILER_BEATS.length}, read aloud.`);
+    try {
+      speech?.say?.(beat.caption, { priority: 3, essential: true, cooldownMs: 0 });
+    } catch {
+      /* without speech either, the captions still tell the story */
+    }
+    // No ended event for synthesis: hold each line by its length, roughly one
+    // spoken minute per 800 characters, clamped to a trailer's pace.
+    const holdMs = Math.min(9000, Math.max(3000, beat.caption.length * 75));
+    armGap(holdMs, () => {
+      if (gen !== generation || destroyed || phase !== 'playing') return;
+      setProgress(beatIndex + 1);
+      playBeat(beatIndex + 1, gen);
+    }, gen);
   }
 
   function onVoiceEnded(gen) {
@@ -239,25 +263,37 @@ export function buildTrailerScreen(config = {}) {
     } catch {
       /* locked until the first gesture; the blocked state below says so */
     }
+    // Voice first: the five narration clips are tiny, so the story starts in a
+    // second or two even on a slow connection. The two-megabyte epic bed and
+    // the effects join in the background whenever they arrive.
+    const voiceKeys = TRAILER_BEATS.map((b) => b.voice);
     try {
-      await Promise.all(trailerAssetKeys().map((key) => audio?.ensureLoaded?.(key)));
+      await Promise.all(voiceKeys.map((key) => audio?.ensureLoaded?.(key)));
     } catch {
-      /* a missing file plays as silence; the captions still tell the story */
+      /* a missing clip is read aloud instead; see speakFallback */
     }
     if (gen !== generation || destroyed) return;
     if (!audio || audio.available === false) {
       blocked('This browser cannot play sound, so the trailer cannot play. The captions above tell the same story.');
       return;
     }
-    try {
-      await audio.music?.play?.(TRAILER_MUSIC_KEY, { volume: 0.9 });
-    } catch {
-      /* the montage still works over silence */
-    }
-    if (gen !== generation || destroyed) return;
     phase = 'playing';
     playPauseBtn.setLabel('Pause trailer');
     playBeat(fromBeat, gen);
+    void (async () => {
+      try {
+        const rest = trailerAssetKeys().filter((key) => !voiceKeys.includes(key));
+        await Promise.all(rest.map((key) => audio?.ensureLoaded?.(key)));
+      } catch {
+        /* the montage still works over silence */
+      }
+      if (gen !== generation || destroyed || phase !== 'playing') return;
+      try {
+        await audio.music?.play?.(TRAILER_MUSIC_KEY, { volume: 0.9 });
+      } catch {
+        /* the montage still works over silence */
+      }
+    })();
   }
 
   function pausePlayback() {
