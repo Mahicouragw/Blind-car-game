@@ -156,6 +156,22 @@ export const AUDIO_MANIFEST = {
   'story-ch7_lost': `${A}/story/ch7_lost.mp3`,
   'story-ch7_result_none': `${A}/story/ch7_result_none.mp3`,
   'story-ch7_end': `${A}/story/ch7_end.mp3`,
+  'story-advent01_start': `${A}/story/advent01_start.mp3`,
+  'story-advent01_joseph': `${A}/story/advent01_joseph.mp3`,
+  'story-advent01_mithin': `${A}/story/advent01_mithin.mp3`,
+  'story-advent01_choice': `${A}/story/advent01_choice.mp3`,
+  'story-advent01_gate': `${A}/story/advent01_gate.mp3`,
+  'story-advent01_car': `${A}/story/advent01_car.mp3`,
+  'story-advent01_end': `${A}/story/advent01_end.mp3`,
+  'trailer-line1': `${A}/trailer/trailer_line1.mp3`,
+  'trailer-line2': `${A}/trailer/trailer_line2.mp3`,
+  'trailer-line3': `${A}/trailer/trailer_line3.mp3`,
+  'trailer-line4': `${A}/trailer/trailer_line4.mp3`,
+  'trailer-line5': `${A}/trailer/trailer_line5.mp3`,
+  'music-trailer-epic': `${A}/music/trailer-epic.wav`,
+  'trailer-boom': `${A}/scene/trailer-boom.wav`,
+  'trailer-bells': `${A}/scene/trailer-bells.wav`,
+  'music-advent-morning': `${A}/music/advent-morning.wav`,
   'story-ch1_argument_choice_b1': `${A}/story/ch1_argument_choice_b1.mp3`,
   'story-ch1_argument_choice_b3': `${A}/story/ch1_argument_choice_b3.mp3`,
   'story-ch1_offer_b1': `${A}/story/ch1_offer_b1.mp3`,
@@ -484,6 +500,22 @@ export const LAZY_AUDIO = new Set([
   'story-ch7_lost',
   'story-ch7_result_none',
   'story-ch7_end',
+  'story-advent01_start',
+  'story-advent01_joseph',
+  'story-advent01_mithin',
+  'story-advent01_choice',
+  'story-advent01_gate',
+  'story-advent01_car',
+  'story-advent01_end',
+  'trailer-line1',
+  'trailer-line2',
+  'trailer-line3',
+  'trailer-line4',
+  'trailer-line5',
+  'music-trailer-epic',
+  'trailer-boom',
+  'trailer-bells',
+  'music-advent-morning',
   'story-ch1_argument_choice_b1',
   'story-ch1_argument_choice_b3',
   'story-ch1_offer_b1',
@@ -618,6 +650,15 @@ export const MUSIC_CREDITS = [
   { key: 'cinematic-ticks', title: 'Starting-lights countdown ticks', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-cinematic-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
   { key: 'cinematic-triumph', title: 'Triumph swell', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-cinematic-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
   { key: 'cinematic-drums', title: 'War drums', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-cinematic-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
+  { key: 'trailer-line1', title: 'Trailer narration, line 1', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated speech, no third-party rights', attributionRequired: false },
+  { key: 'trailer-line2', title: 'Trailer narration, line 2', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated speech, no third-party rights', attributionRequired: false },
+  { key: 'trailer-line3', title: 'Trailer narration, line 3', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated speech, no third-party rights', attributionRequired: false },
+  { key: 'trailer-line4', title: 'Trailer narration, line 4', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated speech, no third-party rights', attributionRequired: false },
+  { key: 'trailer-line5', title: 'Trailer narration, line 5', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated speech, no third-party rights', attributionRequired: false },
+  { key: 'music-trailer-epic', title: 'December Stories Trailer', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
+  { key: 'trailer-boom', title: 'Trailer impact boom', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
+  { key: 'trailer-bells', title: 'Trailer sleigh bells', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-trailer-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
+  { key: 'music-advent-morning', title: 'Advent Morning', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-advent-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
 ];
 
 /**
@@ -708,6 +749,13 @@ export const STORY_VOICE_CREDITS = [
   { key: 'story-ch7_podium', node: 'ch7_podium', voice: 'Narrator', licence: 'Original generated speech, no third-party rights' },
   { key: 'story-ch7_result_none', node: 'ch7_result_none', voice: 'Narrator', licence: 'Original generated speech, no third-party rights' },
   { key: 'story-ch7_end', node: 'ch7_end', voice: 'Narrator', licence: 'Original generated speech, no third-party rights' },
+  { key: 'story-advent01_start', node: 'advent01_start', voice: 'Narrator', licence: 'Original generated speech, no third-party rights' },
+  { key: 'story-advent01_joseph', node: 'advent01_joseph', voice: 'Joseph', licence: 'Original generated speech, no third-party rights' },
+  { key: 'story-advent01_mithin', node: 'advent01_mithin', voice: 'Mithin', licence: 'Original generated speech, no third-party rights' },
+  { key: 'story-advent01_choice', node: 'advent01_choice', voice: 'Narrator', licence: 'Original generated speech, no third-party rights' },
+  { key: 'story-advent01_gate', node: 'advent01_gate', voice: 'Narrator', licence: 'Original generated speech, no third-party rights' },
+  { key: 'story-advent01_car', node: 'advent01_car', voice: 'Mithin', licence: 'Original generated speech, no third-party rights' },
+  { key: 'story-advent01_end', node: 'advent01_end', voice: 'Narrator', licence: 'Original generated speech, no third-party rights' },
   { key: 'story-ch1_argument_choice_b1', node: 'ch1_argument_choice', voice: 'Sudha', licence: 'Original generated speech, no third-party rights' },
   { key: 'story-ch1_argument_choice_b3', node: 'ch1_argument_choice', voice: 'Sudha', licence: 'Original generated speech, no third-party rights' },
   { key: 'story-ch1_offer_b1', node: 'ch1_offer', voice: 'Ramesh', licence: 'Original generated speech, no third-party rights' },
@@ -861,7 +909,7 @@ export const AUDIO_GAPS = [
   { slot: 'handbrake', want: 'A handbrake sound for the drift input.', cueUsed: 'handbrake (CC0 field recording, ninebilly via freesound.org)', status: 'filled' },
   { slot: 'rain-wipers', want: 'Rain and working wipers for wet races.', cueUsed: 'rain and wiper (CC0 field recordings, unfa and itinerantmonk108 via freesound.org)', status: 'filled' },
   { slot: 'background-music', want: 'Full-length looping background music.', cueUsed: 'six full-length CC0 recordings from freepd.com, lazily loaded', status: 'filled' },
-  { slot: 'voice-acting', want: 'Recorded voice acting for story dialogue.', cueUsed: 'chapters 1 to 7 recorded as narrator/character beats apart from the dynamic salary line and unspoken handoffs; the salary line and negotiation answers use distinct per-character synthesis, labelled as synthesis', status: 'partly-recorded' },
+  { slot: 'voice-acting', want: 'Recorded voice acting for story dialogue.', cueUsed: 'chapters 1 to 7 recorded as narrator/character beats apart from the dynamic salary line and unspoken handoffs; the salary line and negotiation answers use distinct per-character synthesis, labelled as synthesis; chapters 8 to 13 use distinct per-character synthesis until recordings are made', status: 'partly-recorded' },
 ];
 
 /** Compatibility mix constants: speech NEVER changes music/effect/engine gains.
@@ -870,6 +918,10 @@ export const DUCK_LEVELS = {
   engine: 1,
   music: 1,
   sfx: 1,
+  // Recorded dialogue owns the ears: while any voice recording plays, music,
+  // effects and engine drop to 35% of their set level - under 40%, so a
+  // narration line is never buried under its own soundtrack.
+  voiceMix: 0.35,
   recoveryMs: 420,
   holdMs: 15000,
   rampSeconds: 0.09,
@@ -887,6 +939,9 @@ export function createAudio(config = {}) {
   const failed = new Map();
   const loops = new Map();
   const activeSources = new Set();
+  // Every live voice-group source. A Set, not a counter, so a source whose
+  // ended event fires twice (stop, then natural end) cannot unbalance it.
+  const voiceSources = new Set();
   let active = true;
   let unlocked = false;
 
@@ -915,12 +970,13 @@ export function createAudio(config = {}) {
     const s = getSettings();
     const sfxBase = s.sfx === false ? 0 : (s.sfxVolume ?? 0.7);
     const musicBase = s.music === false ? 0 : (s.musicVolume ?? 0.2);
+    const duck = voiceSources.size > 0 ? DUCK_LEVELS.voiceMix : 1;
     return {
       // Voice is never ducked: it is the accessibility surface.
       voice: 1,
-      sfx: sfxBase,
-      music: musicBase,
-      engine: sfxBase,
+      sfx: sfxBase * duck,
+      music: musicBase * duck,
+      engine: sfxBase * duck,
     };
   }
 
@@ -1088,7 +1144,7 @@ export function createAudio(config = {}) {
     /**
      * Play a recorded one-shot.
      * @param {string} name  a manifest key, or one of SFX_ALIASES
-     * @param {{volume?:number, rate?:number, group?:string, delay?:number}} [opts]
+     * @param {{volume?:number, rate?:number, group?:string, delay?:number, onEnded?:() => void}} [opts]
      */
     play(name, opts = {}) {
       if (!active || !ctx || !unlocked) return false;
@@ -1098,7 +1154,8 @@ export function createAudio(config = {}) {
       // after a failed load) starts downloading now, so it plays from the
       // next trigger instead of staying dead until a manual retry.
       if (!buf) { void ensureLoaded(key); return false; }
-      const group = groups[opts.group ?? 'sfx'] ?? groups.sfx;
+      const groupName = opts.group ?? 'sfx';
+      const group = groups[groupName] ?? groups.sfx;
       const src = ctx.createBufferSource();
       src.buffer = buf;
       // Rate variation is applied to a RECORDING, not synthesised.
@@ -1109,7 +1166,21 @@ export function createAudio(config = {}) {
       try {
         src.start(ctx.currentTime + (opts.delay ?? 0));
         activeSources.add(src);
-        src.onended = () => { activeSources.delete(src); src.disconnect?.(); gain.disconnect?.(); };
+        if (groupName === 'voice') {
+          voiceSources.add(src);
+          applyVolumes();
+        }
+        src.onended = () => {
+          activeSources.delete(src);
+          if (voiceSources.delete(src)) applyVolumes();
+          src.disconnect?.();
+          gain.disconnect?.();
+          // Chaining hook: the trailer advances its montage when each
+          // narration line ends, so the pictures always fit the recordings.
+          if (typeof opts.onEnded === 'function') {
+            try { opts.onEnded(); } catch { /* a chaining callback must never break the mixer */ }
+          }
+        };
       } catch {
         return false;
       }
@@ -1176,6 +1247,8 @@ export function createAudio(config = {}) {
 
     /** Stop even one-shots, crossfading sources and delayed starts. */
     stopAll() {
+      voiceSources.clear();
+      applyVolumes();
       api.music.stop(0);
       for (const handle of loops.values()) handle._stopped = true;
       loops.clear();
@@ -1392,6 +1465,9 @@ export function createAudio(config = {}) {
           stop(fade = 0.05) {
             if (handle._stopped) return;
             handle._stopped = true;
+            // A stopped line may never fire ended: release the mix now, so a
+            // skipped line cannot leave the beds ducked.
+            if (voiceSources.delete(src)) applyVolumes();
             try {
               if (fade > 0) gain.gain.setTargetAtTime(0, ctx.currentTime, fade / 3);
               src.stop(ctx.currentTime + Math.max(0, fade));
@@ -1403,8 +1479,11 @@ export function createAudio(config = {}) {
         try {
           src.start();
           activeSources.add(src);
+          voiceSources.add(src);
+          applyVolumes();
           src.onended = () => {
             activeSources.delete(src);
+            if (voiceSources.delete(src)) applyVolumes();
             try {
               src.disconnect?.();
               gain.disconnect?.();
@@ -1443,11 +1522,13 @@ export function createAudio(config = {}) {
       },
     },
 
-    // Retained for older speech adapters, deliberately no-ops. No auto ducking.
+    // Retained for older speech adapters, deliberately no-ops: spoken
+    // announcements never duck the mix. Recorded voice does (voiceMix).
     duck() {},
     unduck() {},
     get ducked() { return false; },
     get levels() { return targetLevels(); },
+    get voiceDucked() { return voiceSources.size > 0; },
     tick() { applyVolumes(); },
 
     setVolumes() {

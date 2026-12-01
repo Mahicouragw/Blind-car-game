@@ -1003,3 +1003,47 @@ html.talkback-off .settings-list {
 @media (prefers-reduced-motion: reduce) {
   .easy-world svg .easy-centreline { stroke-dashoffset: 0 !important; }
 }
+
+/* -------------------------------------------------- december trailer */
+.screen-trailer {
+  background: radial-gradient(ellipse at 50% 20%, #2a1f14 0%, var(--bg) 65%);
+  text-align: center;
+}
+.trailer-kicker {
+  color: var(--accent-strong);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: calc(0.85rem * var(--text-scale));
+  margin: 0 0 0.5rem;
+}
+.trailer-title {
+  font-size: calc(1.5rem * var(--text-scale));
+  margin: 0 0 1.25rem;
+}
+.trailer-caption {
+  font-size: calc(1.35rem * var(--text-scale));
+  line-height: 1.5;
+  min-height: 4.2em;
+  max-width: 32em;
+  margin: 0 auto 1rem;
+}
+.trailer-progress {
+  height: 10px;
+  border-radius: 6px;
+  background: var(--bg-panel);
+  border: 1px solid #333c47;
+  overflow: hidden;
+  max-width: 32em;
+  margin: 0 auto 0.75rem;
+}
+.trailer-progress-fill {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--focus));
+  transition: width 0.4s ease;
+}
+.trailer-status {
+  color: var(--fg-dim);
+  min-height: 1.6em;
+  margin: 0 0 1rem;
+}

@@ -215,14 +215,14 @@ test('a saved setting survives a reload', async () => {
   assert.equal(second.gameState.heroName, 'Divya Test');
 });
 
-test('unplayable chapters are labelled and cannot be entered', () => {
+test('every chapter is playable and none is labelled planned', () => {
   const app = boot();
   app.screens.openChapterList();
-  const planned = buttons().filter((b) => b.dataset.planned === 'true');
-  assert.ok(planned.length >= 3, `expected at least three planned chapters, found ${planned.length}`);
-  for (const b of planned) {
-    assert.equal(b.disabled, true, 'a planned chapter must be disabled, not a fake button');
-    assert.match(b.textContent, /Not yet playable/);
+  const chapters = buttons().filter((b) => 'planned' in b.dataset);
+  assert.equal(chapters.length, 13, `expected thirteen chapter entries, found ${chapters.length}`);
+  for (const b of chapters) {
+    assert.equal(b.dataset.planned, 'false', 'no chapter is planned any more');
+    assert.doesNotMatch(b.textContent, /Not yet playable/);
   }
   window.__app2 = app;
 });

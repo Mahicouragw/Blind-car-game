@@ -142,13 +142,67 @@ and the **result follows from those calls**, not from driving skill. Three
 different endings — win, second, last — each written and recorded as its own
 scene, with crowd, heartbeat and a warm race-day music bed.
 
-### 8, 9, 10 — declared, not implemented
-*The Second Season*, *Away From Home*, *The Vettaru Championship*. They exist in
-`CHAPTERS` with `playable: false`, are listed in the chapter menu labelled
-**"Not yet playable"**, are `disabled`, and route to a placeholder node that says
-so honestly. **There are no fake buttons.** Save files and chapter gating already
-account for them, so adding chapter 8 is a content change, not an architecture
-change.
+### 8 — The Second Season
+The week after the race. The paper, the workshop, Ms. Qureshi's paid training
+day (spend it on a certificate or bank it), Leela's winter-series call, and the
+entry-fee decision. Pure story, no gates.
+
+### 9 — Away From Home
+Four hours up the coast by night bus. A cheap lodge, a dusty seaside track,
+fifth in qualifying, and a race driven by one call: steady, bold, or flat out.
+Three different finishes, all honest.
+
+### 10 — The Vettaru Championship
+The championship at home: a full grandstand, Joseph's counsel, Leela's
+briefing, fourth on the grid, the five lights, and a last lap decided at turn
+eleven. Champion, second, or third — then December arrives.
+
+### 11 — The Christmas Market
+December the first. Lights all the way to the harbour, forty-one stars (later
+forty-two), plum-cake maths with mother, and one written-down thing Divya
+wants. The race money finally has a purpose: joy, or next season.
+
+### 12 — Christmas Eve
+The twenty-fourth. Two invitations, one evening: the midnight service with
+mother, or fairy lights on the Kestrel with the crew. Both forgive you. Neither
+forgets.
+
+### 13 — Christmas Morning
+The twenty-fifth. Cake for breakfast, father's stopwatch, and the crew's gift:
+the helmet, given, never lent. Leela brings next season's dates. Season one
+ends here.
+
+**Voice note:** chapters 1–7 are recorded clips; chapters 8–13 speak in the same
+cast's distinct per-character synthesis voices until recordings are made. The
+narration voice never changes.
+
+## December trailer (autoplay montage)
+
+`src/story/trailer.js` + `src/ui/trailerScreen.js`. A five-beat cinematic
+montage that opens itself over the menu shortly after boot (production only;
+tests opt in with `trailerAutoplay`). Each beat shows its caption, fires its
+sound effects, then plays its recorded narration line over the 52-second epic
+bed; beats chain on the voice clip's `ended` event, so the montage always fits
+the recordings. Sound needs a first tap on phones, so a blocked autoplay
+becomes one honest Play button instead of silence. Transport is
+Play/Pause, Replay and Skip; the end card offers December Stories, Replay, or
+the menu. The spoken welcome waits until the trailer is done, so the two never
+talk over each other.
+
+## December Stories (one per day, December 1–25)
+
+`src/story/advent.js`. A real advent calendar: day N opens on December N (local
+time) and the calendar resets every January, except day 1, which stays open
+all year as the free preview. Each open day plays a short voiced
+scene with its own music bed and effects through the normal story screen; locked
+days are disabled with their honest opening date, and a date that arrives before
+its story does reads "Arriving today". Only finished days ship an entry node,
+so there is never a button to nowhere.
+
+| Day | Title | Status |
+|---|---|---|
+| 1 | The Lights Go Up | Voiced (narrator, Joseph, Mithin), music-box morning bed, cinematic cues: door + bells, bulb clink, box drop, gate bell + triumph swell, latch + jingle, closing swell + bells |
+| 2–25 | See `ADVENT_TITLES` | One per morning through December |
 
 ---
 

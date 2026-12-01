@@ -29,6 +29,7 @@ import {
   buildAudioStatusScreen,
   buildCarSelectScreen,
   buildChapterScreen,
+  buildAdventScreen,
   buildConfirmScreen,
   buildExitScreen,
   buildGarageScreen,
@@ -44,6 +45,7 @@ import {
   createCarPreview,
 } from './ui/menuScreens.js';
 import { buildStoryScreen } from './ui/storyScreen.js';
+import { buildTrailerScreen } from './ui/trailerScreen.js';
 import { buildEasyWorldScreen } from './ui/easyWorldScreen.js';
 import { buildFreeRoamScreen } from './ui/freeRoamScreen.js';
 
@@ -569,6 +571,23 @@ export function bootApp(config = {}) {
       endPreviousSpeech();
       stopPreview();
       mount(buildChapterScreen({ gameState, screens: screensApi }));
+    },
+    openAdventList() {
+      endPreviousSpeech();
+      stopPreview();
+      mount(buildAdventScreen({ gameState, screens: screensApi }));
+    },
+    openTrailer(opts = {}) {
+      endPreviousSpeech();
+      stopPreview();
+      mount(buildTrailerScreen({
+        gameState,
+        screens: screensApi,
+        speech,
+        audio,
+        autoplay: opts.autoplay ?? true,
+        onDone: onTrailerDone,
+      }));
     },
     openGarage(keepId) {
       endPreviousSpeech();
@@ -1245,9 +1264,37 @@ export function bootApp(config = {}) {
   // The welcome is spoken after the menu is on screen so the player hears both.
   const welcomeDelay = Number.isFinite(config.welcomeDelay) ? config.welcomeDelay : 900;
   const welcomeTimer = setTimeout(announceWelcome, welcomeDelay);
+  // The trailer opens itself over the menu shortly after boot and tries to
+  // play. Sound needs a first tap on phones, so if the browser blocks it the
+  // trailer says so and offers one big Play button instead. Only fires while
+  // the player is still on the menu: a fast player who already navigated
+  // somewhere is left alone, and the menu keeps a Play trailer button.
+  let trailerTimer = null;
+  if (config.trailerAutoplay) {
+    const trailerDelay = Number.isFinite(config.trailerDelay) ? config.trailerDelay : 800;
+    trailerTimer = setTimeout(() => {
+      trailerTimer = null;
+      if (screens.current?.id === 'menu') screensApi.openTrailer({ autoplay: true });
+      else {
+        trailerDone = true;
+        announceWelcome();
+      }
+    }, trailerDelay);
+  }
 
+  // The trailer owns the opening moment: the spoken welcome waits until the
+  // trailer has been shown (or deliberately skipped by a fast player), so the
+  // two never talk over each other.
+  let trailerDone = !config.trailerAutoplay;
+  let welcomeSpoken = false;
+  function onTrailerDone() {
+    trailerDone = true;
+    announceWelcome();
+  }
   function announceWelcome() {
     if (document.hidden || screens.current?.id === 'exit') return;
+    if (!trailerDone || welcomeSpoken) return;
+    welcomeSpoken = true;
     firstRunAnnouncement();
     if (gameState.session.loadRejected?.length) {
       speech.sayEssential(`Some saved data could not be used and was reset: ${gameState.session.loadRejected.join('; ')}.`);
@@ -1284,6 +1331,7 @@ export function bootApp(config = {}) {
   /** Tear everything down: timers, listeners, WebGL and audio. */
   function destroy() {
     clearTimeout(welcomeTimer);
+    if (trailerTimer) clearTimeout(trailerTimer);
     clearInterval(inputTimer);
     window.removeEventListener('beforeunload', onPageHide);
     window.removeEventListener('pagehide', onPageHide);
@@ -1360,7 +1408,8 @@ export function createTutorialHarness() {
   };
 }
 
-if (typeof document !== 'undefined' && document.getElementById('app-root')) {
-  const app = bootApp();
-  window.vettaru = app;
-}
+/**
+ * Production boot lives in index.html, not here: importing this module must
+ * never boot an app as a side effect, or every test that imports it gets a
+ * second, invisible game fighting over the same DOM and bus.
+ */

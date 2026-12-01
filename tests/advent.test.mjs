@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  ADVENT_TITLES,
+  adventDateOpen,
+  adventDayStatus,
+  adventId,
+  adventLabel,
+} from '../src/story/advent.js';
+import { STORY_NODES, CHAPTER_ENTRIES } from '../src/story/storyData.js';
+import { createStoryEngine } from '../src/story/storyEngine.js';
+import { storyVoiceKey } from '../src/story/voiceCast.js';
+import { AUDIO_MANIFEST, SFX_ALIASES } from '../src/core/audio.js';
+import { trackForChapter } from '../src/core/musicDirector.js';
+
+const day = (month, date) => new Date(2026, month, date, 12);
+
+test('advent days open one per day through December, then reset yearly', () => {
+  assert.equal(adventDateOpen(1, day(10, 30)), true, 'day 1 is the all-year preview');
+  assert.equal(adventDateOpen(2, day(10, 30)), false, 'November 30th: day 2 still locked');
+  assert.equal(adventDateOpen(2, day(11, 1)), false, 'day 2 still locked on the 1st');
+  assert.equal(adventDateOpen(25, day(11, 25)), true, 'Christmas Day opens day 25');
+  assert.equal(adventDateOpen(2, new Date(2027, 0, 5, 12)), false, 'January waits for next December');
+  assert.equal(adventDateOpen(1, new Date(2027, 0, 5, 12)), true, 'the day 1 preview never locks');
+});
+
+test('day status combines the date with written content', () => {
+  assert.equal(adventDayStatus(1, day(10, 30)), 'open', 'the preview plays before December');
+  assert.equal(adventDayStatus(1, day(11, 1)), 'open');
+  assert.equal(adventDayStatus(2, day(11, 25)), 'arriving', 'date open but story not written yet');
+});
+
+test('all twenty-five days have unique titles', () => {
+  assert.equal(Object.keys(ADVENT_TITLES).length, 25);
+  const titles = Object.values(ADVENT_TITLES);
+  assert.equal(new Set(titles).size, 25);
+  for (const t of titles) assert.ok(t.length > 3);
+  assert.equal(adventId(1), 'advent01');
+});
+
+test('day one walks from entry to end with voices, effects and music', () => {
+  assert.equal(CHAPTER_ENTRIES.advent01, 'advent01_start');
+  assert.equal(adventLabel('advent01'), 'December 1st. The Lights Go Up');
+  assert.equal(adventLabel(7), null, 'normal chapters are untouched');
+  assert.equal(trackForChapter('advent01'), 'music-advent-morning', 'day one plays its own music-box morning');
+  const engine = createStoryEngine({});
+  let node = engine.goto('advent01_start');
+  const seen = [];
+  let guard = 0;
+  while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+    seen.push(node.id);
+    assert.ok(node.kind === 'scene', `${node.id} is story, not a ${node.kind} gate`);
+    node = node.choices?.length ? engine.choose(0) : engine.advance();
+  }
+  assert.ok(node && node.kind === 'chapter_end', 'day one ends');
+  assert.equal(node.id, 'advent01_end');
+  for (const id of [...seen, 'advent01_end']) {
+    assert.ok(storyVoiceKey(id), `${id} has a recorded voice`);
+    const n = STORY_NODES[id];
+    const cues = n.sfx == null ? [] : (Array.isArray(n.sfx) ? n.sfx : [n.sfx]);
+    for (const c of cues) assert.ok(AUDIO_MANIFEST[c] || SFX_ALIASES[c], `${id} sfx ${c} resolves`);
+  }
+});
+
+test('day one has a cinematic cue sheet and no spoken-word effects under dialogue', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent01_start'), ['door-open', 'trailer-bells']);
+  assert.deepEqual(cuesOf('advent01_gate'), ['bell-heavy', 'cinematic-triumph']);
+  assert.deepEqual(cuesOf('advent01_car'), ['metal-click', 'trailer-bells']);
+  assert.deepEqual(cuesOf('advent01_end'), ['cinematic-triumph', 'trailer-bells']);
+  // Spoken recordings ("Correct!", "Mission complete") would talk over the
+  // cast; day one keeps dialogue for the characters only.
+  const SPOKEN = new Set(['correct', 'wrong', 'congratulations', 'you_win', 'you_lose', 'game_over', 'mission_completed', 'level_up', 'power_up', 'ready', 'set', 'go']);
+  for (const id of Object.keys(STORY_NODES).filter((k) => k.startsWith('advent01_'))) {
+    for (const cue of cuesOf(id)) assert.ok(!SPOKEN.has(cue), `${id} plays spoken sfx ${cue} under dialogue`);
+  }
+});

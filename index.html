@@ -46,6 +46,12 @@
       </p>
     </noscript>
 
-    <script type="module" src="src/main.js"></script>
+    <script type="module">
+      import { bootApp } from "./src/main.js";
+      // The trailer opens itself over the menu shortly after boot and tries
+      // to play; on phones the browser holds sound until the first tap, and
+      // the trailer offers one big Play button instead.
+      window.vettaru = bootApp({ trailerAutoplay: true });
+    </script>
   </body>
 </html>

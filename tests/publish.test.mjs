@@ -80,7 +80,12 @@ test('index.html contains no absolute-root href or src', () => {
 test('index.html asset references are document-relative', () => {
   const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
   for (const expected of ['styles/main.css', 'src/main.js']) {
-    assert.ok(html.includes(`"${expected}"`), `index.html should reference ${expected} relatively`);
+    // A module import spells it "./src/main.js"; both are document-relative,
+    // which is what this guards - absolute-root references break Pages.
+    assert.ok(
+      html.includes(`"${expected}"`) || html.includes(`"./${expected}"`),
+      `index.html should reference ${expected} relatively`
+    );
   }
 });
 
