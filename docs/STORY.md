@@ -192,7 +192,8 @@ talk over each other.
 ## December Stories (one per day, December 1–25)
 
 `src/story/advent.js`. A real advent calendar: day N opens on December N (local
-time) and the calendar resets every January. Each open day plays a short voiced
+time) and the calendar resets every January, except day 1, which stays open
+all year as the free preview. Each open day plays a short voiced
 scene with its own music bed and effects through the normal story screen; locked
 days are disabled with their honest opening date, and a date that arrives before
 its story does reads "Arriving today". Only finished days ship an entry node,

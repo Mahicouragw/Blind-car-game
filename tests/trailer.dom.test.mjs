@@ -9,10 +9,11 @@ import assert from 'node:assert/strict';
 import { createDom } from './helpers/dom.mjs';
 
 const env = createDom({ speech: true, audio: false });
-const { document } = env;
+const { document, window } = env;
 
 const { bus } = await import('../src/core/bus.js');
 const { bootApp } = await import('../src/main.js');
+const { buildTrailerScreen } = await import('../src/ui/trailerScreen.js');
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -132,5 +133,65 @@ test('without the flag the trailer never opens itself', async () => {
     assert.equal(app.screens.current.id, 'menu');
   } finally {
     app.destroy();
+  }
+});
+
+/** A phone-like audio stub: unlock hangs until the first gesture frees it. */
+function hangingAudio() {
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  return {
+    release,
+    audio: {
+      available: true,
+      unlock: () => gate,
+      ensureLoaded: async () => null,
+      music: { play: async () => false, stop: () => {} },
+      play: () => false,
+      stopAll: () => {},
+      context: null,
+    },
+  };
+}
+
+function stubScreens() {
+  return { back() {}, openAdventList() {} };
+}
+
+test('a hung unlock cannot trap the trailer in silence', async () => {
+  // The gate is never released: the pre-gesture browser, where resume() never
+  // settles. The trailer must time out into its honest Tap Play state.
+  const { audio } = hangingAudio();
+  const screen = buildTrailerScreen({ screens: stubScreens(), speech: {}, audio, autoplay: true, onDone() {} });
+  try {
+    screen.onMount();
+    const status = await waitFor(() => {
+      const s = screen.element.querySelector('.trailer-status');
+      return s && /Tap Play/.test(s.textContent) ? s : null;
+    }, 4000);
+    assert.ok(status, 'the timeout must fall into the honest Tap Play state');
+  } finally {
+    screen.destroy();
+  }
+});
+
+test('the first tap frees a waiting trailer', async () => {
+  const { audio, release } = hangingAudio();
+  // The browser frees suspended audio on gesture; the test plays that role.
+  window.addEventListener('pointerdown', () => release(true), { once: true });
+  const screen = buildTrailerScreen({ screens: stubScreens(), speech: {}, audio, autoplay: true, onDone() {} });
+  try {
+    screen.onMount();
+    await sleep(200);
+    window.document.dispatchEvent(new window.Event('pointerdown', { bubbles: true }));
+    const status = await waitFor(() => {
+      const s = screen.element.querySelector('.trailer-status');
+      return s && /Tap Play/.test(s.textContent) ? s : null;
+    }, 4000);
+    assert.ok(status, 'the tap must drive the trailer out of Loading');
+  } finally {
+    screen.destroy();
   }
 });

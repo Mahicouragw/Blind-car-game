@@ -16,15 +16,16 @@ import { trackForChapter } from '../src/core/musicDirector.js';
 const day = (month, date) => new Date(2026, month, date, 12);
 
 test('advent days open one per day through December, then reset yearly', () => {
-  assert.equal(adventDateOpen(1, day(10, 30)), false, 'November 30th: nothing open yet');
-  assert.equal(adventDateOpen(1, day(11, 1)), true, 'December 1st opens day 1');
+  assert.equal(adventDateOpen(1, day(10, 30)), true, 'day 1 is the all-year preview');
+  assert.equal(adventDateOpen(2, day(10, 30)), false, 'November 30th: day 2 still locked');
   assert.equal(adventDateOpen(2, day(11, 1)), false, 'day 2 still locked on the 1st');
   assert.equal(adventDateOpen(25, day(11, 25)), true, 'Christmas Day opens day 25');
-  assert.equal(adventDateOpen(1, new Date(2027, 0, 5, 12)), false, 'January waits for next December');
+  assert.equal(adventDateOpen(2, new Date(2027, 0, 5, 12)), false, 'January waits for next December');
+  assert.equal(adventDateOpen(1, new Date(2027, 0, 5, 12)), true, 'the day 1 preview never locks');
 });
 
 test('day status combines the date with written content', () => {
-  assert.equal(adventDayStatus(1, day(10, 30)), 'locked');
+  assert.equal(adventDayStatus(1, day(10, 30)), 'open', 'the preview plays before December');
   assert.equal(adventDayStatus(1, day(11, 1)), 'open');
   assert.equal(adventDayStatus(2, day(11, 25)), 'arriving', 'date open but story not written yet');
 });

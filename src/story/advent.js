@@ -48,8 +48,13 @@ export const ADVENT_ENTRIES = {
 
 export const adventId = (day) => `advent${String(day).padStart(2, '0')}`;
 
-/** True once December `day` has arrived (local time). Resets every January. */
+/**
+ * True once December `day` has arrived (local time). Resets every January.
+ * Day 1 is the exception: it stays open all year as the free preview, so the
+ * trailer's promise and the calendar never meet a locked door.
+ */
 export function adventDateOpen(day, today = new Date()) {
+  if (day === 1) return true;
   return today.getMonth() === 11 && today.getDate() >= day;
 }
 

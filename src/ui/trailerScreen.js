@@ -224,12 +224,18 @@ export function buildTrailerScreen(config = {}) {
     beatIndex = -1;
     phase = 'loading';
     showTransport();
-    playPauseBtn.setLabel('Pause trailer');
+    playPauseBtn.setLabel('Play trailer');
     setCaption('Loading the trailer…');
     setStatus('Loading the trailer…');
     setProgress(0);
+    // Some browsers never settle resume() before the first gesture: race the
+    // unlock against a timeout so the trailer falls into its honest "Tap
+    // Play" state instead of hanging on "Loading" in silence forever.
     try {
-      await audio?.unlock?.();
+      await Promise.race([
+        audio?.unlock?.(),
+        new Promise((resolve) => setTimeout(resolve, 1200)),
+      ]);
     } catch {
       /* locked until the first gesture; the blocked state below says so */
     }
@@ -250,6 +256,7 @@ export function buildTrailerScreen(config = {}) {
     }
     if (gen !== generation || destroyed) return;
     phase = 'playing';
+    playPauseBtn.setLabel('Pause trailer');
     playBeat(fromBeat, gen);
   }
 
@@ -359,6 +366,19 @@ export function buildTrailerScreen(config = {}) {
   endWrap.append(adventBtn.element, replayEndBtn.element, menuBtn.element);
   showTransport();
 
+  // Phones unlock sound on the first tap: if the trailer is still waiting when
+  // a tap or keypress lands anywhere, that gesture starts it - the closest a
+  // browser allows to true autoplay with sound. Skipping still wins: the tap
+  // on Skip starts a run that the very same tap's navigation discards.
+  const onFirstGesture = () => {
+    if (destroyed) return;
+    if (phase === 'loading' || phase === 'blocked') void start(0);
+  };
+  if (autoplay && typeof window !== 'undefined') {
+    window.addEventListener('pointerdown', onFirstGesture);
+    window.addEventListener('keydown', onFirstGesture);
+  }
+
   // Someone navigated forward over the trailer (settings, a phone call screen
   // and back): the montage stops dead rather than playing underneath, and the
   // end card is waiting when the player comes back.
@@ -399,6 +419,10 @@ export function buildTrailerScreen(config = {}) {
         offStopVoice?.();
       } catch {
         /* ignore */
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('pointerdown', onFirstGesture);
+        window.removeEventListener('keydown', onFirstGesture);
       }
       root.remove();
     },
