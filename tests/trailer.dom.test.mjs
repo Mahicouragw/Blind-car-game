@@ -195,3 +195,29 @@ test('the first tap frees a waiting trailer', async () => {
     screen.destroy();
   }
 });
+
+test('a missing clip is read aloud instead of playing silence', async () => {
+  // Unlocked audio, but the recording itself will not play (a failed download
+  // on a slow connection): the device voice reads the caption, so a blind
+  // player still hears the trailer.
+  const said = [];
+  const audio = {
+    available: true,
+    ready: true,
+    unlock: async () => true,
+    ensureLoaded: async () => null,
+    music: { play: async () => false, stop: () => {} },
+    play: () => false,
+    stopAll: () => {},
+    context: null,
+  };
+  const speech = { say: (text) => { said.push(text); } };
+  const screen = buildTrailerScreen({ screens: stubScreens(), speech, audio, autoplay: true, onDone() {} });
+  try {
+    screen.onMount();
+    await waitFor(() => (said.length > 0 ? true : null), 4000);
+    assert.match(said[0], /December/, 'the opening caption is read aloud');
+  } finally {
+    screen.destroy();
+  }
+});

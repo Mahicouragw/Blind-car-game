@@ -183,7 +183,10 @@ montage that opens itself over the menu shortly after boot (production only;
 tests opt in with `trailerAutoplay`). Each beat shows its caption, fires its
 sound effects, then plays its recorded narration line over the 52-second epic
 bed; beats chain on the voice clip's `ended` event, so the montage always fits
-the recordings. Sound needs a first tap on phones, so a blocked autoplay
+the recordings. Voice loads first, so the story starts in a second or two
+even on a slow connection while the two-megabyte bed joins in the background;
+a clip that still will not play is read aloud by the device voice, never left
+as silence. Sound needs a first tap on phones, so a blocked autoplay
 becomes one honest Play button instead of silence. Transport is
 Play/Pause, Replay and Skip; the end card offers December Stories, Replay, or
 the menu. The spoken welcome waits until the trailer is done, so the two never

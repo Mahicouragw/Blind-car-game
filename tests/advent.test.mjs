@@ -78,3 +78,10 @@ test('day one has a cinematic cue sheet and no spoken-word effects under dialogu
     for (const cue of cuesOf(id)) assert.ok(!SPOKEN.has(cue), `${id} plays spoken sfx ${cue} under dialogue`);
   }
 });
+
+test('day one resolves through the engine entry like any chapter', () => {
+  const engine = createStoryEngine({});
+  assert.equal(engine.chapterEntry('advent01'), 'advent01_start');
+  assert.equal(engine.chapterEntry(7), CHAPTER_ENTRIES[7], 'numbered chapters are untouched');
+  assert.equal(engine.chapterEntry('advent99'), null, 'unwritten days still resolve to nothing');
+});
