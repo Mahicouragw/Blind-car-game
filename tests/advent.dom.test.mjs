@@ -88,3 +88,18 @@ test('december 1st walks to its ending and returns to the menu', () => {
     app.destroy();
   }
 });
+
+test('december 2nd opens a playable voiced story', () => {
+  // Opened directly, not through the calendar, so this holds on any date.
+  const app = boot();
+  try {
+    app.screens.openStory('advent02');
+    assert.equal(app.screens.current.id, 'story');
+    const text = document.querySelector('#screen-host').textContent;
+    assert.ok(!/not playable yet/.test(text), 'day two must be playable');
+    assert.ok(/Rain drums on the workshop roof/.test(text), 'the opening line renders');
+    assert.ok(/December 2nd\. The Cake Tin/.test(text), 'the day is labelled');
+  } finally {
+    app.destroy();
+  }
+});
