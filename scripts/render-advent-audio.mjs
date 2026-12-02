@@ -112,7 +112,8 @@ function addPad(out, at, dur, freqs, gain) {
   const start = Math.floor(at * SR);
   const len = Math.floor(dur * SR);
   let lp = 0;
-  const phases = freqs.map(() => Math.random() * Math.PI * 2);
+  // Deterministic spread, not Math.random: the same script must render the same bytes.
+  const phases = freqs.map((_, i) => (i / freqs.length) * Math.PI * 2);
   for (let i = 0; i < len; i++) {
     const k = i / len;
     const env = Math.sin(Math.PI * Math.min(1, Math.max(0, k))) ** 0.7;
@@ -184,7 +185,51 @@ function renderAdventMorning() {
   return normalize(loopify(out, 3), 0.45);
 }
 
-const JOBS = [['advent-morning', 'music/advent-morning.wav', renderAdventMorning]];
+/**
+ * Day 2 "The Cake Tin": rain on the roof, cake on the bench, night settling
+ * over the workshop. A slower, lower companion to the morning waltz - eight
+ * bars in 4/4, warm low pads under a sparse music-box melody with room to
+ * breathe between notes. Gentle enough to sit under dialogue.
+ */
+function renderAdventEvening() {
+  const beat = 0.85;
+  const bars = 8;
+  const total = bars * 4 * beat + 4;
+  const out = new Array(Math.floor(total * SR)).fill(0);
+  const LOW = { A2: 110.0, F2: 87.31, C3: 130.81, G2: 98.0 };
+
+  // Bar roots and pad chords: Am F C G | Am F C C.
+  const prog = [
+    ['A2', ['A3', 'C4', 'E4']], ['F2', ['F3', 'A3', 'C4']],
+    ['C3', ['C3', 'E3', 'G3']], ['G2', ['G3', 'B3', 'D4']],
+    ['A2', ['A3', 'C4', 'E4']], ['F2', ['F3', 'A3', 'C4']],
+    ['C3', ['C3', 'E3', 'G3']], ['C3', ['C3', 'E3', 'G3']],
+  ];
+  // Sparse melody: two notes a bar, space between, resolving home.
+  const melody = [
+    ['E5', null, 'A5', null], ['A5', null, 'G5', null],
+    ['G5', null, 'E5', null], ['D5', null, 'B4', null],
+    ['C6', null, 'A5', null], ['G5', null, 'E5', null],
+    ['D5', null, 'E5', null], ['C5', null, null, null],
+  ];
+  prog.forEach(([bass, chord], bar) => {
+    const t = bar * 4 * beat;
+    addBass(out, t, LOW[bass], 0.12);
+    addPad(out, t, 4 * beat + 0.5, chord.map((n) => NOTE[n]), 0.05);
+    melody[bar].forEach((note, b) => {
+      if (!note) return;
+      addMusicBox(out, t + b * beat, NOTE[note], note === 'C6' ? 0.17 : 0.14);
+    });
+  });
+  // A breath of sparkle where the loop turns over.
+  addMusicBox(out, bars * 4 * beat - 1.0, NOTE.E6, 0.08);
+  return normalize(loopify(out, 3), 0.4);
+}
+
+const JOBS = [
+  ['advent-morning', 'music/advent-morning.wav', renderAdventMorning],
+  ['advent-evening', 'music/advent-evening.wav', renderAdventEvening],
+];
 
 const report = [];
 for (const [name, rel, render] of JOBS) {

@@ -83,6 +83,7 @@ export const TRACK_FOR_CHAPTER = {
 export function trackForChapter(chapterId) {
   // Day 1 has its own gentle music-box morning; later days follow as written.
   if (chapterId === 'advent01') return 'music-advent-morning';
+  if (chapterId === 'advent02') return 'music-advent-evening';
   if (typeof chapterId === 'string' && chapterId.startsWith('advent')) return 'music-theme-menu';
   const id = Number(chapterId);
   if (!Number.isFinite(id)) return 'music-story-city';

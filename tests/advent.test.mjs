@@ -27,7 +27,8 @@ test('advent days open one per day through December, then reset yearly', () => {
 test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(1, day(10, 30)), 'open', 'the preview plays before December');
   assert.equal(adventDayStatus(1, day(11, 1)), 'open');
-  assert.equal(adventDayStatus(2, day(11, 25)), 'arriving', 'date open but story not written yet');
+  assert.equal(adventDayStatus(2, day(11, 25)), 'open', 'day 2 is written and its date has arrived');
+  assert.equal(adventDayStatus(3, day(11, 25)), 'arriving', 'date open but story not written yet');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -74,7 +75,7 @@ test('day one has a cinematic cue sheet and no spoken-word effects under dialogu
   // Spoken recordings ("Correct!", "Mission complete") would talk over the
   // cast; day one keeps dialogue for the characters only.
   const SPOKEN = new Set(['correct', 'wrong', 'congratulations', 'you_win', 'you_lose', 'game_over', 'mission_completed', 'level_up', 'power_up', 'ready', 'set', 'go']);
-  for (const id of Object.keys(STORY_NODES).filter((k) => k.startsWith('advent01_'))) {
+  for (const id of Object.keys(STORY_NODES).filter((k) => k.startsWith('advent'))) {
     for (const cue of cuesOf(id)) assert.ok(!SPOKEN.has(cue), `${id} plays spoken sfx ${cue} under dialogue`);
   }
 });
@@ -84,4 +85,41 @@ test('day one resolves through the engine entry like any chapter', () => {
   assert.equal(engine.chapterEntry('advent01'), 'advent01_start');
   assert.equal(engine.chapterEntry(7), CHAPTER_ENTRIES[7], 'numbered chapters are untouched');
   assert.equal(engine.chapterEntry('advent99'), null, 'unwritten days still resolve to nothing');
+});
+
+test('day two walks from entry to end with voices, effects and music', () => {
+  assert.equal(CHAPTER_ENTRIES.advent02, 'advent02_start');
+  assert.equal(adventLabel('advent02'), 'December 2nd. The Cake Tin');
+  assert.equal(trackForChapter('advent02'), 'music-advent-evening', 'day two plays its cozy evening bed');
+  const engine = createStoryEngine({});
+  assert.equal(engine.chapterEntry('advent02'), 'advent02_start');
+  let node = engine.goto('advent02_start');
+  const seen = [];
+  let guard = 0;
+  while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+    seen.push(node.id);
+    assert.ok(node.kind === 'scene', `${node.id} is story, not a ${node.kind} gate`);
+    node = node.choices?.length ? engine.choose(1) : engine.advance();
+  }
+  assert.ok(node && node.kind === 'chapter_end', 'day two ends');
+  assert.equal(node.id, 'advent02_end');
+  for (const id of [...seen, 'advent02_end']) {
+    assert.ok(storyVoiceKey(id), `${id} has a recorded voice`);
+    const n = STORY_NODES[id];
+    const cues = n.sfx == null ? [] : (Array.isArray(n.sfx) ? n.sfx : [n.sfx]);
+    for (const c of cues) assert.ok(AUDIO_MANIFEST[c] || SFX_ALIASES[c], `${id} sfx ${c} resolves`);
+  }
+});
+
+test('day two cue sheet: rain-night arrival, tin lid, napkins, caught red-handed', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent02_start'), ['door-open', 'cinematic-down']);
+  assert.deepEqual(cuesOf('advent02_leela'), ['metal-click']);
+  assert.deepEqual(cuesOf('advent02_choice'), ['cloth']);
+  assert.deepEqual(cuesOf('advent02_share'), ['cinematic-triumph']);
+  assert.deepEqual(cuesOf('advent02_corner'), ['transition-whoosh', 'metal-click']);
+  assert.deepEqual(cuesOf('advent02_end'), ['cinematic-triumph', 'trailer-bells']);
 });
