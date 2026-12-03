@@ -86,7 +86,7 @@ function loopify(samples, fadeSec = 3) {
 const NOTE = {
   C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0, B3: 246.94,
   C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88,
-  C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.0,
+  C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.0, B5: 987.77,
   C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98,
 };
 
@@ -226,9 +226,63 @@ function renderAdventEvening() {
   return normalize(loopify(out, 3), 0.4);
 }
 
+/**
+ * Day 3 "Six Into the Lights": street cricket on a bright December morning.
+ * A faster, bouncier companion to the first two beds - eight bright bars in
+ * 4/4 with a hopping bass, a playful music-box melody and a soft shaker on
+ * the offbeats. Sunny, but still gentle enough to sit under dialogue.
+ */
+function renderAdventPlay() {
+  const beat = 0.55;
+  const bars = 8;
+  const total = bars * 4 * beat + 3;
+  const out = new Array(Math.floor(total * SR)).fill(0);
+  const rand = mulberry32(20261203);
+
+  const prog = [
+    ['C3', ['C3', 'E3', 'G3']], ['C3', ['C3', 'E3', 'G3']],
+    ['F3', ['F3', 'A3', 'C4']], ['C3', ['C3', 'E3', 'G3']],
+    ['G3', ['G3', 'B3', 'D4']], ['F3', ['F3', 'A3', 'C4']],
+    ['C3', ['C3', 'E3', 'G3']], ['G3', ['G3', 'B3', 'C4']],
+  ];
+  const melody = [
+    ['E5', 'G5', 'A5', 'G5'], ['E5', 'D5', 'C5', null],
+    ['F5', 'A5', 'G5', 'F5'], ['E5', 'G5', 'E5', 'D5'],
+    ['D5', 'G5', 'B5', 'A5'], ['G5', 'F5', 'E5', 'D5'],
+    ['C5', 'E5', 'G5', 'E5'], ['D5', 'B4', 'C5', null],
+  ];
+  const shaker = (at, gain) => {
+    const start = Math.floor(at * SR);
+    const len = Math.floor(0.06 * SR);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const v = rand() * 2 - 1;
+      lp += 0.5 * (v - lp);
+      const hp = v - lp;
+      const idx = start + i;
+      if (idx >= 0 && idx < out.length) {
+        out[idx] += hp * gain * Math.exp(-i / (0.018 * SR));
+      }
+    }
+  };
+  prog.forEach(([bass, chord], bar) => {
+    const t = bar * 4 * beat;
+    addBass(out, t, NOTE[bass], 0.14);
+    addBass(out, t + 2 * beat, NOTE[bass] * 1.5, 0.09);
+    addPad(out, t, 4 * beat + 0.3, chord.map((n) => NOTE[n]), 0.045);
+    melody[bar].forEach((note, b) => {
+      if (note) addMusicBox(out, t + b * beat, NOTE[note], 0.13, 1.4);
+    });
+    for (let b = 0; b < 4; b++) shaker(t + b * beat + beat / 2, 0.05);
+  });
+  addMusicBox(out, bars * 4 * beat - 0.8, NOTE.G6, 0.07);
+  return normalize(loopify(out, 2.5), 0.42);
+}
+
 const JOBS = [
   ['advent-morning', 'music/advent-morning.wav', renderAdventMorning],
   ['advent-evening', 'music/advent-evening.wav', renderAdventEvening],
+  ['advent-play', 'music/advent-play.wav', renderAdventPlay],
 ];
 
 const report = [];
