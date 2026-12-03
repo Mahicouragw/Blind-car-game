@@ -28,7 +28,8 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(1, day(10, 30)), 'open', 'the preview plays before December');
   assert.equal(adventDayStatus(1, day(11, 1)), 'open');
   assert.equal(adventDayStatus(2, day(11, 25)), 'open', 'day 2 is written and its date has arrived');
-  assert.equal(adventDayStatus(3, day(11, 25)), 'arriving', 'date open but story not written yet');
+  assert.equal(adventDayStatus(3, day(11, 25)), 'open', 'day 3 is written and its date has arrived');
+  assert.equal(adventDayStatus(4, day(11, 25)), 'arriving', 'date open but story not written yet');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -122,4 +123,42 @@ test('day two cue sheet: rain-night arrival, tin lid, napkins, caught red-handed
   assert.deepEqual(cuesOf('advent02_share'), ['cinematic-triumph']);
   assert.deepEqual(cuesOf('advent02_corner'), ['transition-whoosh', 'metal-click']);
   assert.deepEqual(cuesOf('advent02_end'), ['cinematic-triumph', 'trailer-bells']);
+});
+
+test('day three walks from entry to end with voices, effects and music', () => {
+  assert.equal(CHAPTER_ENTRIES.advent03, 'advent03_start');
+  assert.equal(adventLabel('advent03'), 'December 3rd. Six Into the Lights');
+  assert.equal(trackForChapter('advent03'), 'music-advent-play', 'day three plays its bouncy match-day bed');
+  const engine = createStoryEngine({});
+  assert.equal(engine.chapterEntry('advent03'), 'advent03_start');
+  let node = engine.goto('advent03_start');
+  const seen = [];
+  let guard = 0;
+  while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+    seen.push(node.id);
+    assert.ok(node.kind === 'scene', `${node.id} is story, not a ${node.kind} gate`);
+    node = node.choices?.length ? engine.choose(0) : engine.advance();
+  }
+  assert.ok(node && node.kind === 'chapter_end', 'day three ends');
+  assert.equal(node.id, 'advent03_end');
+  assert.equal(engine.state.flags.adventMatch, 'six', 'the swung-for six is remembered');
+  for (const id of [...seen, 'advent03_end']) {
+    assert.ok(storyVoiceKey(id), `${id} has a recorded voice`);
+    const n = STORY_NODES[id];
+    const cues = n.sfx == null ? [] : (Array.isArray(n.sfx) ? n.sfx : [n.sfx]);
+    for (const c of cues) assert.ok(AUDIO_MANIFEST[c] || SFX_ALIASES[c], `${id} sfx ${c} resolves`);
+  }
+});
+
+test('day three cue sheet: tennis ball, warning bell, last-ball ticks, the six', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent03_start'), ['transition-whoosh']);
+  assert.deepEqual(cuesOf('advent03_joseph'), ['bell-heavy']);
+  assert.deepEqual(cuesOf('advent03_choice'), ['cinematic-ticks']);
+  assert.deepEqual(cuesOf('advent03_six'), ['transition-whoosh', 'cinematic-impact', 'trailer-bells']);
+  assert.deepEqual(cuesOf('advent03_runs'), ['cinematic-triumph']);
+  assert.deepEqual(cuesOf('advent03_end'), ['cinematic-triumph', 'trailer-bells']);
 });

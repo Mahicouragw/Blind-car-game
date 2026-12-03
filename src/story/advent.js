@@ -13,7 +13,7 @@ export const ADVENT_DAYS = 25;
 export const ADVENT_TITLES = {
   1: 'The Lights Go Up',
   2: 'The Cake Tin',
-  3: 'A Letter From the Circuit',
+  3: 'Six Into the Lights',
   4: 'Stars Over the Harbour',
   5: 'The Longest Queue',
   6: 'The Quiet Sunday',
@@ -45,6 +45,7 @@ export const ADVENT_TITLES = {
 export const ADVENT_ENTRIES = {
   advent01: 'advent01_start',
   advent02: 'advent02_start',
+  advent03: 'advent03_start',
 };
 
 export const adventId = (day) => `advent${String(day).padStart(2, '0')}`;
