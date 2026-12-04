@@ -207,7 +207,8 @@ so there is never a button to nowhere.
 | 1 | The Lights Go Up | Voiced (narrator, Joseph, Mithin), music-box morning bed, cinematic cues: door + bells, bulb clink, box drop, gate bell + triumph swell, latch + jingle, closing swell + bells |
 | 2 | The Cake Tin | Voiced (narrator, Leela, Mithin, Joseph), evening bed, tin-lid + napkin + caught-red-handed cues |
 | 3 | Six Into the Lights | Voiced (narrator, Mithin, Joseph), match-day bed, last-ball ticks + the six into the lights |
-| 4–25 | See `ADVENT_TITLES` | One per morning through December |
+| 4 | Stars Over the Harbour | Voiced (narrator, Joseph, Mithin), starlit night bed, power-cut + torch + water + wish cues |
+| 5–25 | See `ADVENT_TITLES` | One per morning through December |
 
 ---
 
