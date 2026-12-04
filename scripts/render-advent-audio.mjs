@@ -279,10 +279,51 @@ function renderAdventPlay() {
   return normalize(loopify(out, 2.5), 0.42);
 }
 
+/**
+ * Day 4 "Stars Over the Harbour": a power cut, a walk to the water, and a sky
+ * full of stars. The quietest bed yet - six slow airy bars with low warm pads
+ * under a sparse high melody, plus soft star-twinkles scattered over the top
+ * like the sky itself. Made to disappear under night dialogue.
+ */
+function renderAdventNight() {
+  const beat = 0.9;
+  const bars = 6;
+  const total = bars * 4 * beat + 4;
+  const out = new Array(Math.floor(total * SR)).fill(0);
+  const rand = mulberry32(20261204);
+
+  const prog = [
+    ['C3', ['C3', 'E3', 'G3']], ['A3', ['A3', 'C4', 'E4']],
+    ['F3', ['F3', 'A3', 'C4']], ['G3', ['G3', 'B3', 'D4']],
+    ['C3', ['C3', 'E3', 'G3']], ['G3', ['G3', 'B3', 'D4']],
+  ];
+  const melody = [
+    ['G5', null, null, null], ['A5', null, null, 'E6'],
+    ['G5', null, 'E5', null], ['D5', null, null, null],
+    ['E5', null, 'G5', null], ['C6', null, null, null],
+  ];
+  prog.forEach(([bass, chord], bar) => {
+    const t = bar * 4 * beat;
+    addBass(out, t, NOTE[bass], 0.1);
+    addPad(out, t, 4 * beat + 0.6, chord.map((n) => NOTE[n]), 0.05);
+    melody[bar].forEach((note, b) => {
+      if (note) addMusicBox(out, t + b * beat, NOTE[note], 0.13, 2.5);
+    });
+  });
+  // Star twinkles: soft high blips scattered over the whole loop.
+  const stars = ['E6', 'G6', 'C6', 'D6', 'A5', 'E6', 'G6', 'B5'];
+  for (let k = 0; k < 16; k++) {
+    const at = rand() * (bars * 4 * beat);
+    addMusicBox(out, at, NOTE[stars[k % stars.length]], 0.045 + rand() * 0.03, 1.0);
+  }
+  return normalize(loopify(out, 3), 0.38);
+}
+
 const JOBS = [
   ['advent-morning', 'music/advent-morning.wav', renderAdventMorning],
   ['advent-evening', 'music/advent-evening.wav', renderAdventEvening],
   ['advent-play', 'music/advent-play.wav', renderAdventPlay],
+  ['advent-night', 'music/advent-night.wav', renderAdventNight],
 ];
 
 const report = [];
