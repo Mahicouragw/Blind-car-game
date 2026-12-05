@@ -30,7 +30,8 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(2, day(11, 25)), 'open', 'day 2 is written and its date has arrived');
   assert.equal(adventDayStatus(3, day(11, 25)), 'open', 'day 3 is written and its date has arrived');
   assert.equal(adventDayStatus(4, day(11, 25)), 'open', 'day 4 is written and its date has arrived');
-  assert.equal(adventDayStatus(5, day(11, 25)), 'arriving', 'date open but story not written yet');
+  assert.equal(adventDayStatus(5, day(11, 25)), 'open', 'day 5 is written and its date has arrived');
+  assert.equal(adventDayStatus(6, day(11, 25)), 'arriving', 'date open but story not written yet');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -201,4 +202,41 @@ test('day four cue sheet: power cut, torch click, lapping water, star wish', () 
   assert.deepEqual(cuesOf('advent04_star'), ['trailer-bells']);
   assert.deepEqual(cuesOf('advent04_wish'), ['bell-heavy']);
   assert.deepEqual(cuesOf('advent04_end'), ['cinematic-triumph', 'trailer-bells']);
+});
+
+test('day five walks from entry to end with voices, effects and music', () => {
+  assert.equal(CHAPTER_ENTRIES.advent05, 'advent05_start');
+  assert.equal(adventLabel('advent05'), 'December 5th. The Longest Queue');
+  assert.equal(trackForChapter('advent05'), 'music-advent-street', 'day five plays its lilting street sway');
+  const engine = createStoryEngine({});
+  assert.equal(engine.chapterEntry('advent05'), 'advent05_start');
+  let node = engine.goto('advent05_start');
+  const seen = [];
+  let guard = 0;
+  while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+    seen.push(node.id);
+    assert.ok(node.kind === 'scene', `${node.id} is story, not a ${node.kind} gate`);
+    node = node.choices?.length ? engine.choose(0) : engine.advance();
+  }
+  assert.ok(node && node.kind === 'chapter_end', 'day five ends');
+  assert.equal(node.id, 'advent05_end');
+  assert.equal(engine.state.flags.adventQueue, 'hold', 'holding the queue like a hero is remembered');
+  for (const id of [...seen, 'advent05_end']) {
+    assert.ok(storyVoiceKey(id), `${id} has a recorded voice`);
+    const n = STORY_NODES[id];
+    const cues = n.sfx == null ? [] : (Array.isArray(n.sfx) ? n.sfx : [n.sfx]);
+    for (const c of cues) assert.ok(AUDIO_MANIFEST[c] || SFX_ALIASES[c], `${id} sfx ${c} resolves`);
+  }
+});
+
+test('day five cue sheet: cake money, curb flop, hero swell, tea glasses', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent05_start'), ['coins']);
+  assert.deepEqual(cuesOf('advent05_choice'), ['bag-drop']);
+  assert.deepEqual(cuesOf('advent05_hold'), ['cinematic-triumph']);
+  assert.deepEqual(cuesOf('advent05_tea'), ['glass-light']);
+  assert.deepEqual(cuesOf('advent05_end'), ['cinematic-triumph', 'trailer-bells']);
 });

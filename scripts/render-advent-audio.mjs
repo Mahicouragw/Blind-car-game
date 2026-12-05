@@ -319,11 +319,68 @@ function renderAdventNight() {
   return normalize(loopify(out, 3), 0.38);
 }
 
+/**
+ * Day 5 "The Longest Queue": shuffling forward outside Ismail's bakery,
+ * forty minutes for plum cake. A lilting 6/8 street sway - hopping bass on
+ * beats one and four, a cheerful music-box tune and a soft shaker keeping
+ * the shuffle honest. Patient, sunny, and quietly funny.
+ */
+function renderAdventStreet() {
+  const beat = 0.5;
+  const beats = 6;
+  const bars = 8;
+  const total = bars * beats * beat + 3;
+  const out = new Array(Math.floor(total * SR)).fill(0);
+  const rand = mulberry32(20261205);
+
+  const prog = [
+    ['C3', ['C3', 'E3', 'G3']], ['G3', ['G3', 'B3', 'D4']],
+    ['A3', ['A3', 'C4', 'E4']], ['F3', ['F3', 'A3', 'C4']],
+    ['C3', ['C3', 'E3', 'G3']], ['G3', ['G3', 'B3', 'D4']],
+    ['F3', ['F3', 'A3', 'C4']], ['C3', ['C3', 'E3', 'G3']],
+  ];
+  const melody = [
+    ['E5', null, 'G5', null, 'A5', null], ['G5', null, 'B5', null, 'A5', null],
+    ['A5', null, 'G5', null, 'E5', null], ['F5', null, 'E5', null, 'D5', null],
+    ['E5', null, 'G5', null, 'C6', null], ['B5', null, 'A5', null, 'G5', null],
+    ['A5', null, 'G5', null, 'F5', null], ['E5', null, 'D5', null, 'C5', null],
+  ];
+  const shaker = (at, gain) => {
+    const start = Math.floor(at * SR);
+    const len = Math.floor(0.06 * SR);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const v = rand() * 2 - 1;
+      lp += 0.5 * (v - lp);
+      const hp = v - lp;
+      const idx = start + i;
+      if (idx >= 0 && idx < out.length) {
+        out[idx] += hp * gain * Math.exp(-i / (0.018 * SR));
+      }
+    }
+  };
+  prog.forEach(([bass, chord], bar) => {
+    const t = bar * beats * beat;
+    addBass(out, t, NOTE[bass], 0.13);
+    addBass(out, t + 3 * beat, NOTE[bass] * 1.5, 0.08);
+    addPad(out, t, beats * beat + 0.3, chord.map((n) => NOTE[n]), 0.045);
+    melody[bar].forEach((note, b) => {
+      if (note) addMusicBox(out, t + b * beat, NOTE[note], 0.13, 1.4);
+    });
+    for (let b = 0; b < beats; b++) {
+      if (b % 3 !== 0) shaker(t + b * beat + beat / 2, 0.04);
+    }
+  });
+  addMusicBox(out, bars * beats * beat - 0.8, NOTE.G6, 0.07);
+  return normalize(loopify(out, 2.5), 0.42);
+}
+
 const JOBS = [
   ['advent-morning', 'music/advent-morning.wav', renderAdventMorning],
   ['advent-evening', 'music/advent-evening.wav', renderAdventEvening],
   ['advent-play', 'music/advent-play.wav', renderAdventPlay],
   ['advent-night', 'music/advent-night.wav', renderAdventNight],
+  ['advent-street', 'music/advent-street.wav', renderAdventStreet],
 ];
 
 const report = [];

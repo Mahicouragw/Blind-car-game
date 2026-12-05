@@ -47,6 +47,7 @@ export const ADVENT_ENTRIES = {
   advent02: 'advent02_start',
   advent03: 'advent03_start',
   advent04: 'advent04_start',
+  advent05: 'advent05_start',
 };
 
 export const adventId = (day) => `advent${String(day).padStart(2, '0')}`;
