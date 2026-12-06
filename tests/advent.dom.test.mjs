@@ -148,3 +148,18 @@ test('december 5th opens a playable voiced story', () => {
     app.destroy();
   }
 });
+
+test('december 6th opens a playable voiced story', () => {
+  // Opened directly, not through the calendar, so this holds on any date.
+  const app = boot();
+  try {
+    app.screens.openStory('advent06');
+    assert.equal(app.screens.current.id, 'story');
+    const text = document.querySelector('#screen-host').textContent;
+    assert.ok(!/not playable yet/.test(text), 'day six must be playable');
+    assert.ok(/moves one gear slower/.test(text), 'the opening line renders');
+    assert.ok(/December 6th\. The Quiet Sunday/.test(text), 'the day is labelled');
+  } finally {
+    app.destroy();
+  }
+});
