@@ -375,12 +375,47 @@ function renderAdventStreet() {
   return normalize(loopify(out, 2.5), 0.42);
 }
 
+/**
+ * Day 6 "The Quiet Sunday": the workshop gate stays shut and the whole street
+ * moves one gear slower. A slow warm hymn in 4/4 - long low chords, whole-note
+ * melody, no shaker, nothing hurrying anywhere. The calmest bed in December,
+ * made for naps and slow polishing.
+ */
+function renderAdventSunday() {
+  const beat = 1.0;
+  const beats = 4;
+  const bars = 6;
+  const total = bars * beats * beat + 4;
+  const out = new Array(Math.floor(total * SR)).fill(0);
+
+  const prog = [
+    ['C3', ['C3', 'E3', 'G3']], ['F3', ['F3', 'A3', 'C4']],
+    ['C3', ['C3', 'E3', 'G3']], ['G3', ['G3', 'B3', 'D4']],
+    ['C3', ['C3', 'E3', 'G3']], ['C3', ['C3', 'E3', 'G3']],
+  ];
+  const melody = [
+    ['E5', null, null, null], ['F5', null, null, null],
+    ['E5', null, 'D5', null], ['D5', null, null, null],
+    ['E5', null, 'G5', null], ['C5', null, null, null],
+  ];
+  prog.forEach(([bass, chord], bar) => {
+    const t = bar * beats * beat;
+    addBass(out, t, NOTE[bass], 0.1, 1.2);
+    addPad(out, t, beats * beat + 0.8, chord.map((n) => NOTE[n]), 0.05);
+    melody[bar].forEach((note, b) => {
+      if (note) addMusicBox(out, t + b * beat, NOTE[note], 0.12, 2.8);
+    });
+  });
+  return normalize(loopify(out, 3), 0.38);
+}
+
 const JOBS = [
   ['advent-morning', 'music/advent-morning.wav', renderAdventMorning],
   ['advent-evening', 'music/advent-evening.wav', renderAdventEvening],
   ['advent-play', 'music/advent-play.wav', renderAdventPlay],
   ['advent-night', 'music/advent-night.wav', renderAdventNight],
   ['advent-street', 'music/advent-street.wav', renderAdventStreet],
+  ['advent-sunday', 'music/advent-sunday.wav', renderAdventSunday],
 ];
 
 const report = [];

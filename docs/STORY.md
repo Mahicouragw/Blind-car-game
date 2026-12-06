@@ -209,7 +209,8 @@ so there is never a button to nowhere.
 | 3 | Six Into the Lights | Voiced (narrator, Mithin, Joseph), match-day bed, last-ball ticks + the six into the lights |
 | 4 | Stars Over the Harbour | Voiced (narrator, Joseph, Mithin), starlit night bed, power-cut + torch + water + wish cues |
 | 5 | The Longest Queue | Voiced (narrator, Mithin, Joseph), street-sway bed, coins + curb-flop + tea-glass cues |
-| 6–25 | See `ADVENT_TITLES` | One per morning through December |
+| 6 | The Quiet Sunday | Voiced (narrator, Joseph, Mithin), Sunday-hymn bed, church bell + chair creak + deliberate silence |
+| 7–25 | See `ADVENT_TITLES` | One per morning through December |
 
 ---
 

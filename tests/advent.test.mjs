@@ -31,7 +31,8 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(3, day(11, 25)), 'open', 'day 3 is written and its date has arrived');
   assert.equal(adventDayStatus(4, day(11, 25)), 'open', 'day 4 is written and its date has arrived');
   assert.equal(adventDayStatus(5, day(11, 25)), 'open', 'day 5 is written and its date has arrived');
-  assert.equal(adventDayStatus(6, day(11, 25)), 'arriving', 'date open but story not written yet');
+  assert.equal(adventDayStatus(6, day(11, 25)), 'open', 'day 6 is written and its date has arrived');
+  assert.equal(adventDayStatus(7, day(11, 25)), 'arriving', 'date open but story not written yet');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -239,4 +240,42 @@ test('day five cue sheet: cake money, curb flop, hero swell, tea glasses', () =>
   assert.deepEqual(cuesOf('advent05_hold'), ['cinematic-triumph']);
   assert.deepEqual(cuesOf('advent05_tea'), ['glass-light']);
   assert.deepEqual(cuesOf('advent05_end'), ['cinematic-triumph', 'trailer-bells']);
+});
+
+test('day six walks from entry to end with voices, effects and music', () => {
+  assert.equal(CHAPTER_ENTRIES.advent06, 'advent06_start');
+  assert.equal(adventLabel('advent06'), 'December 6th. The Quiet Sunday');
+  assert.equal(trackForChapter('advent06'), 'music-advent-sunday', 'day six plays its slow Sunday hymn');
+  const engine = createStoryEngine({});
+  assert.equal(engine.chapterEntry('advent06'), 'advent06_start');
+  let node = engine.goto('advent06_start');
+  const seen = [];
+  let guard = 0;
+  while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+    seen.push(node.id);
+    assert.ok(node.kind === 'scene', `${node.id} is story, not a ${node.kind} gate`);
+    node = node.choices?.length ? engine.choose(0) : engine.advance();
+  }
+  assert.ok(node && node.kind === 'chapter_end', 'day six ends');
+  assert.equal(node.id, 'advent06_end');
+  assert.equal(engine.state.flags.adventSunday, 'nap', 'the championship nap is remembered');
+  for (const id of [...seen, 'advent06_end']) {
+    assert.ok(storyVoiceKey(id), `${id} has a recorded voice`);
+    const n = STORY_NODES[id];
+    const cues = n.sfx == null ? [] : (Array.isArray(n.sfx) ? n.sfx : [n.sfx]);
+    for (const c of cues) assert.ok(AUDIO_MANIFEST[c] || SFX_ALIASES[c], `${id} sfx ${c} resolves`);
+  }
+});
+
+test('day six cue sheet: church bell, spanner fidget, chair creak, soft cloth', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent06_start'), ['bell-heavy']);
+  assert.deepEqual(cuesOf('advent06_mithin'), ['metal-click']);
+  assert.deepEqual(cuesOf('advent06_choice'), ['creak']);
+  assert.deepEqual(cuesOf('advent06_nap'), [], 'the nap is silence on purpose');
+  assert.deepEqual(cuesOf('advent06_polish'), ['cloth']);
+  assert.deepEqual(cuesOf('advent06_end'), ['cinematic-triumph', 'trailer-bells']);
 });
