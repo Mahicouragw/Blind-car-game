@@ -210,7 +210,8 @@ so there is never a button to nowhere.
 | 4 | Stars Over the Harbour | Voiced (narrator, Joseph, Mithin), starlit night bed, power-cut + torch + water + wish cues |
 | 5 | The Longest Queue | Voiced (narrator, Mithin, Joseph), street-sway bed, coins + curb-flop + tea-glass cues |
 | 6 | The Quiet Sunday | Voiced (narrator, Joseph, Mithin), Sunday-hymn bed, church bell + chair creak + deliberate silence |
-| 7–25 | See `ADVENT_TITLES` | One per morning through December |
+| 7 | The Spare Bulb | Voiced (narrator, Mithin, Leela), rummaging search bed, light bells + triumph + twinkle cues |
+| 8–25 | See `ADVENT_TITLES` | One per morning through December |
 
 ---
 

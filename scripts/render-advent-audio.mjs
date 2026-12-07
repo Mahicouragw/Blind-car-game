@@ -409,6 +409,61 @@ function renderAdventSunday() {
   return normalize(loopify(out, 3), 0.38);
 }
 
+/**
+ * Day 7 "The Spare Bulb": rummaging through the workshop's drawer of spare
+ * everything. A curious hopping tune in 4/4 - music-box melody jumping like
+ * a torch beam, soft rummage-ticks on the offbeats, and a low bass keeping
+ * the search honest. Nosy, hopeful, and quietly funny.
+ */
+function renderAdventSearch() {
+  const beat = 0.45;
+  const beats = 4;
+  const bars = 8;
+  const total = bars * beats * beat + 3;
+  const out = new Array(Math.floor(total * SR)).fill(0);
+  const rand = mulberry32(20261207);
+
+  const prog = [
+    ['C3', ['C3', 'E3', 'G3']], ['F3', ['F3', 'A3', 'C4']],
+    ['C3', ['C3', 'E3', 'G3']], ['G3', ['G3', 'B3', 'D4']],
+    ['A3', ['A3', 'C4', 'E4']], ['F3', ['F3', 'A3', 'C4']],
+    ['G3', ['G3', 'B3', 'D4']], ['C3', ['C3', 'E3', 'G3']],
+  ];
+  const melody = [
+    ['E5', 'G5', 'E5', 'C5'], ['F5', 'A5', 'F5', 'C5'],
+    ['E5', 'G5', 'A5', 'G5'], ['D5', 'G5', 'B5', 'G5'],
+    ['A5', 'C6', 'A5', 'E5'], ['F5', 'A5', 'G5', 'E5'],
+    ['D5', 'G5', 'B5', 'A5'], ['G5', 'E5', 'D5', 'C5'],
+  ];
+  const tick = (at, gain) => {
+    const start = Math.floor(at * SR);
+    const len = Math.floor(0.04 * SR);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const v = rand() * 2 - 1;
+      lp += 0.6 * (v - lp);
+      const hp = v - lp;
+      const idx = start + i;
+      if (idx >= 0 && idx < out.length) {
+        out[idx] += hp * gain * Math.exp(-i / (0.012 * SR));
+      }
+    }
+  };
+  prog.forEach(([bass, chord], bar) => {
+    const t = bar * beats * beat;
+    addBass(out, t, NOTE[bass], 0.11);
+    addPad(out, t, beats * beat + 0.3, chord.map((n) => NOTE[n]), 0.04);
+    melody[bar].forEach((note, b) => {
+      if (note) addMusicBox(out, t + b * beat, NOTE[note], 0.12, 1.2);
+    });
+    for (let b = 0; b < beats; b++) {
+      if (rand() < 0.6) tick(t + b * beat + beat / 2, 0.035);
+    }
+  });
+  addMusicBox(out, bars * beats * beat - 0.7, NOTE.G6, 0.07);
+  return normalize(loopify(out, 2.5), 0.42);
+}
+
 const JOBS = [
   ['advent-morning', 'music/advent-morning.wav', renderAdventMorning],
   ['advent-evening', 'music/advent-evening.wav', renderAdventEvening],
@@ -416,6 +471,7 @@ const JOBS = [
   ['advent-night', 'music/advent-night.wav', renderAdventNight],
   ['advent-street', 'music/advent-street.wav', renderAdventStreet],
   ['advent-sunday', 'music/advent-sunday.wav', renderAdventSunday],
+  ['advent-search', 'music/advent-search.wav', renderAdventSearch],
 ];
 
 const report = [];
