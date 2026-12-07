@@ -262,6 +262,13 @@ export const STORY_VOICE_FILES = {
   advent06_nap: 'story-advent06_nap',
   advent06_polish: 'story-advent06_polish',
   advent06_end: 'story-advent06_end',
+  advent07_start: 'story-advent07_start',
+  advent07_mithin: 'story-advent07_mithin',
+  advent07_leela: 'story-advent07_leela',
+  advent07_choice: 'story-advent07_choice',
+  advent07_find: 'story-advent07_find',
+  advent07_wink: 'story-advent07_wink',
+  advent07_end: 'story-advent07_end',
 };
 
 /** The manifest key for a node's recording, or null when there is none yet. */
