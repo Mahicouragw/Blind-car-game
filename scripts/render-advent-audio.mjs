@@ -464,6 +464,61 @@ function renderAdventSearch() {
   return normalize(loopify(out, 2.5), 0.42);
 }
 
+/**
+ * Day 8 "Rain in December": rain drumming on the workshop roof while the crew
+ * shelters inside. Soft minor-key chords in 4/4, a gentle falling melody, and
+ * a bed of rain-patter ticks scattered thick like drops on tin. Cosy, grey,
+ * and quietly musical.
+ */
+function renderAdventRain() {
+  const beat = 0.55;
+  const beats = 4;
+  const bars = 8;
+  const total = bars * beats * beat + 3;
+  const out = new Array(Math.floor(total * SR)).fill(0);
+  const rand = mulberry32(20261208);
+
+  const prog = [
+    ['A3', ['A3', 'C4', 'E4']], ['F3', ['F3', 'A3', 'C4']],
+    ['C3', ['C3', 'E3', 'G3']], ['G3', ['G3', 'B3', 'D4']],
+    ['A3', ['A3', 'C4', 'E4']], ['F3', ['F3', 'A3', 'C4']],
+    ['G3', ['G3', 'B3', 'D4']], ['A3', ['A3', 'C4', 'E4']],
+  ];
+  const melody = [
+    ['A5', null, 'G5', null], ['F5', null, 'E5', null],
+    ['E5', null, 'D5', null], ['D5', null, 'B4', null],
+    ['C5', null, 'D5', null], ['F5', null, 'E5', null],
+    ['D5', null, 'B4', null], ['A4', null, null, null],
+  ];
+  const drop = (at, gain) => {
+    const start = Math.floor(at * SR);
+    const len = Math.floor(0.03 * SR);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const v = rand() * 2 - 1;
+      lp += 0.7 * (v - lp);
+      const hp = v - lp;
+      const idx = start + i;
+      if (idx >= 0 && idx < out.length) {
+        out[idx] += hp * gain * Math.exp(-i / (0.008 * SR));
+      }
+    }
+  };
+  prog.forEach(([bass, chord], bar) => {
+    const t = bar * beats * beat;
+    addBass(out, t, NOTE[bass], 0.09);
+    addPad(out, t, beats * beat + 0.3, chord.map((n) => NOTE[n]), 0.045);
+    melody[bar].forEach((note, b) => {
+      if (note) addMusicBox(out, t + b * beat, NOTE[note], 0.11, 1.8);
+    });
+  });
+  const rainLen = Math.floor(bars * beats * beat * SR);
+  for (let i = 0; i < rainLen; i += Math.floor(SR * 0.045)) {
+    if (rand() < 0.75) drop(i / SR, 0.02 + rand() * 0.02);
+  }
+  return normalize(loopify(out, 2.5), 0.4);
+}
+
 const JOBS = [
   ['advent-morning', 'music/advent-morning.wav', renderAdventMorning],
   ['advent-evening', 'music/advent-evening.wav', renderAdventEvening],
@@ -472,6 +527,7 @@ const JOBS = [
   ['advent-street', 'music/advent-street.wav', renderAdventStreet],
   ['advent-sunday', 'music/advent-sunday.wav', renderAdventSunday],
   ['advent-search', 'music/advent-search.wav', renderAdventSearch],
+  ['advent-rain', 'music/advent-rain.wav', renderAdventRain],
 ];
 
 const report = [];
