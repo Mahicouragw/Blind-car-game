@@ -33,7 +33,8 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(5, day(11, 25)), 'open', 'day 5 is written and its date has arrived');
   assert.equal(adventDayStatus(6, day(11, 25)), 'open', 'day 6 is written and its date has arrived');
   assert.equal(adventDayStatus(7, day(11, 25)), 'open', 'day 7 is written and its date has arrived');
-  assert.equal(adventDayStatus(8, day(11, 25)), 'arriving', 'date open but story not written yet');
+  assert.equal(adventDayStatus(8, day(11, 25)), 'open', 'day 8 is written and its date has arrived');
+  assert.equal(adventDayStatus(9, day(11, 25)), 'arriving', 'date open but story not written yet');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -317,4 +318,42 @@ test('day seven cue sheet: light bells, drawer rummage, triumph, twinkle', () =>
   assert.deepEqual(cuesOf('advent07_find'), ['cinematic-triumph']);
   assert.deepEqual(cuesOf('advent07_wink'), ['glass-light']);
   assert.deepEqual(cuesOf('advent07_end'), ['cinematic-triumph', 'trailer-bells']);
+});
+
+test('day eight walks from entry to end with voices, effects and music', () => {
+  assert.equal(CHAPTER_ENTRIES.advent08, 'advent08_start');
+  assert.equal(adventLabel('advent08'), 'December 8th. Rain in December');
+  assert.equal(trackForChapter('advent08'), 'music-advent-rain', 'day eight plays its rain-patter bed');
+  const engine = createStoryEngine({});
+  assert.equal(engine.chapterEntry('advent08'), 'advent08_start');
+  let node = engine.goto('advent08_start');
+  const seen = [];
+  let guard = 0;
+  while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+    seen.push(node.id);
+    assert.ok(node.kind === 'scene', `${node.id} is story, not a ${node.kind} gate`);
+    node = node.choices?.length ? engine.choose(0) : engine.advance();
+  }
+  assert.ok(node && node.kind === 'chapter_end', 'day eight ends');
+  assert.equal(node.id, 'advent08_end');
+  assert.equal(engine.state.flags.adventRain, 'bucket', 'the lucky bucket is remembered');
+  for (const id of [...seen, 'advent08_end']) {
+    assert.ok(storyVoiceKey(id), `${id} has a recorded voice`);
+    const n = STORY_NODES[id];
+    const cues = n.sfx == null ? [] : (Array.isArray(n.sfx) ? n.sfx : [n.sfx]);
+    for (const c of cues) assert.ok(AUDIO_MANIFEST[c] || SFX_ALIASES[c], `${id} sfx ${c} resolves`);
+  }
+});
+
+test('day eight cue sheet: rain loop, cover cloth, nose drip, bucket ping', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent08_start'), ['rain']);
+  assert.deepEqual(cuesOf('advent08_mithin'), ['cloth']);
+  assert.deepEqual(cuesOf('advent08_choice'), ['glass-light']);
+  assert.deepEqual(cuesOf('advent08_bucket'), ['metal-latch']);
+  assert.deepEqual(cuesOf('advent08_patch'), ['cinematic-triumph']);
+  assert.deepEqual(cuesOf('advent08_end'), ['cinematic-triumph', 'trailer-bells']);
 });

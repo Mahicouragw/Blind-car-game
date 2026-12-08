@@ -211,7 +211,8 @@ so there is never a button to nowhere.
 | 5 | The Longest Queue | Voiced (narrator, Mithin, Joseph), street-sway bed, coins + curb-flop + tea-glass cues |
 | 6 | The Quiet Sunday | Voiced (narrator, Joseph, Mithin), Sunday-hymn bed, church bell + chair creak + deliberate silence |
 | 7 | The Spare Bulb | Voiced (narrator, Mithin, Leela), rummaging search bed, light bells + triumph + twinkle cues |
-| 8–25 | See `ADVENT_TITLES` | One per morning through December |
+| 8 | Rain in December | Voiced (narrator, Mithin, Joseph), rain-patter bed, rain + drip + bucket cues |
+| 9–25 | See `ADVENT_TITLES` | One per morning through December |
 
 ---
 
