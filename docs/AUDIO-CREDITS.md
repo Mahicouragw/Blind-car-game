@@ -1,6 +1,6 @@
 # Audio credits, licences and honest gaps
 
-**347 sound files.** Every one is a real *file* that the game plays back;
+**355 sound files.** Every one is a real *file* that the game plays back;
 there is no oscillator, no generated noise buffer and no synthesised tone
 anywhere in this project's audio *code* — `src/core/audio.js` only ever plays
 files.
@@ -159,7 +159,7 @@ Crafted in-repo beds and effects (lazy-loaded, `.wav`, rendered by
 trailer effects rendered by `scripts/render-trailer-audio.mjs`:
 `trailer-boom`, `trailer-bells`.
 
-### `music/` — 26 files
+### `music/` — 27 files
 
 Nine short stingers, all CC0 Kenney: `stinger-warm`, `stinger-bright`,
 `stinger-light`, `stinger-hit`, `stinger-retro`, `achievement`, `three-tone`,
@@ -170,7 +170,7 @@ section) plus two crafted in-repo originals: `theme-menu`, `story-city`,
 `story-family`, `story-tension`, `race`, `results-fanfare`, `story-river`,
 `story-raceday`, plus the 52-second trailer arc `trailer-epic` (rendered by
 `scripts/render-trailer-audio.mjs`) and the 27-second December Stories bed
-`advent-morning`, `advent-evening`, `advent-play`, `advent-night`, `advent-street`, `advent-sunday`, `advent-search` and `advent-rain` (rendered by `scripts/render-advent-audio.mjs`).
+`advent-morning`, `advent-evening`, `advent-play`, `advent-night`, `advent-street`, `advent-sunday`, `advent-search`, `advent-rain` and `advent-pages` (rendered by `scripts/render-advent-audio.mjs`).
 
 **Mix rule:** recorded dialogue owns the ears. While any voice recording
 plays, music, effects and engine drop to 35% of their set level
