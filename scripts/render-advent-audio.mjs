@@ -519,6 +519,60 @@ function renderAdventRain() {
   return normalize(loopify(out, 2.5), 0.4);
 }
 
+/**
+ * Day 9 "The New Calendar": fresh ink, blank squares, a whole year waiting.
+ * A bright hopeful tune in 3/4 - waltzing bass, rising music-box melody, and
+ * soft page-turn swishes between phrases. Crisp, forward-looking, full of
+ * promise.
+ */
+function renderAdventPages() {
+  const beat = 0.5;
+  const beats = 3;
+  const bars = 9;
+  const total = bars * beats * beat + 3;
+  const out = new Array(Math.floor(total * SR)).fill(0);
+  const rand = mulberry32(20261209);
+
+  const prog = [
+    ['C3', ['C3', 'E3', 'G3']], ['G3', ['G3', 'B3', 'D4']],
+    ['A3', ['A3', 'C4', 'E4']], ['F3', ['F3', 'A3', 'C4']],
+    ['C3', ['C3', 'E3', 'G3']], ['F3', ['F3', 'A3', 'C4']],
+    ['G3', ['G3', 'B3', 'D4']], ['C3', ['C3', 'E3', 'G3']],
+    ['C3', ['C3', 'E3', 'G3']],
+  ];
+  const melody = [
+    ['E5', 'G5', 'C6'], ['B5', 'G5', 'D5'],
+    ['A5', 'C6', 'E6'], ['A5', 'F5', 'C5'],
+    ['E5', 'G5', 'A5'], ['F5', 'A5', 'C6'],
+    ['B5', 'G5', 'D6'], ['C6', 'G5', 'E5'],
+    ['C5', null, null],
+  ];
+  const swish = (at, gain) => {
+    const start = Math.floor(at * SR);
+    const len = Math.floor(0.25 * SR);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const v = rand() * 2 - 1;
+      lp += 0.15 * (v - lp);
+      const idx = start + i;
+      if (idx >= 0 && idx < out.length) {
+        const k = i / len;
+        out[idx] += lp * gain * Math.sin(Math.PI * k);
+      }
+    }
+  };
+  prog.forEach(([bass, chord], bar) => {
+    const t = bar * beats * beat;
+    addBass(out, t, NOTE[bass], 0.11);
+    addPad(out, t, beats * beat + 0.3, chord.map((n) => NOTE[n]), 0.04);
+    melody[bar].forEach((note, b) => {
+      if (note) addMusicBox(out, t + b * beat, NOTE[note], 0.12, 1.6);
+    });
+    if (bar % 3 === 2) swish(t + beats * beat - 0.3, 0.05);
+  });
+  return normalize(loopify(out, 2.5), 0.42);
+}
+
 const JOBS = [
   ['advent-morning', 'music/advent-morning.wav', renderAdventMorning],
   ['advent-evening', 'music/advent-evening.wav', renderAdventEvening],
@@ -528,6 +582,7 @@ const JOBS = [
   ['advent-sunday', 'music/advent-sunday.wav', renderAdventSunday],
   ['advent-search', 'music/advent-search.wav', renderAdventSearch],
   ['advent-rain', 'music/advent-rain.wav', renderAdventRain],
+  ['advent-pages', 'music/advent-pages.wav', renderAdventPages],
 ];
 
 const report = [];

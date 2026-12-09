@@ -34,7 +34,8 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(6, day(11, 25)), 'open', 'day 6 is written and its date has arrived');
   assert.equal(adventDayStatus(7, day(11, 25)), 'open', 'day 7 is written and its date has arrived');
   assert.equal(adventDayStatus(8, day(11, 25)), 'open', 'day 8 is written and its date has arrived');
-  assert.equal(adventDayStatus(9, day(11, 25)), 'arriving', 'date open but story not written yet');
+  assert.equal(adventDayStatus(9, day(11, 25)), 'open', 'day 9 is written and its date has arrived');
+  assert.equal(adventDayStatus(10, day(11, 25)), 'arriving', 'date open but story not written yet');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -356,4 +357,43 @@ test('day eight cue sheet: rain loop, cover cloth, nose drip, bucket ping', () =
   assert.deepEqual(cuesOf('advent08_bucket'), ['metal-latch']);
   assert.deepEqual(cuesOf('advent08_patch'), ['cinematic-triumph']);
   assert.deepEqual(cuesOf('advent08_end'), ['cinematic-triumph', 'trailer-bells']);
+});
+
+test('day nine walks from entry to end with voices, effects and music', () => {
+  assert.equal(CHAPTER_ENTRIES.advent09, 'advent09_start');
+  assert.equal(adventLabel('advent09'), 'December 9th. The New Calendar');
+  assert.equal(trackForChapter('advent09'), 'music-advent-pages', 'day nine plays its fresh-page waltz');
+  const engine = createStoryEngine({});
+  assert.equal(engine.chapterEntry('advent09'), 'advent09_start');
+  let node = engine.goto('advent09_start');
+  const seen = [];
+  let guard = 0;
+  while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+    seen.push(node.id);
+    assert.ok(node.kind === 'scene', `${node.id} is story, not a ${node.kind} gate`);
+    node = node.choices?.length ? engine.choose(0) : engine.advance();
+  }
+  assert.ok(node && node.kind === 'chapter_end', 'day nine ends');
+  assert.equal(node.id, 'advent09_end');
+  assert.equal(engine.state.flags.adventCalendar, 'races', 'the red race circles are remembered');
+  for (const id of [...seen, 'advent09_end']) {
+    assert.ok(storyVoiceKey(id), `${id} has a recorded voice`);
+    const n = STORY_NODES[id];
+    const cues = n.sfx == null ? [] : (Array.isArray(n.sfx) ? n.sfx : [n.sfx]);
+    for (const c of cues) assert.ok(AUDIO_MANIFEST[c] || SFX_ALIASES[c], `${id} sfx ${c} resolves`);
+  }
+});
+
+test('day nine cue sheet: fresh pages, marker caps, flat page, red triumph', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent09_start'), ['paper-open']);
+  assert.deepEqual(cuesOf('advent09_leela'), ['click']);
+  assert.deepEqual(cuesOf('advent09_joseph'), [], 'the map-of-time line lands clean');
+  assert.deepEqual(cuesOf('advent09_choice'), ['paper-place']);
+  assert.deepEqual(cuesOf('advent09_races'), ['cinematic-triumph']);
+  assert.deepEqual(cuesOf('advent09_rest'), ['glass-light']);
+  assert.deepEqual(cuesOf('advent09_end'), ['cinematic-triumph', 'trailer-bells']);
 });
