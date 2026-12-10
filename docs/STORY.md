@@ -213,7 +213,8 @@ so there is never a button to nowhere.
 | 7 | The Spare Bulb | Voiced (narrator, Mithin, Leela), rummaging search bed, light bells + triumph + twinkle cues |
 | 8 | Rain in December | Voiced (narrator, Mithin, Joseph), rain-patter bed, rain + drip + bucket cues |
 | 9 | The New Calendar | Voiced (narrator, Leela, Joseph), fresh-page waltz bed, paper + marker + triumph cues |
-| 10–25 | See `ADVENT_TITLES` | One per morning through December |
+| 10 | The Painted Banner | Voiced (narrator, Leela, Mithin), jaunty parade bed, street cheer + paint + trade cues |
+| 11–25 | See `ADVENT_TITLES` | One per morning through December |
 
 ---
 

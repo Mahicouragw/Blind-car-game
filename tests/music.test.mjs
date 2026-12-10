@@ -92,7 +92,8 @@ test('the chapter beds match what the chapters are about', () => {
   assert.equal(trackForChapter('advent07'), 'music-advent-search', 'day seven plays its rummaging search tune');
   assert.equal(trackForChapter('advent08'), 'music-advent-rain', 'day eight plays its rain-patter bed');
   assert.equal(trackForChapter('advent09'), 'music-advent-pages', 'day nine plays its fresh-page waltz');
-  assert.equal(trackForChapter('advent10'), 'music-theme-menu', 'later days keep the warm bed until scored');
+  assert.equal(trackForChapter('advent10'), 'music-advent-parade', 'day ten plays its jaunty parade');
+  assert.equal(trackForChapter('advent11'), 'music-theme-menu', 'later days keep the warm bed until scored');
 });
 
 test('unknown future chapters still get a bed, not a crash', () => {
