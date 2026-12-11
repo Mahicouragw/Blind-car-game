@@ -624,6 +624,57 @@ function renderAdventParade() {
   return normalize(loopify(out, 2.5), 0.42);
 }
 
+/**
+ * Day 11 "The Borrowed Ladder": rung by rung up to hang the banner high.
+ * A climbing tune in 4/4 - the melody steps upward bar by bar like feet on
+ * rungs, with soft wooden knocks marking each step. Upward, careful, and
+ * quietly triumphant at the top.
+ */
+function renderAdventClimb() {
+  const beat = 0.48;
+  const beats = 4;
+  const bars = 8;
+  const total = bars * beats * beat + 3;
+  const out = new Array(Math.floor(total * SR)).fill(0);
+  const rand = mulberry32(20261211);
+
+  const prog = [
+    ['C3', ['C3', 'E3', 'G3']], ['D3', ['D3', 'F3', 'A3']],
+    ['E3', ['E3', 'G3', 'B3']], ['F3', ['F3', 'A3', 'C4']],
+    ['G3', ['G3', 'B3', 'D4']], ['A3', ['A3', 'C4', 'E4']],
+    ['G3', ['G3', 'B3', 'D4']], ['C3', ['C3', 'E3', 'G3']],
+  ];
+  const melody = [
+    ['C5', 'D5', 'E5', 'G5'], ['D5', 'F5', 'A5', 'F5'],
+    ['E5', 'G5', 'B5', 'G5'], ['F5', 'A5', 'C6', 'A5'],
+    ['G5', 'B5', 'D6', 'B5'], ['A5', 'C6', 'E6', 'C6'],
+    ['B5', 'G5', 'D5', 'G5'], ['C6', 'G5', 'E5', 'C5'],
+  ];
+  const knock = (at, gain) => {
+    const start = Math.floor(at * SR);
+    const len = Math.floor(0.09 * SR);
+    let phase = 0;
+    for (let i = 0; i < len; i++) {
+      phase += (2 * Math.PI * 180 * (1 - i / (len * 3))) / SR;
+      const idx = start + i;
+      if (idx >= 0 && idx < out.length) {
+        out[idx] += (Math.sin(phase) * 0.7 + (rand() * 2 - 1) * 0.1) * gain * Math.exp(-i / (0.02 * SR));
+      }
+    }
+  };
+  prog.forEach(([bass, chord], bar) => {
+    const t = bar * beats * beat;
+    addBass(out, t, NOTE[bass], 0.1);
+    addPad(out, t, beats * beat + 0.3, chord.map((n) => NOTE[n]), 0.038);
+    melody[bar].forEach((note, b) => {
+      if (note) addMusicBox(out, t + b * beat, NOTE[note], 0.12, 1.4);
+    });
+    for (let b = 0; b < beats; b += 2) knock(t + b * beat, 0.06);
+  });
+  addMusicBox(out, bars * beats * beat - 0.7, NOTE.G6, 0.07);
+  return normalize(loopify(out, 2.5), 0.42);
+}
+
 const JOBS = [
   ['advent-morning', 'music/advent-morning.wav', renderAdventMorning],
   ['advent-evening', 'music/advent-evening.wav', renderAdventEvening],
@@ -635,6 +686,7 @@ const JOBS = [
   ['advent-rain', 'music/advent-rain.wav', renderAdventRain],
   ['advent-pages', 'music/advent-pages.wav', renderAdventPages],
   ['advent-parade', 'music/advent-parade.wav', renderAdventParade],
+  ['advent-climb', 'music/advent-climb.wav', renderAdventClimb],
 ];
 
 const report = [];
