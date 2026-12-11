@@ -36,7 +36,8 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(8, day(11, 25)), 'open', 'day 8 is written and its date has arrived');
   assert.equal(adventDayStatus(9, day(11, 25)), 'open', 'day 9 is written and its date has arrived');
   assert.equal(adventDayStatus(10, day(11, 25)), 'open', 'day 10 is written and its date has arrived');
-  assert.equal(adventDayStatus(11, day(11, 25)), 'arriving', 'date open but story not written yet');
+  assert.equal(adventDayStatus(11, day(11, 25)), 'open', 'day 11 is written and its date has arrived');
+  assert.equal(adventDayStatus(12, day(11, 25)), 'arriving', 'date open but story not written yet');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -436,4 +437,43 @@ test('day ten cue sheet: street cheer, paint pots, brush, empty pot, trade', () 
   assert.deepEqual(cuesOf('advent10_mix'), ['cinematic-triumph']);
   assert.deepEqual(cuesOf('advent10_borrow'), ['coins']);
   assert.deepEqual(cuesOf('advent10_end'), ['crowd-cheer', 'trailer-bells']);
+});
+
+test('day eleven walks from entry to end with voices, effects and music', () => {
+  assert.equal(CHAPTER_ENTRIES.advent11, 'advent11_start');
+  assert.equal(adventLabel('advent11'), 'December 11th. The Borrowed Ladder');
+  assert.equal(trackForChapter('advent11'), 'music-advent-climb', 'day eleven plays its rung-by-rung climb');
+  const engine = createStoryEngine({});
+  assert.equal(engine.chapterEntry('advent11'), 'advent11_start');
+  let node = engine.goto('advent11_start');
+  const seen = [];
+  let guard = 0;
+  while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+    seen.push(node.id);
+    assert.ok(node.kind === 'scene', `${node.id} is story, not a ${node.kind} gate`);
+    node = node.choices?.length ? engine.choose(0) : engine.advance();
+  }
+  assert.ok(node && node.kind === 'chapter_end', 'day eleven ends');
+  assert.equal(node.id, 'advent11_end');
+  assert.equal(engine.state.flags.adventLadder, 'stories', 'sitting through the stories is remembered');
+  for (const id of [...seen, 'advent11_end']) {
+    assert.ok(storyVoiceKey(id), `${id} has a recorded voice`);
+    const n = STORY_NODES[id];
+    const cues = n.sfx == null ? [] : (Array.isArray(n.sfx) ? n.sfx : [n.sfx]);
+    for (const c of cues) assert.ok(AUDIO_MANIFEST[c] || SFX_ALIASES[c], `${id} sfx ${c} resolves`);
+  }
+});
+
+test('day eleven cue sheet: rope creak, despair flop, tea glasses, spanner toss', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent11_start'), ['creak']);
+  assert.deepEqual(cuesOf('advent11_joseph'), [], 'the Cariappa warning lands clean');
+  assert.deepEqual(cuesOf('advent11_mithin'), ['bag-drop']);
+  assert.deepEqual(cuesOf('advent11_choice'), ['creak']);
+  assert.deepEqual(cuesOf('advent11_stories'), ['glass-light']);
+  assert.deepEqual(cuesOf('advent11_stack'), ['metal-click']);
+  assert.deepEqual(cuesOf('advent11_end'), ['crowd-cheer', 'trailer-bells']);
 });
