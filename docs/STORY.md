@@ -215,7 +215,8 @@ so there is never a button to nowhere.
 | 9 | The New Calendar | Voiced (narrator, Leela, Joseph), fresh-page waltz bed, paper + marker + triumph cues |
 | 10 | The Painted Banner | Voiced (narrator, Leela, Mithin), jaunty parade bed, street cheer + paint + trade cues |
 | 11 | The Borrowed Ladder | Voiced (narrator, Joseph, Mithin), climbing bed with wooden knocks, creak + tea + spanner cues |
-| 12–25 | See `ADVENT_TITLES` | One per morning through December |
+| 12 | The Short Straw | Voiced (narrator, Joseph, Mithin), held-breath 5/4 lottery bed, creak + rustle + deal cues |
+| 13–25 | See `ADVENT_TITLES` | One per morning through December |
 
 ---
 

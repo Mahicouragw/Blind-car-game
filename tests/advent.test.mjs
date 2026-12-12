@@ -37,7 +37,8 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(9, day(11, 25)), 'open', 'day 9 is written and its date has arrived');
   assert.equal(adventDayStatus(10, day(11, 25)), 'open', 'day 10 is written and its date has arrived');
   assert.equal(adventDayStatus(11, day(11, 25)), 'open', 'day 11 is written and its date has arrived');
-  assert.equal(adventDayStatus(12, day(11, 25)), 'arriving', 'date open but story not written yet');
+  assert.equal(adventDayStatus(12, day(11, 25)), 'open', 'day 12 is written and its date has arrived');
+  assert.equal(adventDayStatus(13, day(11, 25)), 'arriving', 'date open but story not written yet');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -476,4 +477,43 @@ test('day eleven cue sheet: rope creak, despair flop, tea glasses, spanner toss'
   assert.deepEqual(cuesOf('advent11_stories'), ['glass-light']);
   assert.deepEqual(cuesOf('advent11_stack'), ['metal-click']);
   assert.deepEqual(cuesOf('advent11_end'), ['crowd-cheer', 'trailer-bells']);
+});
+
+test('day twelve walks from entry to end with voices, effects and music', () => {
+  assert.equal(CHAPTER_ENTRIES.advent12, 'advent12_start');
+  assert.equal(adventLabel('advent12'), 'December 12th. The Short Straw');
+  assert.equal(trackForChapter('advent12'), 'music-advent-lots', 'day twelve plays its held-breath lottery');
+  const engine = createStoryEngine({});
+  assert.equal(engine.chapterEntry('advent12'), 'advent12_start');
+  let node = engine.goto('advent12_start');
+  const seen = [];
+  let guard = 0;
+  while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+    seen.push(node.id);
+    assert.ok(node.kind === 'scene', `${node.id} is story, not a ${node.kind} gate`);
+    node = node.choices?.length ? engine.choose(0) : engine.advance();
+  }
+  assert.ok(node && node.kind === 'chapter_end', 'day twelve ends');
+  assert.equal(node.id, 'advent12_end');
+  assert.equal(engine.state.flags.adventStraw, 'climb', 'climbing like a hero is remembered');
+  for (const id of [...seen, 'advent12_end']) {
+    assert.ok(storyVoiceKey(id), `${id} has a recorded voice`);
+    const n = STORY_NODES[id];
+    const cues = n.sfx == null ? [] : (Array.isArray(n.sfx) ? n.sfx : [n.sfx]);
+    for (const c of cues) assert.ok(AUDIO_MANIFEST[c] || SFX_ALIASES[c], `${id} sfx ${c} resolves`);
+  }
+});
+
+test('day twelve cue sheet: chimney creak, straw rustle, flop, held breath, deal', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent12_start'), ['creak']);
+  assert.deepEqual(cuesOf('advent12_joseph'), ['cloth']);
+  assert.deepEqual(cuesOf('advent12_mithin'), ['bag-drop']);
+  assert.deepEqual(cuesOf('advent12_choice'), [], 'the short straw moment is held breath');
+  assert.deepEqual(cuesOf('advent12_climb'), ['cinematic-triumph']);
+  assert.deepEqual(cuesOf('advent12_swap'), ['coins']);
+  assert.deepEqual(cuesOf('advent12_end'), ['cinematic-triumph', 'trailer-bells']);
 });
