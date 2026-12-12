@@ -675,6 +675,44 @@ function renderAdventClimb() {
   return normalize(loopify(out, 2.5), 0.42);
 }
 
+/**
+ * Day 12 "The Short Straw": three straws in a fist, one short, nobody
+ * breathing. A tiptoeing tune in 5/4 - plucked low notes, a melody that
+ * hesitates then dares, and a held breath of silence before each phrase
+ * lands. Tense, funny, and over in a heartbeat.
+ */
+function renderAdventLots() {
+  const beat = 0.42;
+  const beats = 5;
+  const bars = 8;
+  const total = bars * beats * beat + 3;
+  const out = new Array(Math.floor(total * SR)).fill(0);
+
+  const prog = [
+    ['C3', ['C3', 'E3', 'G3']], ['A3', ['A3', 'C4', 'E4']],
+    ['F3', ['F3', 'A3', 'C4']], ['G3', ['G3', 'B3', 'D4']],
+    ['C3', ['C3', 'E3', 'G3']], ['A3', ['A3', 'C4', 'E4']],
+    ['F3', ['F3', 'A3', 'C4']], ['C3', ['C3', 'E3', 'G3']],
+  ];
+  const melody = [
+    ['E5', null, 'G5', null, 'A5'], [null, 'A5', null, 'G5', null],
+    ['F5', null, 'A5', null, 'G5'], [null, 'G5', null, 'B5', null],
+    ['C6', null, 'B5', null, 'A5'], [null, 'A5', null, 'E5', null],
+    ['F5', null, 'E5', null, 'D5'], [null, 'C5', null, null, null],
+  ];
+  prog.forEach(([bass, chord], bar) => {
+    const t = bar * beats * beat;
+    addBass(out, t, NOTE[bass], 0.1);
+    addBass(out, t + 3 * beat, NOTE[bass] * 1.5, 0.07);
+    addPad(out, t, beats * beat + 0.3, chord.map((n) => NOTE[n]), 0.035);
+    melody[bar].forEach((note, b) => {
+      if (note) addMusicBox(out, t + b * beat, NOTE[note], 0.12, 1.3);
+    });
+  });
+  addMusicBox(out, bars * beats * beat - 0.8, NOTE.G6, 0.07);
+  return normalize(loopify(out, 2.5), 0.42);
+}
+
 const JOBS = [
   ['advent-morning', 'music/advent-morning.wav', renderAdventMorning],
   ['advent-evening', 'music/advent-evening.wav', renderAdventEvening],
@@ -687,6 +725,7 @@ const JOBS = [
   ['advent-pages', 'music/advent-pages.wav', renderAdventPages],
   ['advent-parade', 'music/advent-parade.wav', renderAdventParade],
   ['advent-climb', 'music/advent-climb.wav', renderAdventClimb],
+  ['advent-lots', 'music/advent-lots.wav', renderAdventLots],
 ];
 
 const report = [];

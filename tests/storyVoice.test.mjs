@@ -138,8 +138,10 @@ test('recorded voice files cover every single-voice node; split nodes use beats'
     'advent10_mix', 'advent10_borrow', 'advent10_end',
     'advent11_start', 'advent11_joseph', 'advent11_mithin', 'advent11_choice',
     'advent11_stories', 'advent11_stack', 'advent11_end',
+    'advent12_start', 'advent12_joseph', 'advent12_mithin', 'advent12_choice',
+    'advent12_climb', 'advent12_swap', 'advent12_end',
   ];
-  assert.equal(recorded.length, 148);
+  assert.equal(recorded.length, 155);
   for (const id of recorded) {
     assert.equal(storyVoiceKey(id), `story-${id}`);
   }
@@ -180,7 +182,7 @@ test('every recorded-file key is a lazy manifest entry', () => {
 
 test('every story manifest entry exists on disk as a non-empty file', () => {
   const keys = Object.keys(AUDIO_MANIFEST).filter((k) => k.startsWith('story-'));
-  assert.equal(keys.length, 237);
+  assert.equal(keys.length, 244);
   for (const key of keys) {
     const file = fileURLToPath(new URL(`../${AUDIO_MANIFEST[key]}`, import.meta.url));
     assert.ok(fs.existsSync(file), `${key} is announced but ${AUDIO_MANIFEST[key]} is missing from the checkout`);
