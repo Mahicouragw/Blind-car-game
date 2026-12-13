@@ -12,7 +12,7 @@
 
 import { bus } from '../core/bus.js';
 import { trackForChapter } from '../core/musicDirector.js';
-import { adventLabel } from '../story/advent.js';
+import { adventArt, adventLabel } from '../story/advent.js';
 import { createStoryVoice } from '../story/storyVoice.js';
 import { interviewVoiceKey, storyVoiceKey } from '../story/voiceCast.js';
 import { makeButton, ZONE_ROLE } from './screens.js';
@@ -68,10 +68,13 @@ export function buildStoryScreen(config) {
   const scene = el('article', 'story-scene');
   scene.setAttribute('data-zone', 'storyScene');
   scene.setAttribute('data-zone-role', ZONE_ROLE.READER);
+  const artEl = document.createElement('img');
+  artEl.className = 'story-art';
+  artEl.hidden = true;
   const speakerEl = el('p', 'story-speaker');
   const textEl = el('p', 'story-text');
   const ambienceEl = el('p', 'story-ambience');
-  scene.append(speakerEl, textEl, ambienceEl);
+  scene.append(artEl, speakerEl, textEl, ambienceEl);
   root.appendChild(scene);
 
   const choicesWrap = el('div', 'story-choices');
@@ -164,6 +167,7 @@ export function buildStoryScreen(config) {
       speakerEl.textContent = '';
       textEl.textContent = 'This chapter has reached its end.';
       ambienceEl.textContent = '';
+      artEl.hidden = true;
       renderChoices([]);
       return;
     }
@@ -174,6 +178,15 @@ export function buildStoryScreen(config) {
     textEl.textContent = node.text;
     ambienceEl.textContent = ambienceLine(node.ambience);
     ambienceEl.hidden = !ambienceLine(node.ambience);
+    const art = node.art ? adventArt(node.art) : null;
+    if (art) {
+      artEl.src = art.src;
+      artEl.alt = art.alt;
+      artEl.hidden = false;
+    } else {
+      artEl.hidden = true;
+      artEl.removeAttribute('src');
+    }
 
     if (node.ambience) bus.emit('story:ambience', { ambience: node.ambience });
     if (node.sfx) {
@@ -555,6 +568,7 @@ export function buildStoryScreen(config) {
     textEl.textContent = 'This chapter is declared but not playable yet. Nothing here can be started, and that is deliberate: there are no buttons that pretend to work.';
     speakerEl.hidden = true;
     ambienceEl.hidden = true;
+    artEl.hidden = true;
     renderChoices([]);
   } else {
     story.goto(entry);

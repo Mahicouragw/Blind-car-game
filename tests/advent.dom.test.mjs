@@ -253,3 +253,29 @@ test('december 12th opens a playable voiced story', () => {
     app.destroy();
   }
 });
+
+test('december 13th opens a playable voiced story with chapter art', () => {
+  // Opened directly, not through the calendar, so this holds on any date.
+  const app = boot();
+  try {
+    app.screens.openStory('advent13');
+    assert.equal(app.screens.current.id, 'story');
+    const host = document.querySelector('#screen-host');
+    assert.ok(!/not playable yet/.test(host.textContent), 'day thirteen must be playable');
+    assert.ok(/dies mid-verse/.test(host.textContent), 'the opening line renders');
+    assert.ok(/December 13th\. The Carol Van/.test(host.textContent), 'the day is labelled');
+    const art = host.querySelector('img.story-art');
+    assert.ok(art && !art.hidden, 'the van art shows from the first scene');
+    assert.ok(art.src.includes('advent13-carol-van.png'), 'opening art is the van');
+    assert.ok(/fairy-lit carol van/.test(art.alt), 'the art is described for screen readers');
+    click('Continue');
+    click('Continue');
+    click('Continue');
+    click('2. ');
+    const finale = host.querySelector('img.story-art');
+    assert.ok(finale && !finale.hidden, 'finale art shows');
+    assert.ok(finale.src.includes('advent13-singalong.png'), 'leading the carol swaps to the singalong art');
+  } finally {
+    app.destroy();
+  }
+});

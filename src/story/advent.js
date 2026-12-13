@@ -55,6 +55,7 @@ export const ADVENT_ENTRIES = {
   advent10: 'advent10_start',
   advent11: 'advent11_start',
   advent12: 'advent12_start',
+  advent13: 'advent13_start',
 };
 
 export const adventId = (day) => `advent${String(day).padStart(2, '0')}`;
@@ -84,4 +85,25 @@ export function adventLabel(chapter) {
   if (!title) return null;
   const ordinal = day === 1 ? '1st' : day === 2 ? '2nd' : day === 3 ? '3rd' : `${day}th`;
   return `December ${ordinal}. ${title}`;
+}
+
+/**
+ * Chapter art for the December stories: small illustrations shown above the
+ * scene text, swapping as the story moves, each with a full description so the
+ * game's screen-reader players get the picture too. Nodes opt in with
+ * `art: '<key>'`; chapters without art simply show none.
+ */
+export const ADVENT_ART = {
+  'carol-van': {
+    src: 'assets/images/advent13-carol-van.png',
+    alt: 'A fairy-lit carol van at dusk on an Indian street: singers with lanterns and songbooks gather around the glowing van while a guitarist plays.',
+  },
+  'carol-singalong': {
+    src: 'assets/images/advent13-singalong.png',
+    alt: 'The fairy-lit carol van rolling down a decorated street at night, singers waving from its windows under strings of Christmas lights.',
+  },
+};
+
+export function adventArt(key) {
+  return ADVENT_ART[key] ?? null;
 }

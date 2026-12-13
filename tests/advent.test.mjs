@@ -6,6 +6,7 @@ import {
   adventDayStatus,
   adventId,
   adventLabel,
+  adventArt,
 } from '../src/story/advent.js';
 import { STORY_NODES, CHAPTER_ENTRIES } from '../src/story/storyData.js';
 import { createStoryEngine } from '../src/story/storyEngine.js';
@@ -38,7 +39,8 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(10, day(11, 25)), 'open', 'day 10 is written and its date has arrived');
   assert.equal(adventDayStatus(11, day(11, 25)), 'open', 'day 11 is written and its date has arrived');
   assert.equal(adventDayStatus(12, day(11, 25)), 'open', 'day 12 is written and its date has arrived');
-  assert.equal(adventDayStatus(13, day(11, 25)), 'arriving', 'date open but story not written yet');
+  assert.equal(adventDayStatus(13, day(11, 25)), 'open', 'day 13 is written and its date has arrived');
+  assert.equal(adventDayStatus(14, day(11, 25)), 'arriving', 'date open but story not written yet');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -516,4 +518,45 @@ test('day twelve cue sheet: chimney creak, straw rustle, flop, held breath, deal
   assert.deepEqual(cuesOf('advent12_climb'), ['cinematic-triumph']);
   assert.deepEqual(cuesOf('advent12_swap'), ['coins']);
   assert.deepEqual(cuesOf('advent12_end'), ['cinematic-triumph', 'trailer-bells']);
+});
+
+test('day thirteen walks from entry to end with voices, effects, art and music', () => {
+  assert.equal(CHAPTER_ENTRIES.advent13, 'advent13_start');
+  assert.equal(adventLabel('advent13'), 'December 13th. The Carol Van');
+  assert.equal(trackForChapter('advent13'), 'music-advent-carol', 'day thirteen plays its rolling carol');
+  const engine = createStoryEngine({});
+  assert.equal(engine.chapterEntry('advent13'), 'advent13_start');
+  let node = engine.goto('advent13_start');
+  const seen = [];
+  let guard = 0;
+  while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+    seen.push(node.id);
+    assert.ok(node.kind === 'scene', `${node.id} is story, not a ${node.kind} gate`);
+    node = node.choices?.length ? engine.choose(0) : engine.advance();
+  }
+  assert.ok(node && node.kind === 'chapter_end', 'day thirteen ends');
+  assert.equal(node.id, 'advent13_end');
+  assert.equal(engine.state.flags.adventCarol, 'push', 'the push-start is remembered');
+  for (const id of [...seen, 'advent13_end']) {
+    assert.ok(storyVoiceKey(id), `${id} has a recorded voice`);
+    const n = STORY_NODES[id];
+    const cues = n.sfx == null ? [] : (Array.isArray(n.sfx) ? n.sfx : [n.sfx]);
+    for (const c of cues) assert.ok(AUDIO_MANIFEST[c] || SFX_ALIASES[c], `${id} sfx ${c} resolves`);
+    assert.ok(n.art, `${id} shows chapter art`);
+    assert.ok(adventArt(n.art), `${id} art ${n.art} resolves`);
+  }
+});
+
+test('day thirteen cue sheet: horn and bells, battery click, triumph, singalong', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent13_start'), ['car-horn', 'trailer-bells']);
+  assert.deepEqual(cuesOf('advent13_joseph'), ['metal-click']);
+  assert.deepEqual(cuesOf('advent13_leela'), ['glass-light']);
+  assert.deepEqual(cuesOf('advent13_choice'), [], 'dusk falls in a hush');
+  assert.deepEqual(cuesOf('advent13_push'), ['cinematic-triumph', 'car-horn']);
+  assert.deepEqual(cuesOf('advent13_carol'), ['trailer-bells', 'crowd-cheer']);
+  assert.deepEqual(cuesOf('advent13_end'), ['cinematic-triumph', 'trailer-bells', 'car-horn']);
 });

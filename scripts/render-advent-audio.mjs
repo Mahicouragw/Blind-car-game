@@ -713,6 +713,57 @@ function renderAdventLots() {
   return normalize(loopify(out, 2.5), 0.42);
 }
 
+/**
+ * Day 13 "The Carol Van": a fairy-lit van rolling through dusk with a choir
+ * aboard. A rolling 4/4 carol - rocking bass, a singable stepwise tune, and
+ * sleigh-bell ticks on every beat. Warm, rolling, made for singing along.
+ */
+function renderAdventCarol() {
+  const beat = 0.46;
+  const beats = 4;
+  const bars = 8;
+  const total = bars * beats * beat + 3;
+  const out = new Array(Math.floor(total * SR)).fill(0);
+  const rand = mulberry32(20261213);
+
+  const prog = [
+    ['C3', ['C3', 'E3', 'G3']], ['F3', ['F3', 'A3', 'C4']],
+    ['C3', ['C3', 'E3', 'G3']], ['G3', ['G3', 'B3', 'D4']],
+    ['A3', ['A3', 'C4', 'E4']], ['F3', ['F3', 'A3', 'C4']],
+    ['G3', ['G3', 'B3', 'D4']], ['C3', ['C3', 'E3', 'G3']],
+  ];
+  const melody = [
+    ['E5', 'F5', 'G5', 'A5'], ['A5', 'G5', 'F5', 'E5'],
+    ['F5', 'E5', 'D5', 'E5'], ['D5', 'B4', 'D5', 'G5'],
+    ['A5', 'G5', 'A5', 'C6'], ['A5', 'F5', 'A5', 'G5'],
+    ['F5', 'G5', 'A5', 'B5'], ['C6', 'G5', 'E5', 'C5'],
+  ];
+  const bell = (at, gain) => {
+    const start = Math.floor(at * SR);
+    const len = Math.floor(0.09 * SR);
+    let phase = 0;
+    for (let i = 0; i < len; i++) {
+      phase += (2 * Math.PI * 4200) / SR;
+      const idx = start + i;
+      if (idx >= 0 && idx < out.length) {
+        out[idx] += Math.sin(phase) * gain * Math.exp(-i / (0.02 * SR));
+      }
+    }
+  };
+  prog.forEach(([bass, chord], bar) => {
+    const t = bar * beats * beat;
+    addBass(out, t, NOTE[bass], 0.1);
+    addBass(out, t + 2 * beat, NOTE[bass] * 1.5, 0.07);
+    addPad(out, t, beats * beat + 0.3, chord.map((n) => NOTE[n]), 0.04);
+    melody[bar].forEach((note, b) => {
+      if (note) addMusicBox(out, t + b * beat, NOTE[note], 0.12, 1.5);
+    });
+    for (let b = 0; b < beats; b++) bell(t + b * beat, 0.028);
+  });
+  addMusicBox(out, bars * beats * beat - 0.8, NOTE.G6, 0.07);
+  return normalize(loopify(out, 2.5), 0.42);
+}
+
 const JOBS = [
   ['advent-morning', 'music/advent-morning.wav', renderAdventMorning],
   ['advent-evening', 'music/advent-evening.wav', renderAdventEvening],
@@ -726,6 +777,7 @@ const JOBS = [
   ['advent-parade', 'music/advent-parade.wav', renderAdventParade],
   ['advent-climb', 'music/advent-climb.wav', renderAdventClimb],
   ['advent-lots', 'music/advent-lots.wav', renderAdventLots],
+  ['advent-carol', 'music/advent-carol.wav', renderAdventCarol],
 ];
 
 const report = [];
