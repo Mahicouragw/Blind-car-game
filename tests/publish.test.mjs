@@ -20,6 +20,7 @@ import { createServer as createHttpServer, request as httpRequest } from 'node:h
 import { tmpdir } from 'node:os';
 import { extname, join, relative, resolve, sep } from 'node:path';
 import { AUDIO_MANIFEST } from '../src/core/audio.js';
+import { ADVENT_ART } from '../src/story/advent.js';
 import { ALLOWED_DOTFILES, createDevServer, MIME, ROOT, safePath } from '../scripts/serve.mjs';
 import { PUBLISH_INCLUDE, publishList, stageSite } from '../scripts/publish-list.mjs';
 import { DEPLOY_CHECKS, verifySite } from '../scripts/verify-deploy.mjs';
@@ -610,4 +611,16 @@ test('verifySite does not retry a file that should not be published', async () =
 
 test('verifySite rejects an empty base URL', async () => {
   await assert.rejects(() => verifySite('', { attempts: 1 }), /base URL/);
+});
+
+test('every chapter-art image exists on disk and ships with the site', () => {
+  const shipped = new Set(publishList());
+  const entries = Object.entries(ADVENT_ART);
+  assert.ok(entries.length > 0, 'the art registry must not be empty');
+  for (const [key, art] of entries) {
+    assert.ok(art.src && !art.src.startsWith('/'), `${key} art path must be relative: ${art.src}`);
+    assert.ok(existsSync(join(ROOT, art.src)), `${key} art missing on disk: ${art.src}`);
+    assert.ok(shipped.has(art.src), `${key} art is not published: ${art.src}`);
+    assert.ok(art.alt && art.alt.length > 20, `${key} art needs a real description`);
+  }
 });

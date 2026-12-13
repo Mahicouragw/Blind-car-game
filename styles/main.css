@@ -1047,3 +1047,12 @@ html.talkback-off .settings-list {
   min-height: 1.6em;
   margin: 0 0 1rem;
 }
+
+.story-art {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  margin: 0 auto 1rem;
+  border-radius: 12px;
+}

@@ -120,6 +120,7 @@ export function createStoryEngine(config = {}) {
       speaker: n.speaker ? resolveText(n.speaker, state) : null,
       text: resolveText(n.text, state),
       ambience: n.ambience ?? null,
+      art: n.art ?? null,
       sfx: n.sfx ?? null,
       music: n.music ?? null,
       choices: choices.map((c, i) => ({
