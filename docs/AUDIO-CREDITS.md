@@ -1,6 +1,6 @@
 # Audio credits, licences and honest gaps
 
-**387 sound files.** Every one is a real *file* that the game plays back;
+**395 sound files.** Every one is a real *file* that the game plays back;
 there is no oscillator, no generated noise buffer and no synthesised tone
 anywhere in this project's audio *code* — `src/core/audio.js` only ever plays
 files.
@@ -19,12 +19,11 @@ The files have four provenances, and this document records each:
    synthesised sound effect ships**: the eleven synthesised `.wav` fills this
    project once carried were deleted and replaced by these recordings. See
    [Field recordings (CC0)](#field-recordings-cc0) below.
-3. **170 AI voice clips**: ten short spoken cues plus one hundred and
-   sixty recorded story-dialogue files (seventy-one whole-node recordings, eighty-two
-   beat recordings — forty-four character beats and thirty-eight narrator beats — and the
-   seven interview questions, covering chapters 1 to 7 apart from the dynamic salary line),
-   all generated as `.mp3` files and preferred over device speech synthesis whenever the line
-   is one of them. See [AI voice clips](#ai-voice-clips) and
+3. **268 AI voice clips**: ten short spoken cues plus 258 recorded story and
+   interview files (169 whole-node recordings, eighty-two character/narrator
+   beats, and seven interview questions), all generated as `.mp3` files and
+   preferred over device speech synthesis whenever the line is one of them.
+   See [AI voice clips](#ai-voice-clips) and
    [Recorded story dialogue](#recorded-story-dialogue-ai-character-voices) below.
 4. **14 crafted cinematic beds and effects** (river water, night wind, a heartbeat,
    a stone splash, two story music beds, a transition whoosh, a tension riser,
@@ -159,7 +158,7 @@ Crafted in-repo beds and effects (lazy-loaded, `.wav`, rendered by
 trailer effects rendered by `scripts/render-trailer-audio.mjs`:
 `trailer-boom`, `trailer-bells`.
 
-### `music/` — 31 files
+### `music/` — 32 files
 
 Nine short stingers, all CC0 Kenney: `stinger-warm`, `stinger-bright`,
 `stinger-light`, `stinger-hit`, `stinger-retro`, `achievement`, `three-tone`,
@@ -169,8 +168,8 @@ Eight full-length music beds — six licensed individually (see the next
 section) plus two crafted in-repo originals: `theme-menu`, `story-city`,
 `story-family`, `story-tension`, `race`, `results-fanfare`, `story-river`,
 `story-raceday`, plus the 52-second trailer arc `trailer-epic` (rendered by
-`scripts/render-trailer-audio.mjs`) and the 27-second December Stories bed
-`advent-morning`, `advent-evening`, `advent-play`, `advent-night`, `advent-street`, `advent-sunday`, `advent-search`, `advent-rain`, `advent-pages`, `advent-parade`, `advent-climb`, `advent-lots` and `advent-carol` (rendered by `scripts/render-advent-audio.mjs`).
+`scripts/render-trailer-audio.mjs`) and the daily December Stories beds
+`advent-morning`, `advent-evening`, `advent-play`, `advent-night`, `advent-street`, `advent-sunday`, `advent-search`, `advent-rain`, `advent-pages`, `advent-parade`, `advent-climb`, `advent-lots`, `advent-carol` and `advent-halfday` (rendered by `scripts/render-advent-audio.mjs`).
 
 **Mix rule:** recorded dialogue owns the ears. While any voice recording
 plays, music, effects and engine drop to 35% of their set level
@@ -358,11 +357,11 @@ voice asset and no third-party licence applies.
 
 ## Recorded story dialogue (AI character voices)
 
-Chapters 1 to 7 are recorded with AI character voices: seventy-one single-voice nodes
+The campaign and December Stories use AI character voices: 169 single-voice nodes
 as one file per node, plus eighty-two beats as one file per beat
 (forty-four character beats and thirty-eight narrator beats)
 (`<nodeId>_b<N>`, played in sequence with a short pause wherever the voice
-changes), plus the seven interview questions, all in `assets/audio/story/` and
+changes), plus seven interview questions, all in `assets/audio/story/` and
 played by `src/story/storyVoice.js` instead of device speech synthesis. Women are voiced by women and men by men;
 the cast is documented in [STORY.md](STORY.md#voice-cast) and spoken aloud on
 the in-game Audio and credits screen.
@@ -580,6 +579,10 @@ the in-game Audio and credits screen.
 | `story/interview-fu_pressure.mp3` | Qureshi | interview fu_pressure |
 | `story/interview-fu_conflict.mp3` | Qureshi | interview fu_conflict |
 
+December 14, **The Half-Day**, adds seven recorded clips: `advent14_start`,
+`advent14_joseph`, `advent14_leela`, `advent14_choice`, `advent14_repair`,
+`advent14_teach` and `advent14_end`. Narration stays with the narrator; Joseph,
+Leela and Mithin keep their own character voices on every line.
 
 Like the UI cues above, these are original generated speech: no performer's
 recording, no corporate voice asset, no third-party licence. They bake in the

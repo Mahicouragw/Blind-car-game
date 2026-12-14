@@ -56,6 +56,7 @@ export const ADVENT_ENTRIES = {
   advent11: 'advent11_start',
   advent12: 'advent12_start',
   advent13: 'advent13_start',
+  advent14: 'advent14_start',
 };
 
 export const adventId = (day) => `advent${String(day).padStart(2, '0')}`;
@@ -101,6 +102,14 @@ export const ADVENT_ART = {
   'carol-singalong': {
     src: 'assets/images/advent13-singalong.png',
     alt: 'The fairy-lit carol van rolling down a decorated street at night, singers waving from its windows under strings of Christmas lights.',
+  },
+  'halfday-workshop': {
+    src: 'assets/images/advent14-halfday-workshop.png',
+    alt: 'In the sunlit workshop, Joseph, Leela and Mithin work together around a small red bakery delivery cart with its bonnet open. Tools are laid out, a clock nears noon, and marigold garlands and Christmas lights decorate the room.',
+  },
+  'halfday-lunch': {
+    src: 'assets/images/advent14-halfday-lunch.png',
+    alt: 'Joseph, Leela and Mithin share lunch in the workshop with Mrs. D’Souza, an older woman in a sari, beside her repaired red delivery cart and lunch tins. The clock is past noon and the group is smiling under Christmas decorations.',
   },
 };
 

@@ -279,3 +279,26 @@ test('december 13th opens a playable voiced story with chapter art', () => {
     app.destroy();
   }
 });
+
+test('december 14th opens with consistent cast art and swaps to the lunch scene', () => {
+  const app = boot();
+  try {
+    app.screens.openStory('advent14');
+    const host = document.querySelector('#screen-host');
+    assert.ok(/December 14th\. The Half-Day/.test(host.textContent), 'the calendar title renders');
+    assert.ok(/promised half-day/.test(host.textContent), 'the opening scene renders');
+    const art = host.querySelector('img.story-art');
+    assert.ok(art && !art.hidden, 'the opening illustration is visible');
+    assert.ok(art.src.includes('advent14-halfday-workshop.png'));
+    assert.ok(/Joseph, Leela and Mithin/.test(art.alt), 'the cast is described for screen readers');
+    click('Continue');
+    click('Continue');
+    click('Continue');
+    click('2. ');
+    const finale = host.querySelector('img.story-art');
+    assert.ok(finale.src.includes('advent14-halfday-lunch.png'), 'the alternate route switches to the lunch illustration');
+    assert.ok(/Mrs. D’Souza/.test(finale.alt));
+  } finally {
+    app.destroy();
+  }
+});
