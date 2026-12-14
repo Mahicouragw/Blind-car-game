@@ -40,7 +40,8 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(11, day(11, 25)), 'open', 'day 11 is written and its date has arrived');
   assert.equal(adventDayStatus(12, day(11, 25)), 'open', 'day 12 is written and its date has arrived');
   assert.equal(adventDayStatus(13, day(11, 25)), 'open', 'day 13 is written and its date has arrived');
-  assert.equal(adventDayStatus(14, day(11, 25)), 'arriving', 'date open but story not written yet');
+  assert.equal(adventDayStatus(14, day(11, 25)), 'open', 'day 14 is written and its date has arrived');
+  assert.equal(adventDayStatus(15, day(11, 25)), 'arriving', 'date open but day 15 story is not written yet');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -559,4 +560,45 @@ test('day thirteen cue sheet: horn and bells, battery click, triumph, singalong'
   assert.deepEqual(cuesOf('advent13_push'), ['cinematic-triumph', 'car-horn']);
   assert.deepEqual(cuesOf('advent13_carol'), ['trailer-bells', 'crowd-cheer']);
   assert.deepEqual(cuesOf('advent13_end'), ['cinematic-triumph', 'trailer-bells', 'car-horn']);
+});
+
+test('day fourteen plays both half-day choices with recorded voices, art, effects and music', () => {
+  assert.equal(CHAPTER_ENTRIES.advent14, 'advent14_start');
+  assert.equal(adventLabel('advent14'), 'December 14th. The Half-Day');
+  assert.equal(trackForChapter('advent14'), 'music-advent-halfday');
+  for (const [choice, flag] of [[0, 'repair'], [1, 'teach']]) {
+    const engine = createStoryEngine({});
+    assert.equal(engine.chapterEntry('advent14'), 'advent14_start');
+    let node = engine.goto('advent14_start');
+    const seen = [];
+    let guard = 0;
+    while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+      seen.push(node.id);
+      assert.equal(node.kind, 'scene', `${node.id} stays playable`);
+      node = node.choices?.length ? engine.choose(choice) : engine.advance();
+    }
+    assert.equal(node?.id, 'advent14_end');
+    assert.equal(engine.state.flags.adventHalfDay, flag);
+    for (const id of [...seen, 'advent14_end']) {
+      assert.ok(storyVoiceKey(id), `${id} has a recorded voice`);
+      const scene = STORY_NODES[id];
+      const cues = scene.sfx == null ? [] : (Array.isArray(scene.sfx) ? scene.sfx : [scene.sfx]);
+      for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
+      assert.ok(adventArt(scene.art), `${id} has accessible chapter art`);
+    }
+  }
+});
+
+test('day fourteen sound cue sheet uses only real workshop, paper and vehicle recordings', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent14_start'), ['door-open', 'car-horn']);
+  assert.deepEqual(cuesOf('advent14_joseph'), ['metal-click']);
+  assert.deepEqual(cuesOf('advent14_leela'), ['metal-latch']);
+  assert.deepEqual(cuesOf('advent14_choice'), ['paper-open']);
+  assert.deepEqual(cuesOf('advent14_repair'), ['metal-click', 'car-horn']);
+  assert.deepEqual(cuesOf('advent14_teach'), ['paper-place', 'cloth']);
+  assert.deepEqual(cuesOf('advent14_end'), ['door-close', 'crowd-cheer']);
 });

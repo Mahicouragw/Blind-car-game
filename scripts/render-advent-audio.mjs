@@ -764,6 +764,41 @@ function renderAdventCarol() {
   return normalize(loopify(out, 2.5), 0.42);
 }
 
+/**
+ * Day 14 "The Half-Day": a light, unhurried workshop waltz as the crew
+ * finishes one last repair before noon. Warm pads and a sparse, rising
+ * music-box phrase keep the bed hopeful without crowding the voices.
+ */
+function renderAdventHalfDay() {
+  const beat = 0.62;
+  const beats = 3;
+  const bars = 8;
+  const total = bars * beats * beat + 3;
+  const out = new Array(Math.floor(total * SR)).fill(0);
+  const prog = [
+    ['C3', ['C3', 'E3', 'G3']], ['F3', ['F3', 'A3', 'C4']],
+    ['A3', ['A3', 'C4', 'E4']], ['G3', ['G3', 'B3', 'D4']],
+    ['C3', ['C3', 'E3', 'G3']], ['F3', ['F3', 'A3', 'C4']],
+    ['G3', ['G3', 'B3', 'D4']], ['C3', ['C3', 'E3', 'G3']],
+  ];
+  const melody = [
+    ['E5', null, 'G5'], ['A5', null, 'G5'],
+    ['E5', null, 'C6'], ['B5', null, 'G5'],
+    ['E5', null, 'G5'], ['A5', null, 'F5'],
+    ['D5', null, 'B4'], ['C5', null, null],
+  ];
+  prog.forEach(([bass, chord], bar) => {
+    const t = bar * beats * beat;
+    addBass(out, t, NOTE[bass], 0.09, 0.9);
+    addPad(out, t, beats * beat + 0.35, chord.map((n) => NOTE[n]), 0.038);
+    melody[bar].forEach((note, b) => {
+      if (note) addMusicBox(out, t + b * beat, NOTE[note], note === 'C6' ? 0.14 : 0.11, 1.6);
+    });
+  });
+  addMusicBox(out, bars * beats * beat - 0.7, NOTE.E6, 0.055, 1.2);
+  return normalize(loopify(out, 2.5), 0.36);
+}
+
 const JOBS = [
   ['advent-morning', 'music/advent-morning.wav', renderAdventMorning],
   ['advent-evening', 'music/advent-evening.wav', renderAdventEvening],
@@ -778,10 +813,19 @@ const JOBS = [
   ['advent-climb', 'music/advent-climb.wav', renderAdventClimb],
   ['advent-lots', 'music/advent-lots.wav', renderAdventLots],
   ['advent-carol', 'music/advent-carol.wav', renderAdventCarol],
+  ['advent-halfday', 'music/advent-halfday.wav', renderAdventHalfDay],
 ];
 
+// Render only named beds when requested, so extending the calendar never
+// rewrites the previously approved and mixed tracks.
+const requested = new Set(process.argv.slice(2));
+const jobs = requested.size ? JOBS.filter(([name]) => requested.has(name)) : JOBS;
+if (requested.size && jobs.length !== requested.size) {
+  throw new Error(`Unknown advent music job: ${[...requested].filter((name) => !JOBS.some(([job]) => job === name)).join(', ')}`);
+}
+
 const report = [];
-for (const [name, rel, render] of JOBS) {
+for (const [name, rel, render] of jobs) {
   const samples = render();
   const path = resolve(ROOT, 'assets/audio', rel);
   await mkdir(dirname(path), { recursive: true });
