@@ -1,6 +1,6 @@
 # Audio credits, licences and honest gaps
 
-**395 sound files.** Every one is a real *file* that the game plays back;
+**403 sound files.** Every one is a real *file* that the game plays back;
 there is no oscillator, no generated noise buffer and no synthesised tone
 anywhere in this project's audio *code* — `src/core/audio.js` only ever plays
 files.
@@ -19,8 +19,8 @@ The files have four provenances, and this document records each:
    synthesised sound effect ships**: the eleven synthesised `.wav` fills this
    project once carried were deleted and replaced by these recordings. See
    [Field recordings (CC0)](#field-recordings-cc0) below.
-3. **268 AI voice clips**: ten short spoken cues plus 258 recorded story and
-   interview files (169 whole-node recordings, eighty-two character/narrator
+3. **275 AI voice clips**: ten short spoken cues plus 265 recorded story and
+   interview files (176 whole-node recordings, eighty-two character/narrator
    beats, and seven interview questions), all generated as `.mp3` files and
    preferred over device speech synthesis whenever the line is one of them.
    See [AI voice clips](#ai-voice-clips) and
@@ -158,7 +158,7 @@ Crafted in-repo beds and effects (lazy-loaded, `.wav`, rendered by
 trailer effects rendered by `scripts/render-trailer-audio.mjs`:
 `trailer-boom`, `trailer-bells`.
 
-### `music/` — 32 files
+### `music/` — 33 files
 
 Nine short stingers, all CC0 Kenney: `stinger-warm`, `stinger-bright`,
 `stinger-light`, `stinger-hit`, `stinger-retro`, `achievement`, `three-tone`,
@@ -169,7 +169,7 @@ section) plus two crafted in-repo originals: `theme-menu`, `story-city`,
 `story-family`, `story-tension`, `race`, `results-fanfare`, `story-river`,
 `story-raceday`, plus the 52-second trailer arc `trailer-epic` (rendered by
 `scripts/render-trailer-audio.mjs`) and the daily December Stories beds
-`advent-morning`, `advent-evening`, `advent-play`, `advent-night`, `advent-street`, `advent-sunday`, `advent-search`, `advent-rain`, `advent-pages`, `advent-parade`, `advent-climb`, `advent-lots`, `advent-carol` and `advent-halfday` (rendered by `scripts/render-advent-audio.mjs`).
+`advent-morning`, `advent-evening`, `advent-play`, `advent-night`, `advent-street`, `advent-sunday`, `advent-search`, `advent-rain`, `advent-pages`, `advent-parade`, `advent-climb`, `advent-lots`, `advent-carol`, `advent-halfday` and `advent-paypacket` (rendered by `scripts/render-advent-audio.mjs`).
 
 **Mix rule:** recorded dialogue owns the ears. While any voice recording
 plays, music, effects and engine drop to 35% of their set level
@@ -357,7 +357,7 @@ voice asset and no third-party licence applies.
 
 ## Recorded story dialogue (AI character voices)
 
-The campaign and December Stories use AI character voices: 169 single-voice nodes
+The campaign and December Stories use AI character voices: 176 single-voice nodes
 as one file per node, plus eighty-two beats as one file per beat
 (forty-four character beats and thirty-eight narrator beats)
 (`<nodeId>_b<N>`, played in sequence with a short pause wherever the voice
@@ -583,6 +583,13 @@ December 14, **The Half-Day**, adds seven recorded clips: `advent14_start`,
 `advent14_joseph`, `advent14_leela`, `advent14_choice`, `advent14_repair`,
 `advent14_teach` and `advent14_end`. Narration stays with the narrator; Joseph,
 Leela and Mithin keep their own character voices on every line.
+
+December 15, **The Pay Packet**, adds seven more clips (`advent15_start`,
+`advent15_joseph`, `advent15_leela`, `advent15_choice`, `advent15_deliver`,
+`advent15_lodge`, `advent15_end`). These nodes alone opt into the riverside Grand
+Hall treatment: 4.2-second convolution decay, 42 ms pre-delay, 18% wet / 80% dry,
+and a gentle -2.5 dB peaking cut at 1.3 kHz. The effect stays on recorded story
+voices; it does not add synthetic sound effects or process other chapters.
 
 Like the UI cues above, these are original generated speech: no performer's
 recording, no corporate voice asset, no third-party licence. They bake in the

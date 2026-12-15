@@ -799,6 +799,41 @@ function renderAdventHalfDay() {
   return normalize(loopify(out, 2.5), 0.36);
 }
 
+/**
+ * Day 15 "The Pay Packet": a slow river-side waltz for a tall, warm hall.
+ * Open chords and a soft music-box line leave ample space for the Grand Hall
+ * voice treatment; no foley or synthetic sound-effect layers are used.
+ */
+function renderAdventPayPacket() {
+  const beat = 0.68;
+  const beats = 3;
+  const bars = 8;
+  const total = bars * beats * beat + 3;
+  const out = new Array(Math.floor(total * SR)).fill(0);
+  const prog = [
+    ['A3', ['A3', 'C4', 'E4']], ['F3', ['F3', 'A3', 'C4']],
+    ['C3', ['C3', 'E3', 'G3']], ['G3', ['G3', 'B3', 'D4']],
+    ['A3', ['A3', 'C4', 'E4']], ['F3', ['F3', 'A3', 'C4']],
+    ['G3', ['G3', 'B3', 'D4']], ['C3', ['C3', 'E3', 'G3']],
+  ];
+  const melody = [
+    ['E5', null, 'A5'], ['G5', null, 'F5'],
+    ['E5', null, 'G5'], ['D5', null, 'B4'],
+    ['C6', null, 'A5'], ['G5', null, 'E5'],
+    ['D5', null, 'B4'], ['C5', null, null],
+  ];
+  prog.forEach(([bass, chord], bar) => {
+    const t = bar * beats * beat;
+    addBass(out, t, NOTE[bass], 0.075, 1.1);
+    addPad(out, t, beats * beat + 0.45, chord.map((n) => NOTE[n]), 0.032);
+    melody[bar].forEach((note, b) => {
+      if (note) addMusicBox(out, t + b * beat, NOTE[note], note === 'C6' ? 0.10 : 0.085, 2.0);
+    });
+  });
+  addMusicBox(out, bars * beats * beat - 0.9, NOTE.E6, 0.04, 1.5);
+  return normalize(loopify(out, 2.5), 0.32);
+}
+
 const JOBS = [
   ['advent-morning', 'music/advent-morning.wav', renderAdventMorning],
   ['advent-evening', 'music/advent-evening.wav', renderAdventEvening],
@@ -814,6 +849,7 @@ const JOBS = [
   ['advent-lots', 'music/advent-lots.wav', renderAdventLots],
   ['advent-carol', 'music/advent-carol.wav', renderAdventCarol],
   ['advent-halfday', 'music/advent-halfday.wav', renderAdventHalfDay],
+  ['advent-paypacket', 'music/advent-paypacket.wav', renderAdventPayPacket],
 ];
 
 // Render only named beds when requested, so extending the calendar never

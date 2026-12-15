@@ -19,6 +19,10 @@ export function createFakeAudioContext(options = {}) {
   const started = [];
   const contexts = [];
   const decoded = [];
+  const filters = [];
+  const delays = [];
+  const convolvers = [];
+  const impulseBuffers = [];
 
   let now = options.startTime ?? 0;
 
@@ -72,6 +76,57 @@ export function createFakeAudioContext(options = {}) {
       return makeGain(`gain-${gains.length}`);
     }
 
+    createBiquadFilter() {
+      const node = {
+        type: 'lowpass',
+        frequency: makeParam(350),
+        Q: makeParam(1),
+        gain: makeParam(0),
+        connections: [],
+        connect(dest) { node.connections.push(dest); return dest; },
+        disconnect() {},
+      };
+      filters.push(node);
+      return node;
+    }
+
+    createDelay(maxDelayTime = 1) {
+      const node = {
+        maxDelayTime,
+        delayTime: makeParam(0),
+        connections: [],
+        connect(dest) { node.connections.push(dest); return dest; },
+        disconnect() {},
+      };
+      delays.push(node);
+      return node;
+    }
+
+    createConvolver() {
+      const node = {
+        buffer: null,
+        normalize: true,
+        connections: [],
+        connect(dest) { node.connections.push(dest); return dest; },
+        disconnect() {},
+      };
+      convolvers.push(node);
+      return node;
+    }
+
+    createBuffer(channels, length, sampleRate) {
+      const channelData = Array.from({ length: channels }, () => new Float32Array(length));
+      const buffer = {
+        numberOfChannels: channels,
+        length,
+        sampleRate,
+        duration: length / sampleRate,
+        getChannelData(channel) { return channelData[channel]; },
+      };
+      impulseBuffers.push(buffer);
+      return buffer;
+    }
+
     createBufferSource() {
       const src = {
         buffer: null,
@@ -123,6 +178,10 @@ export function createFakeAudioContext(options = {}) {
     },
     contexts,
     decoded,
+    filters,
+    delays,
+    convolvers,
+    impulseBuffers,
     get time() {
       return now;
     },

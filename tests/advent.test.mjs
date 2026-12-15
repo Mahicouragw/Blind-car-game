@@ -41,7 +41,8 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(12, day(11, 25)), 'open', 'day 12 is written and its date has arrived');
   assert.equal(adventDayStatus(13, day(11, 25)), 'open', 'day 13 is written and its date has arrived');
   assert.equal(adventDayStatus(14, day(11, 25)), 'open', 'day 14 is written and its date has arrived');
-  assert.equal(adventDayStatus(15, day(11, 25)), 'arriving', 'date open but day 15 story is not written yet');
+  assert.equal(adventDayStatus(15, day(11, 25)), 'open', 'day 15 is written and its date has arrived');
+  assert.equal(adventDayStatus(16, day(11, 25)), 'arriving', 'date open but day 16 story is not written yet');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -601,4 +602,53 @@ test('day fourteen sound cue sheet uses only real workshop, paper and vehicle re
   assert.deepEqual(cuesOf('advent14_repair'), ['metal-click', 'car-horn']);
   assert.deepEqual(cuesOf('advent14_teach'), ['paper-place', 'cloth']);
   assert.deepEqual(cuesOf('advent14_end'), ['door-close', 'crowd-cheer']);
+});
+
+test('day fifteen opens in the riverside Grand Hall with the voiced ambience and score', () => {
+  assert.equal(CHAPTER_ENTRIES.advent15, 'advent15_start');
+  assert.equal(adventLabel('advent15'), 'December 15th. The Pay Packet');
+  assert.equal(trackForChapter('advent15'), 'music-advent-paypacket');
+  const engine = createStoryEngine({});
+  const node = engine.goto('advent15_start');
+  assert.equal(node.voiceEffect, 'grand-hall');
+  assert.equal(node.ambience, 'grand-hall');
+  assert.equal(node.art, 'paypacket-hall');
+});
+
+test('day fifteen carries either pay-packet route through the same Grand Hall reverb', () => {
+  for (const [choice, flag] of [[0, 'delivered'], [1, 'logged']]) {
+    const engine = createStoryEngine({});
+    let node = engine.goto('advent15_start');
+    const seen = [];
+    let guard = 0;
+    while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+      seen.push(node.id);
+      assert.equal(node.kind, 'scene');
+      node = node.choices?.length ? engine.choose(choice) : engine.advance();
+    }
+    assert.equal(node?.id, 'advent15_end');
+    assert.equal(engine.state.flags.adventPayPacket, flag);
+    for (const id of [...seen, 'advent15_end']) {
+      const scene = STORY_NODES[id];
+      assert.ok(storyVoiceKey(id), `${id} has a recorded line`);
+      assert.equal(scene.voiceEffect, 'grand-hall', `${id} carries the hall voice treatment`);
+      assert.ok(adventArt(scene.art), `${id} has accessible art`);
+      const cues = scene.sfx == null ? [] : (Array.isArray(scene.sfx) ? scene.sfx : [scene.sfx]);
+      for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
+    }
+  }
+});
+
+test('day fifteen sound cues are existing recorded paper, door and crowd sounds', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent15_start'), ['door-open', 'crowd-cheer']);
+  assert.deepEqual(cuesOf('advent15_joseph'), ['paper-open']);
+  assert.deepEqual(cuesOf('advent15_leela'), ['paper-place']);
+  assert.deepEqual(cuesOf('advent15_choice'), ['cloth']);
+  assert.deepEqual(cuesOf('advent15_deliver'), ['paper-place']);
+  assert.deepEqual(cuesOf('advent15_lodge'), ['paper-place', 'coins']);
+  assert.deepEqual(cuesOf('advent15_end'), ['door-close', 'crowd-cheer']);
 });

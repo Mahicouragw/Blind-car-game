@@ -57,6 +57,7 @@ export const ADVENT_ENTRIES = {
   advent12: 'advent12_start',
   advent13: 'advent13_start',
   advent14: 'advent14_start',
+  advent15: 'advent15_start',
 };
 
 export const adventId = (day) => `advent${String(day).padStart(2, '0')}`;
@@ -110,6 +111,14 @@ export const ADVENT_ART = {
   'halfday-lunch': {
     src: 'assets/images/advent14-halfday-lunch.png',
     alt: 'Joseph, Leela and Mithin share lunch in the workshop with Mrs. D’Souza, an older woman in a sari, beside her repaired red delivery cart and lunch tins. The clock is past noon and the group is smiling under Christmas decorations.',
+  },
+  'paypacket-hall': {
+    src: 'assets/images/advent15-paypacket-hall.png',
+    alt: 'Inside a tall, timber-raftered riverside Grand Hall, Joseph, Leela and Mithin stand at a wooden desk with a grey-haired clerk and a stack of sealed pay packets. The river and evening lamps show through the high windows; marigolds and Christmas lights hang overhead.',
+  },
+  'paypacket-river': {
+    src: 'assets/images/advent15-paypacket-river.png',
+    alt: 'At dusk on the river path outside the decorated Grand Hall, Leela hands a sealed pay envelope to Nila, a young apprentice in a teal kurta. Joseph and Mithin wait nearby as lamps glow across the water.',
   },
 };
 

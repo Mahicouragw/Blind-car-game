@@ -70,7 +70,7 @@ test('the chapter beds match what the chapters are about', () => {
   // the negotiation, which are pressure scenes; 4 is the workshop in the city;
   // 5 is warm rather than tense; 6 is the emotional night before the race by
   // the river; 7 is race day; 8 returns to city life; 9 is an away round
-  // under pressure; 10 is the home championship; 11 to 13 are Christmas.
+  // under pressure; 10 is the home championship; 11 to 15 are Christmas.
   assert.equal(trackForChapter(1), 'music-story-family');
   assert.equal(trackForChapter(2), 'music-story-tension');
   assert.equal(trackForChapter(3), 'music-story-tension');
@@ -97,6 +97,7 @@ test('the chapter beds match what the chapters are about', () => {
   assert.equal(trackForChapter('advent12'), 'music-advent-lots', 'day twelve plays its held-breath lottery');
   assert.equal(trackForChapter('advent13'), 'music-advent-carol', 'day thirteen plays its rolling carol');
   assert.equal(trackForChapter('advent14'), 'music-advent-halfday', 'day fourteen plays its gentle workshop waltz');
+  assert.equal(trackForChapter('advent15'), 'music-advent-paypacket', 'day fifteen plays its restrained riverside hall waltz');
 });
 
 test('unknown future chapters still get a bed, not a crash', () => {

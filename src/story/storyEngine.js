@@ -121,6 +121,7 @@ export function createStoryEngine(config = {}) {
       text: resolveText(n.text, state),
       ambience: n.ambience ?? null,
       art: n.art ?? null,
+      voiceEffect: n.voiceEffect ?? null,
       sfx: n.sfx ?? null,
       music: n.music ?? null,
       choices: choices.map((c, i) => ({
