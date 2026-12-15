@@ -144,8 +144,10 @@ test('recorded voice files cover every single-voice node; split nodes use beats'
     'advent13_push', 'advent13_carol', 'advent13_end',
     'advent14_start', 'advent14_joseph', 'advent14_leela', 'advent14_choice',
     'advent14_repair', 'advent14_teach', 'advent14_end',
+    'advent15_start', 'advent15_joseph', 'advent15_leela', 'advent15_choice',
+    'advent15_deliver', 'advent15_lodge', 'advent15_end',
   ];
-  assert.equal(recorded.length, 169);
+  assert.equal(recorded.length, 176);
   for (const id of recorded) {
     assert.equal(storyVoiceKey(id), `story-${id}`);
   }
@@ -186,7 +188,7 @@ test('every recorded-file key is a lazy manifest entry', () => {
 
 test('every story manifest entry exists on disk as a non-empty file', () => {
   const keys = Object.keys(AUDIO_MANIFEST).filter((k) => k.startsWith('story-'));
-  assert.equal(keys.length, 258);
+  assert.equal(keys.length, 265);
   for (const key of keys) {
     const file = fileURLToPath(new URL(`../${AUDIO_MANIFEST[key]}`, import.meta.url));
     assert.ok(fs.existsSync(file), `${key} is announced but ${AUDIO_MANIFEST[key]} is missing from the checkout`);
@@ -316,6 +318,7 @@ function makeAudioStub({ buffer = { duration: 2 }, ready = true } = {}) {
         const handle = {
           key,
           volume: opts.volume ?? 1,
+          effect: opts.effect ?? null,
           stopped: false,
           onended: null,
           stop() {
@@ -382,6 +385,31 @@ test('a recorded node plays its character file, then the choices follow', async 
   audio.handle.onended();
   assert.equal(speech.said.length, 1);
   assert.match(speech.said[0].text, /Swipe up or tap to continue/);
+});
+
+test('Grand Hall story nodes opt into the narrator reverb without changing other lines', async () => {
+  const speech = makeSpeechStub();
+  const audio = makeAudioStub();
+  const player = createStoryVoice({
+    audio,
+    speech,
+    getSettings: () => ({ storyVoices: true, speechVolume: 0.8 }),
+    getStoryState: () => ({ heroName: 'Aarav' }),
+  });
+  const res = await player.speakNode(
+    { id: 'advent15_start', speaker: null, text: 'Inside the Grand Hall.', sfx: null, voiceEffect: 'grand-hall' },
+    { choicesSpoken: '' },
+  );
+  assert.equal(res.mode, 'file');
+  await tick(20);
+  assert.equal(audio.played[0].effect, 'grand-hall');
+  const ordinary = await player.speakNode(
+    { id: 'ch1_letter', speaker: null, text: 'The letter is short.', sfx: null },
+    { choicesSpoken: '' },
+  );
+  assert.equal(ordinary.mode, 'file');
+  await tick(20);
+  assert.equal(audio.played[1].effect, null, 'normal scenes stay dry');
 });
 
 test('a failed recording still speaks in the character synthesis voice', async () => {

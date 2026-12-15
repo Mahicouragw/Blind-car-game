@@ -302,3 +302,26 @@ test('december 14th opens with consistent cast art and swaps to the lunch scene'
     app.destroy();
   }
 });
+
+test('december 15th shows the riverside Grand Hall and switches to Nila handoff art', () => {
+  const app = boot();
+  try {
+    app.screens.openStory('advent15');
+    const host = document.querySelector('#screen-host');
+    assert.ok(/December 15th\. The Pay Packet/.test(host.textContent));
+    assert.ok(/riverside Grand Hall/.test(host.textContent));
+    let art = host.querySelector('img.story-art');
+    assert.ok(art && !art.hidden);
+    assert.ok(art.src.includes('advent15-paypacket-hall.png'));
+    assert.ok(/high windows/.test(art.alt));
+    click('Continue');
+    click('Continue');
+    click('Continue');
+    click('1. ');
+    art = host.querySelector('img.story-art');
+    assert.ok(art.src.includes('advent15-paypacket-river.png'));
+    assert.ok(/hands a sealed pay envelope to Nila/.test(art.alt));
+  } finally {
+    app.destroy();
+  }
+});

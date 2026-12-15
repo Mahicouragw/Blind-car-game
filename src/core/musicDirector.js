@@ -61,7 +61,7 @@ export const DEFAULT_TRACK = 'music-theme-menu';
  * 5 is the invitation, warm rather than tense, 6 is the night before the race
  * by the river, quiet and emotional, and 7 is race day itself. 8 is back to
  * city life, 9 is an away round under pressure, 10 is the home championship,
- * and 11 to 14 are the warm Christmas chapters.
+ * and 11 to 15 are the warm Christmas chapters.
  */
 export const TRACK_FOR_CHAPTER = {
   1: 'music-story-family',
@@ -96,6 +96,7 @@ export function trackForChapter(chapterId) {
   if (chapterId === 'advent12') return 'music-advent-lots';
   if (chapterId === 'advent13') return 'music-advent-carol';
   if (chapterId === 'advent14') return 'music-advent-halfday';
+  if (chapterId === 'advent15') return 'music-advent-paypacket';
   if (typeof chapterId === 'string' && chapterId.startsWith('advent')) return 'music-theme-menu';
   const id = Number(chapterId);
   if (!Number.isFinite(id)) return 'music-story-city';
@@ -136,6 +137,7 @@ export const AMBIENCE_SLOTS = ['city-ambience', 'home-ambience', 'workshop-ambie
  */
 export const AMBIENCE_FOR_STORY = {
   city: 'city-ambience',
+  'grand-hall': 'city-ambience',
   home: 'home-ambience',
   office: 'home-ambience',
   workshop: 'workshop-ambience',

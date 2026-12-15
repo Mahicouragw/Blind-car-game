@@ -7,6 +7,7 @@ import {
   AUDIO_MANIFEST,
   createAudio,
   DUCK_LEVELS,
+  GRAND_HALL_VOICE,
   eagerAudioNames,
   LAZY_AUDIO,
   MUSIC_CREDITS,
@@ -73,6 +74,30 @@ test('voice, engine, music and effects are never speech-ducked', async () => {
   audio.duck(); assert.deepEqual(audio.levels,before);
   assert.equal(audio.levels.voice,1); assert.equal(audio.levels.sfx,0.85);
   assert.equal(audio.levels.music,0.5); assert.equal(audio.levels.engine,0.85);
+});
+
+test('Grand Hall voice processing uses the requested reverb, balance and 1.3 kHz cut', async () => {
+  const { audio, fake } = makeAudio();
+  await audio.unlock();
+  audio.buffers.set('story-advent15_start', fakeBuffer('story-advent15_start'));
+  const handle = audio.voice.play('story-advent15_start', { effect: 'grand-hall', volume: 0.9 });
+  assert.ok(handle, 'the recorded line starts');
+  assert.deepEqual(GRAND_HALL_VOICE, {
+    decaySeconds: 4.2,
+    preDelaySeconds: 0.042,
+    wet: 0.18,
+    dry: 0.8,
+    eqFrequencyHz: 1300,
+    eqGainDb: -2.5,
+    eqQ: 0.9,
+  });
+  assert.equal(fake.impulseBuffers[0].duration, 4.2);
+  assert.equal(fake.delays[0].delayTime.value, 0.042);
+  assert.equal(fake.convolvers[0].normalize, false);
+  assert.equal(fake.gains.at(-2).gain.value, 0.8, 'dry path is 80 percent');
+  assert.equal(fake.gains.at(-1).gain.value, 0.18, 'wet path is 18 percent');
+  assert.equal(fake.filters[0].frequency.value, 1300);
+  assert.equal(fake.filters[0].gain.value, -2.5);
 });
 
 test('manual volume changes reach their own gain nodes, independently and smoothly', async () => {

@@ -254,6 +254,13 @@ export const AUDIO_MANIFEST = {
   'story-advent14_repair': `${A}/story/advent14_repair.mp3`,
   'story-advent14_teach': `${A}/story/advent14_teach.mp3`,
   'story-advent14_end': `${A}/story/advent14_end.mp3`,
+  'story-advent15_start': `${A}/story/advent15_start.mp3`,
+  'story-advent15_joseph': `${A}/story/advent15_joseph.mp3`,
+  'story-advent15_leela': `${A}/story/advent15_leela.mp3`,
+  'story-advent15_choice': `${A}/story/advent15_choice.mp3`,
+  'story-advent15_deliver': `${A}/story/advent15_deliver.mp3`,
+  'story-advent15_lodge': `${A}/story/advent15_lodge.mp3`,
+  'story-advent15_end': `${A}/story/advent15_end.mp3`,
   'trailer-line1': `${A}/trailer/trailer_line1.mp3`,
   'trailer-line2': `${A}/trailer/trailer_line2.mp3`,
   'trailer-line3': `${A}/trailer/trailer_line3.mp3`,
@@ -276,6 +283,7 @@ export const AUDIO_MANIFEST = {
   'music-advent-lots': `${A}/music/advent-lots.wav`,
   'music-advent-carol': `${A}/music/advent-carol.wav`,
   'music-advent-halfday': `${A}/music/advent-halfday.wav`,
+  'music-advent-paypacket': `${A}/music/advent-paypacket.wav`,
   'story-ch1_argument_choice_b1': `${A}/story/ch1_argument_choice_b1.mp3`,
   'story-ch1_argument_choice_b3': `${A}/story/ch1_argument_choice_b3.mp3`,
   'story-ch1_offer_b1': `${A}/story/ch1_offer_b1.mp3`,
@@ -702,6 +710,13 @@ export const LAZY_AUDIO = new Set([
   'story-advent14_repair',
   'story-advent14_teach',
   'story-advent14_end',
+  'story-advent15_start',
+  'story-advent15_joseph',
+  'story-advent15_leela',
+  'story-advent15_choice',
+  'story-advent15_deliver',
+  'story-advent15_lodge',
+  'story-advent15_end',
   'trailer-line1',
   'trailer-line2',
   'trailer-line3',
@@ -724,6 +739,7 @@ export const LAZY_AUDIO = new Set([
   'music-advent-lots',
   'music-advent-carol',
   'music-advent-halfday',
+  'music-advent-paypacket',
   'story-ch1_argument_choice_b1',
   'story-ch1_argument_choice_b3',
   'story-ch1_offer_b1',
@@ -880,6 +896,7 @@ export const MUSIC_CREDITS = [
   { key: 'music-advent-lots', title: 'Advent Lots', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-advent-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
   { key: 'music-advent-carol', title: 'Advent Carol', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-advent-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
   { key: 'music-advent-halfday', title: 'Advent Half-Day', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-advent-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
+  { key: 'music-advent-paypacket', title: 'Advent Pay Packet', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-advent-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
 ];
 
 /**
@@ -1068,6 +1085,13 @@ export const STORY_VOICE_CREDITS = [
   { key: 'story-advent14_repair', node: 'advent14_repair', voice: 'Joseph', licence: 'Original generated speech, no third-party rights' },
   { key: 'story-advent14_teach', node: 'advent14_teach', voice: 'Mithin', licence: 'Original generated speech, no third-party rights' },
   { key: 'story-advent14_end', node: 'advent14_end', voice: 'Narrator', licence: 'Original generated speech, no third-party rights' },
+  { key: 'story-advent15_start', node: 'advent15_start', voice: 'Narrator', licence: 'Original generated speech; Grand Hall treatment; no third-party rights' },
+  { key: 'story-advent15_joseph', node: 'advent15_joseph', voice: 'Joseph', licence: 'Original generated speech; Grand Hall treatment; no third-party rights' },
+  { key: 'story-advent15_leela', node: 'advent15_leela', voice: 'Leela', licence: 'Original generated speech; Grand Hall treatment; no third-party rights' },
+  { key: 'story-advent15_choice', node: 'advent15_choice', voice: 'Narrator', licence: 'Original generated speech; Grand Hall treatment; no third-party rights' },
+  { key: 'story-advent15_deliver', node: 'advent15_deliver', voice: 'Leela', licence: 'Original generated speech; Grand Hall treatment; no third-party rights' },
+  { key: 'story-advent15_lodge', node: 'advent15_lodge', voice: 'Mithin', licence: 'Original generated speech; Grand Hall treatment; no third-party rights' },
+  { key: 'story-advent15_end', node: 'advent15_end', voice: 'Narrator', licence: 'Original generated speech; Grand Hall treatment; no third-party rights' },
   { key: 'story-ch1_argument_choice_b1', node: 'ch1_argument_choice', voice: 'Sudha', licence: 'Original generated speech, no third-party rights' },
   { key: 'story-ch1_argument_choice_b3', node: 'ch1_argument_choice', voice: 'Sudha', licence: 'Original generated speech, no third-party rights' },
   { key: 'story-ch1_offer_b1', node: 'ch1_offer', voice: 'Ramesh', licence: 'Original generated speech, no third-party rights' },
@@ -1221,7 +1245,7 @@ export const AUDIO_GAPS = [
   { slot: 'handbrake', want: 'A handbrake sound for the drift input.', cueUsed: 'handbrake (CC0 field recording, ninebilly via freesound.org)', status: 'filled' },
   { slot: 'rain-wipers', want: 'Rain and working wipers for wet races.', cueUsed: 'rain and wiper (CC0 field recordings, unfa and itinerantmonk108 via freesound.org)', status: 'filled' },
   { slot: 'background-music', want: 'Full-length looping background music.', cueUsed: 'six full-length CC0 recordings from freepd.com, lazily loaded', status: 'filled' },
-  { slot: 'voice-acting', want: 'Recorded voice acting for story dialogue.', cueUsed: 'chapters 1 to 7 recorded as narrator/character beats apart from the dynamic salary line and unspoken handoffs; the salary line and negotiation answers use distinct per-character synthesis, labelled as synthesis; chapters 8 to 13 use distinct per-character synthesis until recordings are made', status: 'partly-recorded' },
+  { slot: 'voice-acting', want: 'Recorded voice acting for story dialogue.', cueUsed: 'Chapters 1 to 7 plus December Stories days 1 to 15 have recorded narrator and character lines; dynamic salary and negotiation answers and unspoken tutorial/race handoffs use distinct per-character synthesis, labelled as synthesis', status: 'partly-recorded' },
 ];
 
 /** Compatibility mix constants: speech NEVER changes music/effect/engine gains.
@@ -1239,6 +1263,17 @@ export const DUCK_LEVELS = {
   rampSeconds: 0.09,
 };
 
+/** Day 15 Grand Hall voice space; only nodes that opt in use this treatment. */
+export const GRAND_HALL_VOICE = Object.freeze({
+  decaySeconds: 4.2,
+  preDelaySeconds: 0.042,
+  wet: 0.18,
+  dry: 0.8,
+  eqFrequencyHz: 1300,
+  eqGainDb: -2.5,
+  eqQ: 0.9,
+});
+
 export function createAudio(config = {}) {
   const getSettings = config.getSettings ?? (() => ({}));
   const fetchImpl = config.fetch ?? (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
@@ -1254,6 +1289,7 @@ export function createAudio(config = {}) {
   // Every live voice-group source. A Set, not a counter, so a source whose
   // ended event fires twice (stop, then natural end) cannot unbalance it.
   const voiceSources = new Set();
+  let grandHallImpulse = null;
   let active = true;
   let unlocked = false;
 
@@ -1395,6 +1431,35 @@ export function createAudio(config = {}) {
       lastLevels[name] = levels[name];
       if (groups[name]) setGain(groups[name].gain, levels[name]);
     }
+  }
+
+  function getGrandHallImpulse() {
+    if (grandHallImpulse) return grandHallImpulse;
+    if (!ctx?.createBuffer) return null;
+    const length = Math.ceil(ctx.sampleRate * GRAND_HALL_VOICE.decaySeconds);
+    const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+    const reflections = [[0.009, 0.30], [0.017, -0.23], [0.026, 0.18], [0.041, 0.13], [0.067, 0.09], [0.104, 0.06]];
+    for (let channel = 0; channel < 2; channel += 1) {
+      const data = impulse.getChannelData(channel);
+      let seed = channel === 0 ? 150014 : 150015;
+      const noise = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return (seed / 4294967296) * 2 - 1;
+      };
+      const noiseScale = 0.18 / Math.sqrt((ctx.sampleRate * GRAND_HALL_VOICE.decaySeconds) / (2 * 6.9078));
+      for (let i = 0; i < length; i += 1) {
+        const t = i / ctx.sampleRate;
+        const decay = Math.exp((-6.9078 * t) / GRAND_HALL_VOICE.decaySeconds);
+        data[i] = noise() * noiseScale * decay;
+      }
+      data[0] = 0.55;
+      for (const [seconds, amplitude] of reflections) {
+        const at = Math.floor(seconds * ctx.sampleRate);
+        if (at < length) data[at] += amplitude;
+      }
+    }
+    grandHallImpulse = impulse;
+    return impulse;
   }
 
   const api = {
@@ -1768,7 +1833,34 @@ export function createAudio(config = {}) {
         src.buffer = buf;
         const gain = ctx.createGain();
         gain.gain.value = clamp(opts.volume ?? 1, 0, 1);
-        src.connect(gain).connect(group);
+        const hallNodes = [];
+        let hasGrandHall = false;
+        if (opts.effect === 'grand-hall' && ctx.createBiquadFilter && ctx.createDelay && ctx.createConvolver) {
+          const impulse = getGrandHallImpulse();
+          if (impulse) {
+            const eq = ctx.createBiquadFilter();
+            eq.type = 'peaking';
+            eq.frequency.value = GRAND_HALL_VOICE.eqFrequencyHz;
+            eq.Q.value = GRAND_HALL_VOICE.eqQ;
+            eq.gain.value = GRAND_HALL_VOICE.eqGainDb;
+            const dry = ctx.createGain();
+            dry.gain.value = GRAND_HALL_VOICE.dry;
+            const predelay = ctx.createDelay(0.2);
+            predelay.delayTime.value = GRAND_HALL_VOICE.preDelaySeconds;
+            const convolver = ctx.createConvolver();
+            convolver.buffer = impulse;
+            convolver.normalize = false;
+            const wet = ctx.createGain();
+            wet.gain.value = GRAND_HALL_VOICE.wet;
+            src.connect(gain);
+            gain.connect(eq);
+            eq.connect(dry).connect(group);
+            eq.connect(predelay).connect(convolver).connect(wet).connect(group);
+            hallNodes.push(eq, dry, predelay, convolver, wet);
+            hasGrandHall = true;
+          }
+        }
+        if (!hasGrandHall) src.connect(gain).connect(group);
         const handle = {
           name,
           duration: Number.isFinite(buf.duration) ? buf.duration : 0,
@@ -1777,9 +1869,9 @@ export function createAudio(config = {}) {
           stop(fade = 0.05) {
             if (handle._stopped) return;
             handle._stopped = true;
-            // A stopped line may never fire ended: release the mix now, so a
-            // skipped line cannot leave the beds ducked.
-            if (voiceSources.delete(src)) applyVolumes();
+            // Grand Hall's wet tail is allowed to decay naturally after a
+            // skipped line; keep the voice mix owned until that tail clears.
+            if (!hasGrandHall && voiceSources.delete(src)) applyVolumes();
             try {
               if (fade > 0) gain.gain.setTargetAtTime(0, ctx.currentTime, fade / 3);
               src.stop(ctx.currentTime + Math.max(0, fade));
@@ -1794,14 +1886,19 @@ export function createAudio(config = {}) {
           voiceSources.add(src);
           applyVolumes();
           src.onended = () => {
-            activeSources.delete(src);
-            if (voiceSources.delete(src)) applyVolumes();
-            try {
-              src.disconnect?.();
-              gain.disconnect?.();
-            } catch {
-              /* ignore */
-            }
+            const cleanup = () => {
+              activeSources.delete(src);
+              if (voiceSources.delete(src)) applyVolumes();
+              try {
+                src.disconnect?.();
+                gain.disconnect?.();
+                hallNodes.forEach((node) => node.disconnect?.());
+              } catch {
+                /* ignore */
+              }
+            };
+            if (hasGrandHall) setTimeout(cleanup, GRAND_HALL_VOICE.decaySeconds * 1000);
+            else cleanup();
             if (!handle._stopped) {
               handle._stopped = true;
               handle.onended?.();

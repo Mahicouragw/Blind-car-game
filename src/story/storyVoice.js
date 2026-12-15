@@ -165,7 +165,9 @@ export function createStoryVoice(config = {}) {
       if (my !== token) return;
       // voice.play returns null when audio is inactive (background tab), and
       // the line below turns that into the character's synthesis voice.
-      const handle = isSuspended() ? null : audio.voice?.play(key, { volume: speechVolume() });
+      const voiceOptions = { volume: speechVolume() };
+      if (node.voiceEffect) voiceOptions.effect = node.voiceEffect;
+      const handle = isSuspended() ? null : audio.voice?.play(key, voiceOptions);
       if (!handle) {
         speakWithCast(node.text, profile, node.speaker);
         if (choicesSpoken) sayChoices(choicesSpoken);

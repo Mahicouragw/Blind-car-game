@@ -139,6 +139,7 @@ export function buildStoryScreen(config) {
         id: n?.id ?? '',
         speaker: speakerEl.textContent || null,
         text: textEl.textContent,
+        voiceEffect: n?.voiceEffect ?? null,
         sfx: n?.sfx ?? null,
       },
       { choicesSpoken: choiceText },
@@ -148,6 +149,7 @@ export function buildStoryScreen(config) {
   function ambienceLine(kind) {
     return {
       city: 'Anandapur street: buses, a market, harbour cranes turning.',
+      'grand-hall': 'Inside the riverside Grand Hall. High rafters carry the room voices; evening lamps shimmer across the river outside.',
       home: 'Inside the family home. A fan, a door, quiet.',
       office: 'An office. Paper, a fan, a door closing.',
       workshop: 'The workshop floor: an impact wrench, metal being set down, a radio.',
