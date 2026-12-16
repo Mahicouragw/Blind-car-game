@@ -76,28 +76,53 @@ test('voice, engine, music and effects are never speech-ducked', async () => {
   assert.equal(audio.levels.music,0.5); assert.equal(audio.levels.engine,0.85);
 });
 
-test('Grand Hall voice processing uses the requested reverb, balance and 1.3 kHz cut', async () => {
+test('Grand Hall Vocal applies compression, sibilance control, low-cut and a wide long hall', async () => {
   const { audio, fake } = makeAudio();
   await audio.unlock();
   audio.buffers.set('story-advent15_start', fakeBuffer('story-advent15_start'));
-  const handle = audio.voice.play('story-advent15_start', { effect: 'grand-hall', volume: 0.9 });
+  const handle = audio.voice.play('story-advent15_start', { effect: 'grand-hall', volume: 0.9, preDelaySeconds: 0.08 });
   assert.ok(handle, 'the recorded line starts');
   assert.deepEqual(GRAND_HALL_VOICE, {
-    decaySeconds: 4.2,
-    preDelaySeconds: 0.042,
-    wet: 0.18,
-    dry: 0.8,
+    decaySeconds: 4.8,
+    preDelaySeconds: 0.04,
+    minPreDelaySeconds: 0,
+    maxPreDelaySeconds: 0.15,
+    wet: 0.25,
+    dry: 0.75,
+    reverbLowCutHz: 160,
     eqFrequencyHz: 1300,
-    eqGainDb: -2.5,
+    eqGainDb: -1.5,
     eqQ: 0.9,
+    compressorThresholdDb: -20,
+    compressorKneeDb: 12,
+    compressorRatio: 3,
+    compressorAttackSeconds: 0.004,
+    compressorReleaseSeconds: 0.16,
+    deEsserFrequencyHz: 7200,
+    deEsserGainDb: -2,
+    deEsserQ: 1.1,
   });
-  assert.equal(fake.impulseBuffers[0].duration, 4.2);
-  assert.equal(fake.delays[0].delayTime.value, 0.042);
+  assert.equal(fake.impulseBuffers[0].duration, 4.8);
+  assert.equal(fake.delays[0].delayTime.value, 0.08, 'predelay can be adjusted per voice');
   assert.equal(fake.convolvers[0].normalize, false);
-  assert.equal(fake.gains.at(-2).gain.value, 0.8, 'dry path is 80 percent');
-  assert.equal(fake.gains.at(-1).gain.value, 0.18, 'wet path is 18 percent');
+  assert.equal(fake.gains.at(-2).gain.value, 0.75, 'dry path is 75 percent');
+  assert.equal(fake.gains.at(-1).gain.value, 0.25, 'wet path is 25 percent');
   assert.equal(fake.filters[0].frequency.value, 1300);
-  assert.equal(fake.filters[0].gain.value, -2.5);
+  assert.equal(fake.filters[0].gain.value, -1.5);
+  assert.equal(fake.filters[1].frequency.value, 7200, 'de-esser targets the sibilance band');
+  assert.equal(fake.filters[1].gain.value, -2, 'sibilance reduction is gentle');
+  assert.equal(fake.filters[2].type, 'highpass');
+  assert.equal(fake.filters[2].frequency.value, 160, 'low frequencies are removed from the reverb return');
+  assert.equal(fake.compressors[0].threshold.value, -20);
+  assert.equal(fake.compressors[0].ratio.value, 3);
+});
+
+test('Grand Hall predelay override is clamped to a safe adjustable range', async () => {
+  const { audio, fake } = makeAudio();
+  await audio.unlock();
+  audio.buffers.set('story-advent15_start', fakeBuffer('story-advent15_start'));
+  audio.voice.play('story-advent15_start', { effect: 'grand-hall', preDelaySeconds: 1 });
+  assert.equal(fake.delays[0].delayTime.value, GRAND_HALL_VOICE.maxPreDelaySeconds);
 });
 
 test('manual volume changes reach their own gain nodes, independently and smoothly', async () => {

@@ -42,7 +42,8 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(13, day(11, 25)), 'open', 'day 13 is written and its date has arrived');
   assert.equal(adventDayStatus(14, day(11, 25)), 'open', 'day 14 is written and its date has arrived');
   assert.equal(adventDayStatus(15, day(11, 25)), 'open', 'day 15 is written and its date has arrived');
-  assert.equal(adventDayStatus(16, day(11, 25)), 'arriving', 'date open but day 16 story is not written yet');
+  assert.equal(adventDayStatus(16, day(11, 25)), 'open', 'day sixteen has finished content');
+  assert.equal(adventDayStatus(17, day(11, 25)), 'arriving', 'day seventeen still awaits its story');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -636,6 +637,35 @@ test('day fifteen carries either pay-packet route through the same Grand Hall re
       const cues = scene.sfx == null ? [] : (Array.isArray(scene.sfx) ? scene.sfx : [scene.sfx]);
       for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
     }
+  }
+});
+
+test('day sixteen opens as a complete two-route story with a safe mug choice', () => {
+  assert.equal(CHAPTER_ENTRIES.advent16, 'advent16_start');
+  assert.equal(adventLabel('advent16'), 'December 16th. The Cracked Mug');
+  assert.equal(trackForChapter('advent16'), 'music-advent-evening');
+  for (const [choice, flag] of [[0, 'remembered'], [1, 'reused']]) {
+    const engine = createStoryEngine({});
+    let node = engine.goto('advent16_start');
+    let guard = 0;
+    while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+      assert.equal(node.kind, 'scene');
+      node = node.choices?.length ? engine.choose(choice) : engine.advance();
+    }
+    assert.equal(node?.id, 'advent16_end');
+    assert.equal(engine.state.flags.adventMug, flag);
+  }
+  assert.equal(adventDayStatus(16, day(11, 16)), 'open');
+  assert.equal(STORY_NODES.advent16_leela.text.includes('not food-safe'), true);
+});
+
+test('day sixteen uses only existing recorded sound effects', () => {
+  assert.deepEqual(STORY_NODES.advent16_start.sfx, ['door-open', 'paper-place']);
+  assert.deepEqual(STORY_NODES.advent16_end.sfx, ['door-close']);
+  for (const id of Object.keys(STORY_NODES).filter((key) => key.startsWith('advent16_'))) {
+    const node = STORY_NODES[id];
+    const cues = node.sfx == null ? [] : (Array.isArray(node.sfx) ? node.sfx : [node.sfx]);
+    for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
   }
 });
 

@@ -23,6 +23,7 @@ export function createFakeAudioContext(options = {}) {
   const delays = [];
   const convolvers = [];
   const impulseBuffers = [];
+  const compressors = [];
 
   let now = options.startTime ?? 0;
 
@@ -87,6 +88,21 @@ export function createFakeAudioContext(options = {}) {
         disconnect() {},
       };
       filters.push(node);
+      return node;
+    }
+
+    createDynamicsCompressor() {
+      const node = {
+        threshold: makeParam(-24),
+        knee: makeParam(30),
+        ratio: makeParam(12),
+        attack: makeParam(0.003),
+        release: makeParam(0.25),
+        connections: [],
+        connect(dest) { node.connections.push(dest); return dest; },
+        disconnect() {},
+      };
+      compressors.push(node);
       return node;
     }
 
@@ -181,6 +197,7 @@ export function createFakeAudioContext(options = {}) {
     filters,
     delays,
     convolvers,
+    compressors,
     impulseBuffers,
     get time() {
       return now;

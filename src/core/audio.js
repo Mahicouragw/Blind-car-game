@@ -1263,16 +1263,31 @@ export const DUCK_LEVELS = {
   rampSeconds: 0.09,
 };
 
-/** Day 15 Grand Hall voice space; only nodes that opt in use this treatment. */
-export const GRAND_HALL_VOICE = Object.freeze({
-  decaySeconds: 4.2,
-  preDelaySeconds: 0.042,
-  wet: 0.18,
-  dry: 0.8,
+/** Grand Hall Vocal treatment; only story nodes that opt in use this preset. */
+export const GRAND_HALL_VOCAL_PRESET = Object.freeze({
+  // A large, stereo hall: long smooth tail, 40 ms adjustable predelay, and a
+  // restrained 25/75 wet/dry balance so the close voice stays intelligible.
+  decaySeconds: 4.8,
+  preDelaySeconds: 0.04,
+  minPreDelaySeconds: 0,
+  maxPreDelaySeconds: 0.15,
+  wet: 0.25,
+  dry: 0.75,
+  reverbLowCutHz: 160,
   eqFrequencyHz: 1300,
-  eqGainDb: -2.5,
+  eqGainDb: -1.5,
   eqQ: 0.9,
+  compressorThresholdDb: -20,
+  compressorKneeDb: 12,
+  compressorRatio: 3,
+  compressorAttackSeconds: 0.004,
+  compressorReleaseSeconds: 0.16,
+  deEsserFrequencyHz: 7200,
+  deEsserGainDb: -2,
+  deEsserQ: 1.1,
 });
+// Backward-compatible name retained for the Day 15 story effect.
+export const GRAND_HALL_VOICE = GRAND_HALL_VOCAL_PRESET;
 
 export function createAudio(config = {}) {
   const getSettings = config.getSettings ?? (() => ({}));
@@ -1438,7 +1453,12 @@ export function createAudio(config = {}) {
     if (!ctx?.createBuffer) return null;
     const length = Math.ceil(ctx.sampleRate * GRAND_HALL_VOICE.decaySeconds);
     const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
-    const reflections = [[0.009, 0.30], [0.017, -0.23], [0.026, 0.18], [0.041, 0.13], [0.067, 0.09], [0.104, 0.06]];
+    // Differing early reflection times/levels plus independent diffuse tails
+    // give each channel a broad hall image instead of a centered mono echo.
+    const reflections = [
+      [[0.009, 0.30], [0.017, -0.23], [0.026, 0.18], [0.041, 0.13], [0.067, 0.09], [0.104, 0.06]],
+      [[0.011, -0.27], [0.020, 0.24], [0.031, 0.15], [0.046, -0.12], [0.071, 0.08], [0.112, -0.055]],
+    ];
     for (let channel = 0; channel < 2; channel += 1) {
       const data = impulse.getChannelData(channel);
       let seed = channel === 0 ? 150014 : 150015;
@@ -1453,7 +1473,7 @@ export function createAudio(config = {}) {
         data[i] = noise() * noiseScale * decay;
       }
       data[0] = 0.55;
-      for (const [seconds, amplitude] of reflections) {
+      for (const [seconds, amplitude] of reflections[channel]) {
         const at = Math.floor(seconds * ctx.sampleRate);
         if (at < length) data[at] += amplitude;
       }
@@ -1835,28 +1855,52 @@ export function createAudio(config = {}) {
         gain.gain.value = clamp(opts.volume ?? 1, 0, 1);
         const hallNodes = [];
         let hasGrandHall = false;
-        if (opts.effect === 'grand-hall' && ctx.createBiquadFilter && ctx.createDelay && ctx.createConvolver) {
+        if (opts.effect === 'grand-hall' && ctx.createBiquadFilter && ctx.createDelay && ctx.createConvolver && ctx.createDynamicsCompressor) {
           const impulse = getGrandHallImpulse();
           if (impulse) {
+            const compressor = ctx.createDynamicsCompressor();
+            compressor.threshold.value = GRAND_HALL_VOICE.compressorThresholdDb;
+            compressor.knee.value = GRAND_HALL_VOICE.compressorKneeDb;
+            compressor.ratio.value = GRAND_HALL_VOICE.compressorRatio;
+            compressor.attack.value = GRAND_HALL_VOICE.compressorAttackSeconds;
+            compressor.release.value = GRAND_HALL_VOICE.compressorReleaseSeconds;
             const eq = ctx.createBiquadFilter();
             eq.type = 'peaking';
             eq.frequency.value = GRAND_HALL_VOICE.eqFrequencyHz;
             eq.Q.value = GRAND_HALL_VOICE.eqQ;
             eq.gain.value = GRAND_HALL_VOICE.eqGainDb;
+            // A gentle 7.2 kHz presence dip tames sibilance without a broad
+            // high-frequency roll-off; this is the Web Audio fallback for the
+            // preset's de-esser stage.
+            const deEsser = ctx.createBiquadFilter();
+            deEsser.type = 'peaking';
+            deEsser.frequency.value = GRAND_HALL_VOICE.deEsserFrequencyHz;
+            deEsser.Q.value = GRAND_HALL_VOICE.deEsserQ;
+            deEsser.gain.value = GRAND_HALL_VOICE.deEsserGainDb;
             const dry = ctx.createGain();
             dry.gain.value = GRAND_HALL_VOICE.dry;
             const predelay = ctx.createDelay(0.2);
-            predelay.delayTime.value = GRAND_HALL_VOICE.preDelaySeconds;
+            const requestedPreDelay = Number(opts.preDelaySeconds);
+            const preDelaySeconds = Number.isFinite(requestedPreDelay)
+              ? clamp(requestedPreDelay, GRAND_HALL_VOICE.minPreDelaySeconds, GRAND_HALL_VOICE.maxPreDelaySeconds)
+              : GRAND_HALL_VOICE.preDelaySeconds;
+            predelay.delayTime.value = preDelaySeconds;
             const convolver = ctx.createConvolver();
             convolver.buffer = impulse;
             convolver.normalize = false;
+            const reverbLowCut = ctx.createBiquadFilter();
+            reverbLowCut.type = 'highpass';
+            reverbLowCut.frequency.value = GRAND_HALL_VOICE.reverbLowCutHz;
+            reverbLowCut.Q.value = 0.707;
             const wet = ctx.createGain();
             wet.gain.value = GRAND_HALL_VOICE.wet;
             src.connect(gain);
-            gain.connect(eq);
-            eq.connect(dry).connect(group);
-            eq.connect(predelay).connect(convolver).connect(wet).connect(group);
-            hallNodes.push(eq, dry, predelay, convolver, wet);
+            gain.connect(compressor);
+            compressor.connect(eq);
+            eq.connect(deEsser);
+            deEsser.connect(dry).connect(group);
+            deEsser.connect(predelay).connect(convolver).connect(reverbLowCut).connect(wet).connect(group);
+            hallNodes.push(compressor, eq, deEsser, dry, predelay, convolver, reverbLowCut, wet);
             hasGrandHall = true;
           }
         }

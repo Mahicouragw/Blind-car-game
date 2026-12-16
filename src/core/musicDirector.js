@@ -97,6 +97,7 @@ export function trackForChapter(chapterId) {
   if (chapterId === 'advent13') return 'music-advent-carol';
   if (chapterId === 'advent14') return 'music-advent-halfday';
   if (chapterId === 'advent15') return 'music-advent-paypacket';
+  if (chapterId === 'advent16') return 'music-advent-evening';
   if (typeof chapterId === 'string' && chapterId.startsWith('advent')) return 'music-theme-menu';
   const id = Number(chapterId);
   if (!Number.isFinite(id)) return 'music-story-city';
