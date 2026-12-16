@@ -654,6 +654,13 @@ test('day sixteen opens as a complete two-route story with a safe mug choice', (
     }
     assert.equal(node?.id, 'advent16_end');
     assert.equal(engine.state.flags.adventMug, flag);
+    for (const id of ['advent16_start', 'advent16_joseph', 'advent16_leela', 'advent16_choice', choice === 0 ? 'advent16_shelf' : 'advent16_planter', 'advent16_end']) {
+      const scene = STORY_NODES[id];
+      const voiceKey = storyVoiceKey(id);
+      assert.ok(voiceKey, `${id} has a recorded character voice`);
+      assert.ok(AUDIO_MANIFEST[voiceKey], `${id} recording is in the audio manifest`);
+      assert.equal(scene.voiceEffect, 'grand-hall', `${id} receives the requested voice chain`);
+    }
   }
   assert.equal(adventDayStatus(16, day(11, 16)), 'open');
   assert.equal(STORY_NODES.advent16_leela.text.includes('not food-safe'), true);

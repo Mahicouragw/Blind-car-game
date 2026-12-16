@@ -188,7 +188,7 @@ test('every recorded-file key is a lazy manifest entry', () => {
 
 test('every story manifest entry exists on disk as a non-empty file', () => {
   const keys = Object.keys(AUDIO_MANIFEST).filter((k) => k.startsWith('story-'));
-  assert.equal(keys.length, 265);
+  assert.equal(keys.length, 272);
   for (const key of keys) {
     const file = fileURLToPath(new URL(`../${AUDIO_MANIFEST[key]}`, import.meta.url));
     assert.ok(fs.existsSync(file), `${key} is announced but ${AUDIO_MANIFEST[key]} is missing from the checkout`);
