@@ -59,6 +59,7 @@ export const ADVENT_ENTRIES = {
   advent14: 'advent14_start',
   advent15: 'advent15_start',
   advent16: 'advent16_start',
+  advent17: 'advent17_start',
 };
 
 export const adventId = (day) => `advent${String(day).padStart(2, '0')}`;
@@ -120,6 +121,10 @@ export const ADVENT_ART = {
   'paypacket-river': {
     src: 'assets/images/advent15-paypacket-river.png',
     alt: 'At dusk on the river path outside the decorated Grand Hall, Leela hands a sealed pay envelope to Nila, a young apprentice in a teal kurta. Joseph and Mithin wait nearby as lamps glow across the water.',
+  },
+  'nightbus': {
+    src: 'assets/images/advent17-nightbus.png',
+    alt: 'At night in Anandapur, a cream-and-blue city bus waits under a streetlamp. Joseph, Mithin, Leela and Nila help Mrs. D’Souza with her shopping bag at the warmly lit bus doorway; wet pavement reflects amber and teal light.',
   },
 };
 
