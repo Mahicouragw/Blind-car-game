@@ -60,6 +60,7 @@ export const ADVENT_ENTRIES = {
   advent15: 'advent15_start',
   advent16: 'advent16_start',
   advent17: 'advent17_start',
+  advent18: 'advent18_start',
 };
 
 export const adventId = (day) => `advent${String(day).padStart(2, '0')}`;
@@ -125,6 +126,10 @@ export const ADVENT_ART = {
   'nightbus': {
     src: 'assets/images/advent17-nightbus.png',
     alt: 'At night in Anandapur, a cream-and-blue city bus waits under a streetlamp. Joseph, Mithin, Leela and Nila help Mrs. D’Souza with her shopping bag at the warmly lit bus doorway; wet pavement reflects amber and teal light.',
+  },
+  'paper-star': {
+    src: 'assets/images/advent18-paperstar.png',
+    alt: 'In a sunlit, Christmas-decorated workshop, Mrs. D’Souza holds a handmade paper star with one torn point while Joseph, Leela and Mithin listen and help. A paper repair strip and spare sheet rest on the workbench; Nila folds paper nearby.',
   },
 };
 
