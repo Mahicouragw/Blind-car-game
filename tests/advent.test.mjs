@@ -767,6 +767,22 @@ test('day nineteen has recorded voices and both accessible inspection routes', (
   }
 });
 
+test('day nineteen sound-effect slots line up with the story beats and uploader', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent19_start'), ['door-open']);
+  assert.deepEqual(cuesOf('advent19_joseph'), ['metal-click']);
+  assert.deepEqual(cuesOf('advent19_mithin'), ['paper-place']);
+  assert.deepEqual(cuesOf('advent19_lead'), ['cloth']);
+  assert.deepEqual(cuesOf('advent19_team'), ['metal-click']);
+  assert.deepEqual(cuesOf('advent19_end'), ['door-close']);
+  for (const slot of ['metal-click', 'paper-place', 'cloth']) {
+    assert.ok(AUDIO_MANIFEST[slot], `${slot} has a local fallback`);
+  }
+});
+
 test('day fifteen sound cues are existing recorded paper, door and crowd sounds', () => {
   const cuesOf = (id) => {
     const sfx = STORY_NODES[id].sfx;

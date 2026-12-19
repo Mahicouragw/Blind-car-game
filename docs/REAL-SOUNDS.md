@@ -1,6 +1,6 @@
 # Real Sounds — Owner Uploads (Live for All Players)
 
-The 13 sounds below play from **cloud storage** when the owner has uploaded a
+The 16 sounds below play from **cloud storage** when the owner has uploaded a
 real recording, and from the local placeholder file otherwise. An upload goes
 **live for every player on their next game load** — no game update needed.
 
@@ -36,7 +36,7 @@ page). Re-upload anytime to replace a sound.
 - Hold the phone close to the sound, not across the room.
 - One clean sound per file, then stop the recording.
 
-## The 13 slots
+## The 16 slots
 
 | # | Slot | Where it plays | How to record |
 |---|---|---|---|
@@ -53,6 +53,11 @@ page). Re-upload anytime to replace a sound.
 | 11 | `door-open` | Doors in ch1–4 | Real door: handle click plus swing, phone near hinges |
 | 12 | `door-close` | Doors closing | Real door: swing plus latch click |
 | 13 | `coins` | Salary/winnings moments | Handful of coins into a steel bowl, let them settle |
+| 14 | `metal-click` | Day 19 workshop checks and other metal clicks | One small, clean tool or latch click, 0.2–1 s |
+| 15 | `paper-place` | Day 19 checklist placed on the workbench | Set one sheet down gently, 0.3–1 s |
+| 16 | `cloth` | Day 19 quiet fabric movement; other cloth cues | One soft brush or fold, 0.5–1.5 s |
+
+These are shared sound keys: uploading one replaces that effect everywhere it is used in the game. The local sound remains the fallback if no upload exists.
 
 ## Local tools (offline backup)
 
