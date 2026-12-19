@@ -45,7 +45,7 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(16, day(11, 25)), 'open', 'day sixteen has finished content');
   assert.equal(adventDayStatus(17, day(11, 25)), 'open', 'day seventeen has finished content');
   assert.equal(adventDayStatus(18, day(11, 25)), 'open', 'day eighteen has finished content');
-  assert.equal(adventDayStatus(19, day(11, 25)), 'arriving', 'day nineteen still awaits its story');
+  assert.equal(adventDayStatus(19, day(11, 25)), 'open', 'day nineteen has finished content');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -731,6 +731,36 @@ test('day eighteen has recorded dry voices and both paper-star choices', () => {
       assert.ok(AUDIO_MANIFEST[key], `${id} recording resolves`);
       assert.ok(adventArt(scene.art), `${id} has accessible paper-star artwork`);
       assert.equal(scene.voiceEffect, undefined, `${id} remains dry for the user’s separate editor treatment`);
+      const cues = scene.sfx == null ? [] : (Array.isArray(scene.sfx) ? scene.sfx : [scene.sfx]);
+      for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
+    }
+  }
+});
+
+test('day nineteen has recorded voices and both accessible inspection routes', () => {
+  assert.equal(CHAPTER_ENTRIES.advent19, 'advent19_start');
+  assert.equal(adventLabel('advent19'), 'December 19th. The Last Shift');
+  assert.equal(trackForChapter('advent19'), 'music-advent-evening');
+  for (const [choice, flag, branch] of [[0, 'her-lead', 'advent19_lead'], [1, 'together', 'advent19_team']]) {
+    const engine = createStoryEngine({});
+    let node = engine.goto('advent19_start');
+    const seen = [];
+    let guard = 0;
+    while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+      seen.push(node.id);
+      assert.equal(node.kind, 'scene');
+      node = node.choices?.length ? engine.choose(choice) : engine.advance();
+    }
+    assert.equal(node?.id, 'advent19_end');
+    assert.equal(engine.state.flags.adventLastShift, flag);
+    assert.ok(seen.includes(branch), `${branch} is reached for choice ${choice}`);
+    for (const id of [...seen, 'advent19_end']) {
+      const scene = STORY_NODES[id];
+      const key = storyVoiceKey(id);
+      assert.ok(key, `${id} has its recorded narrator or character voice`);
+      assert.ok(AUDIO_MANIFEST[key], `${id} recording resolves`);
+      assert.ok(adventArt(scene.art), `${id} has accessible last-shift artwork`);
+      assert.equal(scene.voiceEffect, undefined, `${id} remains dry for the user's separate editor treatment`);
       const cues = scene.sfx == null ? [] : (Array.isArray(scene.sfx) ? scene.sfx : [scene.sfx]);
       for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
     }

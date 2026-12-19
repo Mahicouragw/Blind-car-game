@@ -61,6 +61,7 @@ export const ADVENT_ENTRIES = {
   advent16: 'advent16_start',
   advent17: 'advent17_start',
   advent18: 'advent18_start',
+  advent19: 'advent19_start',
 };
 
 export const adventId = (day) => `advent${String(day).padStart(2, '0')}`;
@@ -130,6 +131,10 @@ export const ADVENT_ART = {
   'paper-star': {
     src: 'assets/images/advent18-paperstar.png',
     alt: 'In a sunlit, Christmas-decorated workshop, Mrs. D’Souza holds a handmade paper star with one torn point while Joseph, Leela and Mithin listen and help. A paper repair strip and spare sheet rest on the workbench; Nila folds paper nearby.',
+  },
+  'last-shift': {
+    src: 'assets/images/advent19-last-shift.png',
+    alt: 'In a warm workshop at dusk, Joseph, Leela and Mithin gather around Nila, a young apprentice in a teal kurta, as she checks a repair list beside a small red bakery pickup with its bonnet open. Mrs. D’Souza waits by the doorway; the paper star hangs above her under the Christmas lights.',
   },
 };
 
