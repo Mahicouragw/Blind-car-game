@@ -64,6 +64,8 @@ test('the published owner page covers every slot and embeds no secret', () => {
   assert.ok(html.includes('functions/v1/upload-sound'), 'page targets the upload function');
   assert.ok(!/[0-9a-f]{48,64}/.test(html), 'no owner key embedded in the page');
   assert.ok(html.includes('noindex'), 'page asks search engines to stay out');
+  assert.ok(html.includes("sessionStorage.removeItem('ownerSoundSecret')"), 'a rejected key clears so a fresh one can be entered');
+  assert.ok(html.includes('Enter the current owner key here.'), 'a rejected key reveals a usable re-entry gate');
 });
 
 test('the owner page ships with the site', async () => {

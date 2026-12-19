@@ -147,7 +147,14 @@ function card(s, i) {
         body: JSON.stringify({ slot: s.key, ext, dataBase64: dataUrl.split(',')[1], secret: SECRET }),
       });
       const body = await res.json().catch(() => ({}));
-      if (res.status === 403) throw new Error('wrong owner key — re-enter it at the top');
+      if (res.status === 403) {
+        SECRET = '';
+        sessionStorage.removeItem('ownerSoundSecret');
+        render();
+        document.getElementById('gateMsg').textContent = 'That key was rejected. Enter the current owner key here.';
+        document.getElementById('keyInput').focus();
+        return;
+      }
       if (!res.ok) throw new Error(body.error || 'upload failed');
       status.innerHTML = '<span class="ok">🎉 LIVE for all players! Refreshing…</span>';
       setTimeout(loadManifest, 1200);
