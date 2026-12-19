@@ -43,6 +43,16 @@ test('an uploaded recording plays from the cloud, versioned by upload time', asy
   assert.ok(!fetchImpl.requested.includes(AUDIO_MANIFEST.coins), 'local placeholder untouched');
 });
 
+test('Day 19 workshop effects can load owner uploads from the cloud', async () => {
+  const updatedAt = '2026-12-20T00:00:00.000Z';
+  const fetchImpl = makeRemoteFetch({ manifest: { files: { 'paper-place': { path: 'paper-place.mp3', updatedAt } } } });
+  const { audio } = makeAudio(fetchImpl);
+  const buf = await audio.ensureLoaded('paper-place');
+  assert.ok(buf, 'loads');
+  assert.ok(fetchImpl.requested.includes(`${REMOTE_SOUND_BASE}/paper-place.mp3?v=${encodeURIComponent(updatedAt)}`));
+  assert.ok(!fetchImpl.requested.includes(AUDIO_MANIFEST['paper-place']), 'local placeholder untouched');
+});
+
 test('a slot with no recording falls back to the local file', async () => {
   const fetchImpl = makeRemoteFetch({ manifest: { files: {} } });
   const { audio } = makeAudio(fetchImpl);

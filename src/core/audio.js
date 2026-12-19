@@ -517,6 +517,9 @@ export const REMOTE_SOUND_KEYS = new Set([
   'door-open',
   'door-close',
   'coins',
+  'metal-click',
+  'paper-place',
+  'cloth',
 ]);
 
 /**

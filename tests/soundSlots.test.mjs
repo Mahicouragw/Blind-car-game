@@ -30,10 +30,18 @@ test('every upload slot matches a real manifest key', async () => {
   }
 });
 
-test('the upload station files exist', () => {
+test('the upload station files and published endpoint source exist', () => {
   assert.ok(existsSync(resolve(here, '../tools/sound-upload/server.mjs')));
   assert.ok(existsSync(resolve(here, '../tools/sound-upload/index.html')));
   assert.ok(existsSync(resolve(here, '../docs/REAL-SOUNDS.md')));
+  assert.ok(existsSync(resolve(here, '../supabase/functions/upload-sound/index.ts')));
+});
+
+test('the protected upload endpoint allows every canonical slot only', () => {
+  const source = readFileSync(resolve(here, '../supabase/functions/upload-sound/index.ts'), 'utf8');
+  for (const s of slots) assert.ok(source.includes(`'${s.key}'`), `endpoint allows ${s.key}`);
+  assert.ok(source.includes("Deno.env.get('OWNER_UPLOAD_SECRET')"), 'owner secret is server-side');
+  assert.ok(!source.includes('OWNER_UPLOAD_SECRET = "'), 'secret value is not hard-coded');
 });
 
 test('the upload station is never published to players', async () => {
@@ -54,7 +62,7 @@ test('the published owner page covers every slot and embeds no secret', () => {
   const html = readFileSync(resolve(here, '../owner-sounds.html'), 'utf8');
   for (const s of slots) assert.ok(html.includes(s.key), `owner page covers ${s.key}`);
   assert.ok(html.includes('functions/v1/upload-sound'), 'page targets the upload function');
-  assert.ok(!/[0-9a-f]{48}/.test(html), 'no 48-hex owner key embedded in the page');
+  assert.ok(!/[0-9a-f]{48,64}/.test(html), 'no owner key embedded in the page');
   assert.ok(html.includes('noindex'), 'page asks search engines to stay out');
 });
 
