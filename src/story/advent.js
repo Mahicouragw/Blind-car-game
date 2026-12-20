@@ -62,6 +62,7 @@ export const ADVENT_ENTRIES = {
   advent17: 'advent17_start',
   advent18: 'advent18_start',
   advent19: 'advent19_start',
+  advent20: 'advent20_start',
 };
 
 export const adventId = (day) => `advent${String(day).padStart(2, '0')}`;
@@ -135,6 +136,10 @@ export const ADVENT_ART = {
   'last-shift': {
     src: 'assets/images/advent19-last-shift.png',
     alt: 'In a warm workshop at dusk, Joseph, Leela and Mithin gather around Nila, a young apprentice in a teal kurta, as she checks a repair list beside a small red bakery pickup with its bonnet open. Mrs. D’Souza waits by the doorway; the paper star hangs above her under the Christmas lights.',
+  },
+  bonus: {
+    src: 'assets/images/advent20-bonus.png',
+    alt: 'In Mrs. D’Souza’s warmly lit bakery, Joseph, Leela, Mithin and Nila gather around a table with a cloth, an open metal tin, a folded note, a bright clamp-on work lamp and a tray of buns. Mrs. D’Souza smiles from the doorway beneath the handmade paper star.',
   },
 };
 

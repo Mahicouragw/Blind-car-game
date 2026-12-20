@@ -11,7 +11,7 @@ import {
 import { STORY_NODES, CHAPTER_ENTRIES } from '../src/story/storyData.js';
 import { createStoryEngine } from '../src/story/storyEngine.js';
 import { storyVoiceKey } from '../src/story/voiceCast.js';
-import { AUDIO_MANIFEST, SFX_ALIASES } from '../src/core/audio.js';
+import { AUDIO_MANIFEST, REMOTE_SOUND_KEYS, SFX_ALIASES } from '../src/core/audio.js';
 import { trackForChapter } from '../src/core/musicDirector.js';
 
 const day = (month, date) => new Date(2026, month, date, 12);
@@ -46,6 +46,7 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(17, day(11, 25)), 'open', 'day seventeen has finished content');
   assert.equal(adventDayStatus(18, day(11, 25)), 'open', 'day eighteen has finished content');
   assert.equal(adventDayStatus(19, day(11, 25)), 'open', 'day nineteen has finished content');
+  assert.equal(adventDayStatus(20, day(11, 25)), 'open', 'day twenty has finished content');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -780,6 +781,52 @@ test('day nineteen sound-effect slots line up with the story beats and uploader'
   assert.deepEqual(cuesOf('advent19_end'), ['door-close']);
   for (const slot of ['metal-click', 'paper-place', 'cloth']) {
     assert.ok(AUDIO_MANIFEST[slot], `${slot} has a local fallback`);
+  }
+});
+
+test('day twenty has recorded voices and both shared-bonus choices', () => {
+  assert.equal(CHAPTER_ENTRIES.advent20, 'advent20_start');
+  assert.equal(adventLabel('advent20'), 'December 20th. The Bonus');
+  assert.equal(trackForChapter('advent20'), 'music-advent-paypacket');
+  for (const [choice, flag, branch] of [[0, 'lamp', 'advent20_lamp'], [1, 'breakfast', 'advent20_breakfast']]) {
+    const engine = createStoryEngine({});
+    let node = engine.goto('advent20_start');
+    const seen = [];
+    let guard = 0;
+    while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+      seen.push(node.id);
+      assert.equal(node.kind, 'scene');
+      node = node.choices?.length ? engine.choose(choice) : engine.advance();
+    }
+    assert.equal(node?.id, 'advent20_end');
+    assert.equal(engine.state.flags.adventBonus, flag);
+    assert.ok(seen.includes(branch), `${branch} is reached for choice ${choice}`);
+    for (const id of [...seen, 'advent20_end']) {
+      const scene = STORY_NODES[id];
+      const key = storyVoiceKey(id);
+      assert.ok(key, `${id} has its recorded narrator or character voice`);
+      assert.ok(AUDIO_MANIFEST[key], `${id} recording resolves`);
+      assert.ok(adventArt(scene.art), `${id} has accessible bonus artwork`);
+      assert.equal(scene.voiceEffect, undefined, `${id} remains dry for the user's editor treatment`);
+      const cues = scene.sfx == null ? [] : (Array.isArray(scene.sfx) ? scene.sfx : [scene.sfx]);
+      for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
+    }
+  }
+});
+
+test('day twenty uses the uploadable cloth and metal-click effect slots', () => {
+  const cuesOf = (id) => {
+    const sfx = STORY_NODES[id].sfx;
+    return sfx == null ? [] : (Array.isArray(sfx) ? sfx : [sfx]);
+  };
+  assert.deepEqual(cuesOf('advent20_start'), ['door-open']);
+  assert.deepEqual(cuesOf('advent20_joseph'), ['metal-click']);
+  assert.deepEqual(cuesOf('advent20_leela'), ['cloth']);
+  assert.deepEqual(cuesOf('advent20_lamp'), ['metal-click']);
+  assert.deepEqual(cuesOf('advent20_breakfast'), ['cloth']);
+  assert.deepEqual(cuesOf('advent20_end'), ['door-close']);
+  for (const slot of ['metal-click', 'cloth']) {
+    assert.ok(REMOTE_SOUND_KEYS.has(slot), `${slot} is uploadable for all players`);
   }
 });
 
