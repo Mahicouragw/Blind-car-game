@@ -356,6 +356,14 @@ export const STORY_VOICE_FILES = {
   advent19_lead: 'story-advent19_lead',
   advent19_team: 'story-advent19_team',
   advent19_end: 'story-advent19_end',
+  advent20_start: 'story-advent20_start',
+  advent20_joseph: 'story-advent20_joseph',
+  advent20_leela: 'story-advent20_leela',
+  advent20_mithin: 'story-advent20_mithin',
+  advent20_choice: 'story-advent20_choice',
+  advent20_lamp: 'story-advent20_lamp',
+  advent20_breakfast: 'story-advent20_breakfast',
+  advent20_end: 'story-advent20_end',
 };
 
 /** The manifest key for a node's recording, or null when there is none yet. */
