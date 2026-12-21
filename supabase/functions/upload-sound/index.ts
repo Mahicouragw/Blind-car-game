@@ -1,9 +1,9 @@
-// Upload endpoint for the owner's real game sounds.
-// POST { slot, ext, dataBase64, secret } stores the file in the public
-// `real-sounds` bucket and refreshes manifest.json for every player's next load.
+// Owner sound publisher. Authentication is a Supabase Google session for the
+// single OWNER_UPLOAD_EMAIL allowlisted in project secrets; no client-side owner key.
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
+const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-const OWNER_SECRET = Deno.env.get('OWNER_UPLOAD_SECRET') ?? '';
+const OWNER_EMAIL = (Deno.env.get('OWNER_UPLOAD_EMAIL') ?? '').trim().toLowerCase();
 const BUCKET = 'real-sounds';
 const MAX_RAW_BYTES = 4 * 1024 * 1024;
 const ALLOWED_SLOTS = new Set([
@@ -15,10 +15,12 @@ const ALLOWED_SLOTS = new Set([
 const MIME: Record<string, string> = {
   mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', webm: 'audio/webm',
 };
+const ALLOWED_ORIGIN = 'https://mahicouragw.github.io';
 const cors = {
-  'access-control-allow-origin': '*',
+  'access-control-allow-origin': ALLOWED_ORIGIN,
   'access-control-allow-methods': 'POST, OPTIONS',
-  'access-control-allow-headers': 'content-type',
+  'access-control-allow-headers': 'authorization, apikey, content-type',
+  'vary': 'Origin',
 };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
   status,
@@ -32,8 +34,25 @@ function decodeBase64(b64: string): Uint8Array {
   return out;
 }
 
+async function authorizedOwner(req: Request): Promise<boolean> {
+  if (!OWNER_EMAIL || !SUPABASE_ANON_KEY) return false;
+  const authorization = req.headers.get('authorization') ?? '';
+  if (!authorization.startsWith('Bearer ')) return false;
+  const response = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: authorization },
+  });
+  if (!response.ok) return false;
+  const user = await response.json();
+  return typeof user.email === 'string'
+    && user.email.trim().toLowerCase() === OWNER_EMAIL
+    && Boolean(user.email_confirmed_at);
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  if (req.headers.get('origin') && req.headers.get('origin') !== ALLOWED_ORIGIN) {
+    return json({ error: 'origin not allowed' }, 403);
+  }
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405);
 
   let body: Record<string, unknown>;
@@ -42,7 +61,13 @@ Deno.serve(async (req: Request) => {
   } catch {
     return json({ error: 'invalid JSON' }, 400);
   }
-  if (!OWNER_SECRET || body.secret !== OWNER_SECRET) return json({ error: 'forbidden' }, 403);
+  let isOwner = false;
+  try {
+    isOwner = await authorizedOwner(req);
+  } catch {
+    return json({ error: 'sign-in could not be verified; please sign in again' }, 401);
+  }
+  if (!isOwner) return json({ error: 'sign in with the authorized Google account' }, 403);
   if (typeof body.slot !== 'string' || !ALLOWED_SLOTS.has(body.slot)) return json({ error: 'unknown slot' }, 400);
 
   const ext = String(body.ext || '').toLowerCase();
