@@ -37,11 +37,14 @@ test('the upload station files and published endpoint source exist', () => {
   assert.ok(existsSync(resolve(here, '../supabase/functions/upload-sound/index.ts')));
 });
 
-test('the protected upload endpoint allows every canonical slot only', () => {
+test('the protected upload endpoint allows every canonical slot only and verifies the owner session', () => {
   const source = readFileSync(resolve(here, '../supabase/functions/upload-sound/index.ts'), 'utf8');
   for (const s of slots) assert.ok(source.includes(`'${s.key}'`), `endpoint allows ${s.key}`);
-  assert.ok(source.includes("Deno.env.get('OWNER_UPLOAD_SECRET')"), 'owner secret is server-side');
-  assert.ok(!source.includes('OWNER_UPLOAD_SECRET = "'), 'secret value is not hard-coded');
+  assert.ok(source.includes("Deno.env.get('OWNER_UPLOAD_EMAIL')"), 'owner email allowlist stays server-side');
+  assert.ok(source.includes("/auth/v1/user"), 'server validates the Supabase session with Auth');
+  assert.ok(source.includes('user.email.trim().toLowerCase() === OWNER_EMAIL'), 'only the authorized email can publish');
+  assert.ok(!source.includes('OWNER_UPLOAD_SECRET'), 'the legacy shared key is not part of the new path');
+  assert.ok(!source.includes('body.secret'), 'requests do not send an owner secret');
 });
 
 test('the upload station is never published to players', async () => {
@@ -58,14 +61,16 @@ test('the standalone offline page covers every slot and needs no network', () =>
   }
 });
 
-test('the published owner page covers every slot and embeds no secret', () => {
+test('the published owner page uses passwordless Google login, not a pasted owner key', () => {
   const html = readFileSync(resolve(here, '../owner-sounds.html'), 'utf8');
   for (const s of slots) assert.ok(html.includes(s.key), `owner page covers ${s.key}`);
   assert.ok(html.includes('functions/v1/upload-sound'), 'page targets the upload function');
-  assert.ok(!/[0-9a-f]{48,64}/.test(html), 'no owner key embedded in the page');
+  assert.ok(html.includes('Sign in with Google'), 'page offers passwordless Google sign-in');
+  assert.ok(html.includes('ownerSoundAccessToken'), 'session token is kept only in this browser session');
+  assert.ok(html.includes("sessionStorage.removeItem('ownerSoundSecret')"), 'legacy pasted key is cleared');
+  assert.ok(!html.includes('keyInput') && !html.includes('keyBtn'), 'no owner-key entry form remains');
+  assert.ok(!/[0-9a-f]{48,64}/.test(html), 'no private secret is embedded in the page');
   assert.ok(html.includes('noindex'), 'page asks search engines to stay out');
-  assert.ok(html.includes("sessionStorage.removeItem('ownerSoundSecret')"), 'a rejected key clears so a fresh one can be entered');
-  assert.ok(html.includes('Enter the current owner key here.'), 'a rejected key reveals a usable re-entry gate');
 });
 
 test('the owner page ships with the site', async () => {

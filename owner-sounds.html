@@ -12,7 +12,8 @@
   .sub { color: #c6d2de; line-height: 1.6; background: #1a2129; border: 1px solid #2c3844; border-radius: 12px; padding: 12px; }
   .sub ol { margin: 8px 0 0; padding-left: 20px; }
   #gate { background: #1a2129; border: 1px solid #7f1d1d; border-radius: 12px; padding: 20px; margin: 16px 0; text-align: center; }
-  #gate input { padding: 10px; font-size: 1rem; border-radius: 8px; border: 1px solid #444; width: min(320px, 90%); }
+  #sessionBar { background: #1a2129; border: 1px solid #2c3844; border-radius: 12px; padding: 12px; margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  #sessionBar[hidden] { display: none; }
   #progress { font-weight: bold; margin: 14px 0; font-size: 1.05rem; }
   .card { background: #1a2129; border: 1px solid #2c3844; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
   .card.live { border-color: #14532d; }
@@ -33,25 +34,30 @@
 </style>
 </head>
 <body>
-<h1>🎙️ Real Sound Uploads <span style="font-size:0.8rem;color:#9fb0c0">(owner only)</span></h1>
-<div class="sub">Record each sound, upload it here, and it goes <b>live in the game for all players</b> — no update needed.
+<h1>🎙️ Real Sound Uploads <span style="font-size:0.8rem;color:#9fb0c0">(private publisher)</span></h1>
+<div class="sub">Choose a sound, preview it, and publish it <b>live for all players</b> — no game update needed.
 <ol>
-<li>Enter your secret key (given privately in chat — it is never stored in this page).</li>
+<li>Use <b>Sign in with Google</b> for the authorized owner account. No owner key to find or paste.</li>
 <li>On each card: <b>Choose file</b>, listen to check it, then <b>Upload &amp; publish</b>.</li>
-<li>Green <b>LIVE</b> badge = every player hears your recording on their next game load.</li>
+<li>Green <b>LIVE</b> badge = players hear the recording on their next game load.</li>
 </ol></div>
 <div id="gate">
-<p>🔒 Enter your owner key to unlock uploads:</p>
-<input id="keyInput" type="password" placeholder="Owner key" autocomplete="off">
-<button id="keyBtn">Unlock</button>
-<p class="status" id="gateMsg"></p>
+<p>🔒 Sign in with the authorized Google account to publish sounds.</p>
+<button id="signInBtn">Sign in with Google</button>
+<p class="status" id="gateMsg" role="status" aria-live="polite"></p>
+</div>
+<div id="sessionBar" hidden>
+<span id="signedInAs"></span>
+<button id="signOutBtn" class="secondary">Sign out</button>
 </div>
 <div id="progress" hidden></div>
 <div id="slots"></div>
 <footer>Max 4&nbsp;MB per sound; MP3/WAV/M4A. Re-upload anytime to replace a sound — players get the new one automatically. This page is not linked from the game.</footer>
 <script>
-const FUNCTION_URL = 'https://tmkpdvljhnlnvbckbnsc.supabase.co/functions/v1/upload-sound';
-const REMOTE_BASE = 'https://tmkpdvljhnlnvbckbnsc.supabase.co/storage/v1/object/public/real-sounds';
+const SUPABASE_URL = 'https://tmkpdvljhnlnvbckbnsc.supabase.co';
+const SUPABASE_PUBLIC_KEY = 'sb_publishable_VBLMTp10sQrbO3MwSYyZdQ_Tv4jVCLo';
+const FUNCTION_URL = SUPABASE_URL + '/functions/v1/upload-sound';
+const REMOTE_BASE = SUPABASE_URL + '/storage/v1/object/public/real-sounds';
 const MAX_BYTES = 4 * 1024 * 1024;
 const SLOTS = [
 {key:"footstep-concrete-0",title:"Footsteps on hard floor — take 1",plays:"Walking on roads and floors.",tip:"Phone on the floor, walk past it in hard shoes on tiles or concrete. 2–4 steps, then stop. Quiet room.",target:"1–3 seconds."},
@@ -67,11 +73,12 @@ const SLOTS = [
 {key:"door-open",title:"Door opening",plays:"Doors in chapters 1–4.",tip:"Real door: handle click plus the swing. Phone near the hinges.",target:"About 1 second."},
 {key:"door-close",title:"Door closing",plays:"Doors closing.",tip:"Real door: the swing plus the latch click at the end.",target:"About 1 second."},
 {key:"coins",title:"Coins",plays:"Salary and winnings moments.",tip:"Drop a handful of coins into a steel bowl. Let them settle.",target:"1–2 seconds."},
-{key:"metal-click",title:"Metal tool or latch click",plays:"Day 19: Joseph checks the pickup; other workshop moments.",tip:"Record one small, clean metal tool or latch click. Keep it light, close, and free of voices.",target:"0.2–1 second."},
-{key:"paper-place",title:"Paper set on a workbench",plays:"Day 19: Mithin lays down the inspection checklist.",tip:"Set one sheet of paper gently onto a wooden or metal bench. Let the brief contact sound finish.",target:"0.3–1 second."},
-{key:"cloth",title:"Soft cloth movement",plays:"Day 19: Leela gives Nila a quiet moment to lead.",tip:"Brush or fold a piece of fabric once, gently, near the phone. Avoid speech and loud rustling.",target:"0.5–1.5 seconds."}
+{key:"metal-click",title:"Metal tool or latch click",plays:"Day 19 workshop checks; Day 20 bonus tin and lamp clamp.",tip:"Record one small, clean metal tool or latch click. Keep it light, close, and free of voices.",target:"0.2–1 second."},
+{key:"paper-place",title:"Paper set on a workbench",plays:"Day 19 inspection checklist; Day 20 bonus note on the table.",tip:"Set one sheet of paper gently onto a wooden or metal bench. Let the brief contact sound finish.",target:"0.3–1 second."},
+{key:"cloth",title:"Soft cloth movement",plays:"Day 19 soft fabric beat; Day 20 bonus tin wrap and shared breakfast.",tip:"Brush or fold a piece of fabric once, gently, near the phone. Avoid speech and loud rustling.",target:"0.5–1.5 seconds."}
 ];
-let SECRET = sessionStorage.getItem('ownerSoundSecret') || '';
+sessionStorage.removeItem('ownerSoundSecret');
+let ACCESS_TOKEN = sessionStorage.getItem('ownerSoundAccessToken') || '';
 let LIVE = {};
 const esc = (t) => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function loadManifest() {
@@ -82,8 +89,9 @@ async function loadManifest() {
   render();
 }
 function render() {
-  const unlocked = !!SECRET;
+  const unlocked = !!ACCESS_TOKEN;
   document.getElementById('gate').style.display = unlocked ? 'none' : 'block';
+  document.getElementById('sessionBar').hidden = !unlocked;
   const prog = document.getElementById('progress');
   const liveCount = SLOTS.filter((s) => LIVE[s.key]).length;
   prog.hidden = !unlocked;
@@ -143,16 +151,20 @@ function card(s, i) {
     try {
       const res = await fetch(FUNCTION_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slot: s.key, ext, dataBase64: dataUrl.split(',')[1], secret: SECRET }),
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_PUBLIC_KEY,
+          Authorization: 'Bearer ' + ACCESS_TOKEN,
+        },
+        body: JSON.stringify({ slot: s.key, ext, dataBase64: dataUrl.split(',')[1] }),
       });
       const body = await res.json().catch(() => ({}));
-      if (res.status === 403) {
-        SECRET = '';
-        sessionStorage.removeItem('ownerSoundSecret');
+      if (res.status === 401 || res.status === 403) {
+        ACCESS_TOKEN = '';
+        sessionStorage.removeItem('ownerSoundAccessToken');
         render();
-        document.getElementById('gateMsg').textContent = 'That key was rejected. Enter the current owner key here.';
-        document.getElementById('keyInput').focus();
+        document.getElementById('gateMsg').textContent = 'This Google account is not authorized or the session expired. Sign in with the owner account.';
+        document.getElementById('signInBtn').focus();
         return;
       }
       if (!res.ok) throw new Error(body.error || 'upload failed');
@@ -165,15 +177,59 @@ function card(s, i) {
   });
   return el;
 }
-document.getElementById('keyBtn').addEventListener('click', () => {
-  const v = document.getElementById('keyInput').value.trim();
-  if (!v) { document.getElementById('gateMsg').textContent = 'Paste the key from the chat.'; return; }
-  SECRET = v;
-  sessionStorage.setItem('ownerSoundSecret', v);
-  document.getElementById('keyInput').value = '';
+let CURRENT_USER = null;
+function consumeOAuthRedirect() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const token = params.get('access_token');
+  const error = params.get('error_description');
+  if (token) {
+    ACCESS_TOKEN = token;
+    sessionStorage.setItem('ownerSoundAccessToken', token);
+  }
+  if (error) document.getElementById('gateMsg').textContent = error.replace(/\+/g, ' ');
+  if (token || error) history.replaceState(null, '', location.pathname + location.search);
+}
+async function validateSession() {
+  if (!ACCESS_TOKEN) { render(); return; }
+  try {
+    const res = await fetch(SUPABASE_URL + '/auth/v1/user', {
+      headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: 'Bearer ' + ACCESS_TOKEN },
+    });
+    if (!res.ok) throw new Error('session expired');
+    CURRENT_USER = await res.json();
+    document.getElementById('signedInAs').textContent = 'Signed in as ' + (CURRENT_USER.email || 'Google account');
+    render();
+  } catch {
+    ACCESS_TOKEN = '';
+    CURRENT_USER = null;
+    sessionStorage.removeItem('ownerSoundAccessToken');
+    render();
+    document.getElementById('gateMsg').textContent = 'Your sign-in expired. Please sign in again.';
+  }
+}
+document.getElementById('signInBtn').addEventListener('click', () => {
+  const authorize = new URL(SUPABASE_URL + '/auth/v1/authorize');
+  authorize.searchParams.set('provider', 'google');
+  authorize.searchParams.set('redirect_to', location.href.split('#')[0]);
+  authorize.searchParams.set('flow_type', 'implicit');
+  authorize.searchParams.set('apikey', SUPABASE_PUBLIC_KEY);
+  location.assign(authorize.toString());
+});
+document.getElementById('signOutBtn').addEventListener('click', async () => {
+  try {
+    if (ACCESS_TOKEN) await fetch(SUPABASE_URL + '/auth/v1/logout', {
+      method: 'POST',
+      headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: 'Bearer ' + ACCESS_TOKEN },
+    });
+  } catch { /* clear this browser session even if network logout fails */ }
+  ACCESS_TOKEN = '';
+  CURRENT_USER = null;
+  sessionStorage.removeItem('ownerSoundAccessToken');
   render();
 });
+consumeOAuthRedirect();
 loadManifest();
+validateSession();
 </script>
 </body>
 </html>
