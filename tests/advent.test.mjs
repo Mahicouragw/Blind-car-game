@@ -47,6 +47,8 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(18, day(11, 25)), 'open', 'day eighteen has finished content');
   assert.equal(adventDayStatus(19, day(11, 25)), 'open', 'day nineteen has finished content');
   assert.equal(adventDayStatus(20, day(11, 25)), 'open', 'day twenty has finished content');
+  assert.equal(adventDayStatus(21, day(11, 25)), 'open', 'day twenty-one has finished content');
+  assert.equal(adventDayStatus(22, day(11, 25)), 'open', 'day twenty-two has finished content');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -812,6 +814,72 @@ test('day twenty has recorded voices and both shared-bonus choices', () => {
       for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
     }
   }
+});
+
+test('day twenty-one is a complete accessible story with two inclusive rehearsal routes', () => {
+  assert.equal(CHAPTER_ENTRIES.advent21, 'advent21_start');
+  assert.equal(adventLabel('advent21'), 'December 21st. The Shortest Day');
+  assert.equal(trackForChapter('advent21'), 'music-mood-cinematic');
+  for (const [choice, flag, branch] of [[0, 'hall', 'advent21_hall'], [1, 'bakery', 'advent21_bakery']]) {
+    const engine = createStoryEngine({});
+    let node = engine.goto('advent21_start');
+    const seen = [];
+    let guard = 0;
+    while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+      seen.push(node.id);
+      assert.equal(node.kind, 'scene');
+      node = node.choices?.length ? engine.choose(choice) : engine.advance();
+    }
+    assert.equal(node?.id, 'advent21_end');
+    assert.equal(engine.state.flags.adventShortestDay, flag);
+    assert.ok(seen.includes(branch), `${branch} is reached for choice ${choice}`);
+    for (const id of [...seen, 'advent21_end']) {
+      const scene = STORY_NODES[id];
+      const key = storyVoiceKey(id);
+      assert.ok(key, `${id} has a recorded narrator or character voice`);
+      assert.ok(AUDIO_MANIFEST[key], `${id} recording resolves`);
+      assert.ok(adventArt(scene.art), `${id} has accessible art`);
+      const cues = scene.sfx == null ? [] : (Array.isArray(scene.sfx) ? scene.sfx : [scene.sfx]);
+      for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
+    }
+  }
+});
+
+test('day twenty-one uses the random cinematic mood playlist context', () => {
+  assert.equal(trackForChapter('advent21'), 'music-mood-cinematic');
+});
+
+test('day twenty-two is a complete accessible story with two no-pressure gift routes', () => {
+  assert.equal(CHAPTER_ENTRIES.advent22, 'advent22_start');
+  assert.equal(adventLabel('advent22'), 'December 22nd. The Wrapped Box');
+  assert.equal(trackForChapter('advent22'), 'music-mood-warm');
+  for (const [choice, flag, branch] of [[0, 'asked', 'advent22_ask'], [1, 'note', 'advent22_note']]) {
+    const engine = createStoryEngine({});
+    let node = engine.goto('advent22_start');
+    const seen = [];
+    let guard = 0;
+    while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+      seen.push(node.id);
+      assert.equal(node.kind, 'scene');
+      node = node.choices?.length ? engine.choose(choice) : engine.advance();
+    }
+    assert.equal(node?.id, 'advent22_end');
+    assert.equal(engine.state.flags.adventWrappedGift, flag);
+    assert.ok(seen.includes(branch), `${branch} is reached for choice ${choice}`);
+    for (const id of [...seen, 'advent22_end']) {
+      const scene = STORY_NODES[id];
+      const key = storyVoiceKey(id);
+      assert.ok(key, `${id} has a recorded narrator or character voice`);
+      assert.ok(AUDIO_MANIFEST[key], `${id} recording resolves`);
+      assert.ok(adventArt(scene.art), `${id} has accessible art`);
+      const cues = scene.sfx == null ? [] : (Array.isArray(scene.sfx) ? scene.sfx : [scene.sfx]);
+      for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
+    }
+  }
+});
+
+test('day twenty-two uses the warm random mood playlist', () => {
+  assert.equal(trackForChapter('advent22'), 'music-mood-warm');
 });
 
 test('day twenty uses the uploadable cloth and metal-click effect slots', () => {

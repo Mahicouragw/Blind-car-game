@@ -300,6 +300,22 @@ export const AUDIO_MANIFEST = {
   'story-advent20_lamp': `${A}/story/advent20_lamp.mp3`,
   'story-advent20_breakfast': `${A}/story/advent20_breakfast.mp3`,
   'story-advent20_end': `${A}/story/advent20_end.mp3`,
+  'story-advent21_start': `${A}/story/advent21_start.mp3`,
+  'story-advent21_leela': `${A}/story/advent21_leela.mp3`,
+  'story-advent21_dsouza': `${A}/story/advent21_dsouza.mp3`,
+  'story-advent21_mithin': `${A}/story/advent21_mithin.mp3`,
+  'story-advent21_choice': `${A}/story/advent21_choice.mp3`,
+  'story-advent21_hall': `${A}/story/advent21_hall.mp3`,
+  'story-advent21_bakery': `${A}/story/advent21_bakery.mp3`,
+  'story-advent21_end': `${A}/story/advent21_end.mp3`,
+  'story-advent22_start': `${A}/story/advent22_start.mp3`,
+  'story-advent22_nila': `${A}/story/advent22_nila.mp3`,
+  'story-advent22_joseph': `${A}/story/advent22_joseph.mp3`,
+  'story-advent22_leela': `${A}/story/advent22_leela.mp3`,
+  'story-advent22_choice': `${A}/story/advent22_choice.mp3`,
+  'story-advent22_ask': `${A}/story/advent22_ask.mp3`,
+  'story-advent22_note': `${A}/story/advent22_note.mp3`,
+  'story-advent22_end': `${A}/story/advent22_end.mp3`,
   'trailer-line1': `${A}/trailer/trailer_line1.mp3`,
   'trailer-line2': `${A}/trailer/trailer_line2.mp3`,
   'trailer-line3': `${A}/trailer/trailer_line3.mp3`,
@@ -500,6 +516,17 @@ export const AUDIO_MANIFEST = {
   'music-story-raceday': `${A}/music/story-raceday.wav`,
   'music-race': `${A}/music/race.mp3`,
   'music-results': `${A}/music/results-fanfare.mp3`,
+  // Mood playlist tracks are dynamically selected from the owner's public
+  // music-manifest when available; these local files remain reliable fallbacks.
+  'music-mood-warm': `${A}/music/theme-menu.mp3`,
+  'music-mood-romantic': `${A}/music/story-family.mp3`,
+  'music-mood-dramatic': `${A}/music/story-tension.mp3`,
+  'music-mood-cinematic': `${A}/music/trailer-epic.wav`,
+  'music-mood-epic-victory': `${A}/music/results-fanfare.mp3`,
+  'music-mood-success': `${A}/music/results-fanfare.mp3`,
+  'music-mood-sad': `${A}/music/story-river.wav`,
+  'music-mood-fighting': `${A}/music/story-tension.mp3`,
+  'music-mood-racing': `${A}/music/race.mp3`,
 };
 
 /**
@@ -529,6 +556,45 @@ export const REMOTE_SOUND_KEYS = new Set([
   'paper-place',
   'cloth',
 ]);
+
+/** Contextual playlists uploaded by the owner. Tracks are randomly selected
+ * from the mood named by the current story/race context; absent playlists use
+ * the local soundtrack already mapped to that context. */
+export const MUSIC_MOOD_FOR_TRACK = Object.freeze({
+  'music-mood-warm': 'warm',
+  'music-mood-romantic': 'romantic',
+  'music-mood-dramatic': 'dramatic',
+  'music-mood-cinematic': 'cinematic',
+  'music-mood-epic-victory': 'epic-victory',
+  'music-mood-success': 'success',
+  'music-mood-sad': 'sad',
+  'music-mood-fighting': 'fighting',
+  'music-mood-racing': 'racing',
+  'music-theme-menu': 'warm',
+  'music-story-city': 'cinematic',
+  'music-story-family': 'romantic',
+  'music-story-tension': 'dramatic',
+  'music-story-river': 'sad',
+  'music-story-raceday': 'racing',
+  'music-race': 'racing',
+  'music-results': 'epic-victory',
+  'music-trailer-epic': 'epic-victory',
+  'music-advent-morning': 'warm',
+  'music-advent-evening': 'warm',
+  'music-advent-play': 'racing',
+  'music-advent-night': 'sad',
+  'music-advent-street': 'cinematic',
+  'music-advent-sunday': 'romantic',
+  'music-advent-search': 'dramatic',
+  'music-advent-rain': 'sad',
+  'music-advent-pages': 'success',
+  'music-advent-parade': 'epic-victory',
+  'music-advent-climb': 'success',
+  'music-advent-lots': 'dramatic',
+  'music-advent-carol': 'warm',
+  'music-advent-halfday': 'warm',
+  'music-advent-paypacket': 'success',
+});
 
 /**
  * Sound slots the brief asks for. Earlier builds could not verify a CC0
@@ -566,6 +632,15 @@ export const LAZY_AUDIO = new Set([
   'cinematic-drums',
   'music-race',
   'music-results',
+  'music-mood-warm',
+  'music-mood-romantic',
+  'music-mood-dramatic',
+  'music-mood-cinematic',
+  'music-mood-epic-victory',
+  'music-mood-success',
+  'music-mood-sad',
+  'music-mood-fighting',
+  'music-mood-racing',
   // Field-recorded beds are long files; fetch them when a scene actually needs
   // them instead of making the menu wait for eight megabytes of pit lane.
   'forest-birds',
@@ -798,6 +873,22 @@ export const LAZY_AUDIO = new Set([
   'story-advent20_lamp',
   'story-advent20_breakfast',
   'story-advent20_end',
+  'story-advent21_start',
+  'story-advent21_leela',
+  'story-advent21_dsouza',
+  'story-advent21_mithin',
+  'story-advent21_choice',
+  'story-advent21_hall',
+  'story-advent21_bakery',
+  'story-advent21_end',
+  'story-advent22_start',
+  'story-advent22_nila',
+  'story-advent22_joseph',
+  'story-advent22_leela',
+  'story-advent22_choice',
+  'story-advent22_ask',
+  'story-advent22_note',
+  'story-advent22_end',
   'trailer-line1',
   'trailer-line2',
   'trailer-line3',
@@ -924,6 +1015,15 @@ export const LAZY_AUDIO = new Set([
  * under-attributing is a licence violation.
  */
 export const MUSIC_CREDITS = [
+  { key: 'music-mood-warm', title: 'New Hero in Town (warm fallback)', artist: 'Kevin MacLeod', url: 'https://incompetech.com/', licence: 'Creative Commons: By Attribution 4.0', attributionRequired: true, year: 2019 },
+  { key: 'music-mood-romantic', title: 'Fancy Family (romantic fallback)', artist: 'Rafael Krux', url: 'https://cinematicwaves.com/', licence: 'Public domain, released through FreePD', attributionRequired: false },
+  { key: 'music-mood-dramatic', title: 'Black Knight (dramatic fallback)', artist: 'Rafael Krux', url: 'https://cinematicwaves.com/', licence: 'Public domain, released through FreePD', attributionRequired: false, year: 2014 },
+  { key: 'music-mood-cinematic', title: 'Trailer Epic (cinematic fallback)', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-cinematic-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
+  { key: 'music-mood-epic-victory', title: 'Celebration (epic victory fallback)', artist: 'Alexander Nakarada', url: 'https://alexandernakarada.bandcamp.com/', licence: 'Creative Commons: By Attribution 4.0', attributionRequired: true, year: 2017 },
+  { key: 'music-mood-success', title: 'Fanfare X (success fallback)', artist: 'Alexander Nakarada', url: 'https://alexandernakarada.bandcamp.com/', licence: 'Creative Commons: By Attribution 4.0', attributionRequired: true, year: 2017 },
+  { key: 'music-mood-sad', title: 'River Night (sad fallback)', artist: 'Blind Car Game (generated in-repo)', url: 'https://github.com/Mahicouragw/Blind-car-game/blob/main/scripts/render-cinematic-audio.mjs', licence: 'Original generated audio, no third-party rights', attributionRequired: false },
+  { key: 'music-mood-fighting', title: 'Black Knight (fighting fallback)', artist: 'Rafael Krux', url: 'https://cinematicwaves.com/', licence: 'Public domain, released through FreePD', attributionRequired: false, year: 2014 },
+  { key: 'music-mood-racing', title: 'Celebration (racing fallback)', artist: 'Alexander Nakarada', url: 'https://alexandernakarada.bandcamp.com/', licence: 'Creative Commons: By Attribution 4.0', attributionRequired: true, year: 2017 },
   { key: 'forest-birds', title: 'Forest birds - ambient seamless loop', artist: 'Magnesus', url: 'https://freesound.org/people/Magnesus/sounds/723913/', licence: 'Creative Commons 0', attributionRequired: false },
   { key: 'music-theme-menu', title: 'New Hero in Town', artist: 'Kevin MacLeod', url: 'https://incompetech.com/', licence: 'Creative Commons: By Attribution 4.0', attributionRequired: true, year: 2019 },
   { key: 'music-story-city', title: 'Adventure', artist: 'Rafael Krux', url: 'https://cinematicwaves.com/', licence: 'Public domain, released through FreePD', attributionRequired: false },
@@ -1212,6 +1312,22 @@ export const STORY_VOICE_CREDITS = [
   { key: 'story-advent20_lamp', node: 'advent20_lamp', voice: 'Leela', licence: 'Original generated speech; no third-party rights' },
   { key: 'story-advent20_breakfast', node: 'advent20_breakfast', voice: 'Joseph', licence: 'Original generated speech; no third-party rights' },
   { key: 'story-advent20_end', node: 'advent20_end', voice: 'Narrator', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent21_start', node: 'advent21_start', voice: 'Narrator', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent21_leela', node: 'advent21_leela', voice: 'Leela', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent21_dsouza', node: 'advent21_dsouza', voice: 'Mrs. D’Souza', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent21_mithin', node: 'advent21_mithin', voice: 'Mithin', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent21_choice', node: 'advent21_choice', voice: 'Narrator', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent21_hall', node: 'advent21_hall', voice: 'Nila', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent21_bakery', node: 'advent21_bakery', voice: 'Joseph', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent21_end', node: 'advent21_end', voice: 'Narrator', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent22_start', node: 'advent22_start', voice: 'Narrator', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent22_nila', node: 'advent22_nila', voice: 'Nila', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent22_joseph', node: 'advent22_joseph', voice: 'Joseph', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent22_leela', node: 'advent22_leela', voice: 'Leela', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent22_choice', node: 'advent22_choice', voice: 'Narrator', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent22_ask', node: 'advent22_ask', voice: 'Nila', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent22_note', node: 'advent22_note', voice: 'Joseph', licence: 'Original generated speech; no third-party rights' },
+  { key: 'story-advent22_end', node: 'advent22_end', voice: 'Narrator', licence: 'Original generated speech; no third-party rights' },
   { key: 'story-ch1_argument_choice_b1', node: 'ch1_argument_choice', voice: 'Sudha', licence: 'Original generated speech, no third-party rights' },
   { key: 'story-ch1_argument_choice_b3', node: 'ch1_argument_choice', voice: 'Sudha', licence: 'Original generated speech, no third-party rights' },
   { key: 'story-ch1_offer_b1', node: 'ch1_offer', voice: 'Ramesh', licence: 'Original generated speech, no third-party rights' },
@@ -1490,6 +1606,8 @@ export function createAudio(config = {}) {
    * track must never break a race.
    */
   let remoteManifestPromise = null;
+  let remoteMusicManifestPromise = null;
+  const lastRemoteMusicByMood = new Map();
 
   /**
    * Versioned cloud URL for an owner-recorded sound, or null when the slot has
@@ -1520,6 +1638,41 @@ export function createAudio(config = {}) {
     }
   }
 
+  /** Choose a random public track from the playlist matching this context. */
+  async function remoteMusicUrlFor(name) {
+    const mood = MUSIC_MOOD_FOR_TRACK[name];
+    if (!mood || !fetchImpl) return null;
+    try {
+      if (!remoteMusicManifestPromise) {
+        remoteMusicManifestPromise = (async () => {
+          try {
+            const res = await fetchImpl(`${REMOTE_SOUND_BASE}/music-manifest.json`, { mode: 'cors', credentials: 'omit' });
+            if (!res.ok || typeof res.json !== 'function') return null;
+            return await res.json();
+          } catch {
+            return null;
+          }
+        })();
+      }
+      const entries = (await remoteMusicManifestPromise)?.playlists?.[mood];
+      if (!Array.isArray(entries) || !entries.length) return null;
+      let candidates = entries.filter((entry) => entry && typeof entry.path === 'string');
+      if (candidates.length > 1) {
+        const previous = lastRemoteMusicByMood.get(mood);
+        const withoutPrevious = candidates.filter((entry) => (entry.id ?? entry.path) !== previous);
+        if (withoutPrevious.length) candidates = withoutPrevious;
+      }
+      const entry = candidates[Math.floor(Math.random() * candidates.length)];
+      if (!entry) return null;
+      lastRemoteMusicByMood.set(mood, entry.id ?? entry.path);
+      const safePath = entry.path.split('/').map(encodeURIComponent).join('/');
+      const v = entry.updatedAt ? `?v=${encodeURIComponent(entry.updatedAt)}` : '';
+      return `${REMOTE_SOUND_BASE}/${safePath}${v}`;
+    } catch {
+      return null;
+    }
+  }
+
   async function ensureLoaded(name) {
     ensureContext();
     if (buffers.has(name)) return buffers.get(name);
@@ -1533,8 +1686,11 @@ export function createAudio(config = {}) {
       return null;
     }
     const attempts = [{ url, mode: 'same-origin' }];
-    // Awaited only for remote-capable keys: every other sound keeps the old
-    // synchronous behaviour of starting its fetch before play() returns.
+    // For music, try a random owner-uploaded track from the matching mood first;
+    // for effects, keep the per-slot remote lookup. Either path falls back to
+    // the checked-in recording if cloud storage is unavailable or empty.
+    const remoteMusicUrl = MUSIC_MOOD_FOR_TRACK[name] ? await remoteMusicUrlFor(name) : null;
+    if (remoteMusicUrl) attempts.unshift({ url: remoteMusicUrl, mode: 'cors' });
     if (REMOTE_SOUND_KEYS.has(name)) {
       const remoteUrl = await remoteUrlFor(name);
       if (remoteUrl) attempts.unshift({ url: remoteUrl, mode: 'cors' });
@@ -1930,18 +2086,21 @@ export function createAudio(config = {}) {
         if (!buf) return false;
 
         const previous = api.music.handle;
+        const previousName = api.music.current;
         const handle = api.loop(name, { group: 'music', volume: 0, rate: 1 });
         if (!handle) return false;
         api.music.handle = handle;
         api.music.current = name;
         handle.setVolume(clamp(opts.volume ?? 1, 0, 1));
         if (previous) previous.stop(fade);
+        if (previousName && previousName !== name && MUSIC_MOOD_FOR_TRACK[previousName]) buffers.delete(previousName);
         return true;
       },
 
       stop(fade = 1.0) {
         api.music.pending = null;
         api.music.handle?.stop(fade);
+        if (api.music.current && MUSIC_MOOD_FOR_TRACK[api.music.current]) buffers.delete(api.music.current);
         api.music.handle = null;
         api.music.current = null;
       },

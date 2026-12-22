@@ -364,6 +364,22 @@ export const STORY_VOICE_FILES = {
   advent20_lamp: 'story-advent20_lamp',
   advent20_breakfast: 'story-advent20_breakfast',
   advent20_end: 'story-advent20_end',
+  advent21_start: 'story-advent21_start',
+  advent21_leela: 'story-advent21_leela',
+  advent21_dsouza: 'story-advent21_dsouza',
+  advent21_mithin: 'story-advent21_mithin',
+  advent21_choice: 'story-advent21_choice',
+  advent21_hall: 'story-advent21_hall',
+  advent21_bakery: 'story-advent21_bakery',
+  advent21_end: 'story-advent21_end',
+  advent22_start: 'story-advent22_start',
+  advent22_nila: 'story-advent22_nila',
+  advent22_joseph: 'story-advent22_joseph',
+  advent22_leela: 'story-advent22_leela',
+  advent22_choice: 'story-advent22_choice',
+  advent22_ask: 'story-advent22_ask',
+  advent22_note: 'story-advent22_note',
+  advent22_end: 'story-advent22_end',
 };
 
 /** The manifest key for a node's recording, or null when there is none yet. */

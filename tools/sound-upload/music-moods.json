@@ -1,0 +1,11 @@
+[
+  {"key":"warm","title":"Warm / peaceful","plays":"Menu, home scenes, quiet celebrations and comfortable pauses."},
+  {"key":"romantic","title":"Romantic / love","plays":"Affection, connection, reunion and tender family moments."},
+  {"key":"dramatic","title":"Dramatic tension","plays":"Reveals, hard choices, suspense and uncertain moments."},
+  {"key":"cinematic","title":"Cinematic","plays":"Wide reveals, atmosphere and story transitions."},
+  {"key":"epic-victory","title":"Epic victory","plays":"Race wins, finales and big triumphant moments."},
+  {"key":"success","title":"Success / achievement","plays":"Completed goals, rewards, personal milestones and progress."},
+  {"key":"sad","title":"Sad / reflective","plays":"Loss, quiet reflection, rain and emotional scenes."},
+  {"key":"fighting","title":"Fighting / action","plays":"Action encounters and combat moments in the adventure world."},
+  {"key":"racing","title":"Racing","plays":"Race-day scenes, driving and fast-paced competition."}
+]

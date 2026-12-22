@@ -35,6 +35,7 @@ test('the upload station files and published endpoint source exist', () => {
   assert.ok(existsSync(resolve(here, '../tools/sound-upload/index.html')));
   assert.ok(existsSync(resolve(here, '../docs/REAL-SOUNDS.md')));
   assert.ok(existsSync(resolve(here, '../supabase/functions/upload-sound/index.ts')));
+  assert.ok(existsSync(resolve(here, '../tools/sound-upload/music-moods.json')));
 });
 
 test('the protected upload endpoint allows every canonical slot only and verifies the owner session', () => {
@@ -45,6 +46,15 @@ test('the protected upload endpoint allows every canonical slot only and verifie
   assert.ok(source.includes('user.email.trim().toLowerCase() === OWNER_EMAIL'), 'only the authorized email can publish');
   assert.ok(!source.includes('OWNER_UPLOAD_SECRET'), 'the legacy shared key is not part of the new path');
   assert.ok(!source.includes('body.secret'), 'requests do not send an owner secret');
+  const moods = JSON.parse(readFileSync(resolve(here, '../tools/sound-upload/music-moods.json'), 'utf8'));
+  for (const mood of moods) {
+    assert.ok(source.includes(`'${mood.key}'`), `music endpoint permits ${mood.key}`);
+    assert.ok(htmlHasMusicMood(mood.key), `owner page exposes ${mood.key}`);
+  }
+  assert.ok(source.includes("Deno.env.get('OWNER_UPLOAD_EMAIL')"));
+  function htmlHasMusicMood(key) {
+    return readFileSync(resolve(here, '../owner-sounds.html'), 'utf8').includes(`key:"${key}"`);
+  }
 });
 
 test('the upload station is never published to players', async () => {
@@ -68,6 +78,8 @@ test('the published owner page uses passwordless Google login, not a pasted owne
   assert.ok(html.includes('Sign in with Google'), 'page offers passwordless Google sign-in');
   assert.ok(html.includes('ownerSoundAccessToken'), 'session token is kept only in this browser session');
   assert.ok(html.includes("sessionStorage.removeItem('ownerSoundSecret')"), 'legacy pasted key is cleared');
+  assert.ok(html.includes('music-manifest.json'), 'music playlists are shown from the public playlist manifest');
+  assert.ok(html.includes('12 MB'), 'music allows longer tracks than short effects');
   assert.ok(!html.includes('keyInput') && !html.includes('keyBtn'), 'no owner-key entry form remains');
   assert.ok(!/[0-9a-f]{48,64}/.test(html), 'no private secret is embedded in the page');
   assert.ok(html.includes('noindex'), 'page asks search engines to stay out');

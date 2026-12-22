@@ -63,6 +63,8 @@ export const ADVENT_ENTRIES = {
   advent18: 'advent18_start',
   advent19: 'advent19_start',
   advent20: 'advent20_start',
+  advent21: 'advent21_start',
+  advent22: 'advent22_start',
 };
 
 export const adventId = (day) => `advent${String(day).padStart(2, '0')}`;
@@ -90,7 +92,7 @@ export function adventLabel(chapter) {
   const day = Number(m[1]);
   const title = ADVENT_TITLES[day];
   if (!title) return null;
-  const ordinal = day === 1 ? '1st' : day === 2 ? '2nd' : day === 3 ? '3rd' : `${day}th`;
+  const ordinal = day === 1 || day === 21 ? `${day}st` : day === 2 || day === 22 ? `${day}nd` : day === 3 || day === 23 ? `${day}rd` : `${day}th`;
   return `December ${ordinal}. ${title}`;
 }
 
@@ -140,6 +142,14 @@ export const ADVENT_ART = {
   bonus: {
     src: 'assets/images/advent20-bonus.png',
     alt: 'In Mrs. D’Souza’s warmly lit bakery, Joseph, Leela, Mithin and Nila gather around a table with a cloth, an open metal tin, a folded note, a bright clamp-on work lamp and a tray of buns. Mrs. D’Souza smiles from the doorway beneath the handmade paper star.',
+  },
+  'shortest-day': {
+    src: 'assets/images/advent21-shortest-day.png',
+    alt: 'At early winter dusk in a neighborhood hall, Leela, Nila, Joseph, Mithin and Mrs. D’Souza arrange safe battery lanterns along a clear aisle and around a half-circle of chairs for a small choir rehearsal. Neighbors arrive with folded song sheets; the handmade paper star glows above the doorway.',
+  },
+  'wrapped-box': {
+    src: 'assets/images/advent22-wrapped-box.png',
+    alt: 'In the decorated workshop, Nila and Joseph sit beside a neatly wrapped red gift box. Three smooth wooden rhythm blocks made from workshop offcuts rest on the bench beside it, with the red bakery cart softly visible in the background.',
   },
 };
 
