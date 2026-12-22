@@ -15,6 +15,10 @@
   #sessionBar { background: #1a2129; border: 1px solid #2c3844; border-radius: 12px; padding: 12px; margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   #sessionBar[hidden] { display: none; }
   #progress { font-weight: bold; margin: 14px 0; font-size: 1.05rem; }
+  #musicPanel { margin-top: 26px; }
+  #musicPanel[hidden] { display: none; }
+  #musicPanel > h2 { margin-bottom: 6px; }
+  .track-list { padding-left: 20px; }
   .card { background: #1a2129; border: 1px solid #2c3844; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
   .card.live { border-color: #14532d; }
   .card h2 { font-size: 1.02rem; margin: 0 0 6px; }
@@ -52,13 +56,19 @@
 </div>
 <div id="progress" hidden></div>
 <div id="slots"></div>
-<footer>Max 4&nbsp;MB per sound; MP3/WAV/M4A. Re-upload anytime to replace a sound — players get the new one automatically. This page is not linked from the game.</footer>
+<section id="musicPanel" hidden>
+  <h2>🎼 Mood music playlists</h2>
+  <div class="sub">Upload up to ten tracks per mood (12&nbsp;MB each). When a scene or race needs that mood, the game randomly picks an uploaded track; if a mood has no uploads, its built-in score plays. Your tracks go live for all players. Upload music you own or have permission to share.</div>
+  <div id="musicSlots"></div>
+</section>
+<footer>Sound effects: MP3/WAV/M4A/OGG/WebM, max 4&nbsp;MB. Music: max 12&nbsp;MB per track. This page is not linked from the game.</footer>
 <script>
 const SUPABASE_URL = 'https://tmkpdvljhnlnvbckbnsc.supabase.co';
 const SUPABASE_PUBLIC_KEY = 'sb_publishable_VBLMTp10sQrbO3MwSYyZdQ_Tv4jVCLo';
 const FUNCTION_URL = SUPABASE_URL + '/functions/v1/upload-sound';
 const REMOTE_BASE = SUPABASE_URL + '/storage/v1/object/public/real-sounds';
 const MAX_BYTES = 4 * 1024 * 1024;
+const MAX_MUSIC_BYTES = 12 * 1024 * 1024;
 const SLOTS = [
 {key:"footstep-concrete-0",title:"Footsteps on hard floor — take 1",plays:"Walking on roads and floors.",tip:"Phone on the floor, walk past it in hard shoes on tiles or concrete. 2–4 steps, then stop. Quiet room.",target:"1–3 seconds."},
 {key:"footstep-concrete-1",title:"Footsteps on hard floor — take 2",plays:"Second variation so steps don't repeat.",tip:"Same as take 1 but a slightly different walk — slower, or different shoes.",target:"1–3 seconds."},
@@ -77,15 +87,34 @@ const SLOTS = [
 {key:"paper-place",title:"Paper set on a workbench",plays:"Day 19 inspection checklist; Day 20 bonus note on the table.",tip:"Set one sheet of paper gently onto a wooden or metal bench. Let the brief contact sound finish.",target:"0.3–1 second."},
 {key:"cloth",title:"Soft cloth movement",plays:"Day 19 soft fabric beat; Day 20 bonus tin wrap and shared breakfast.",tip:"Brush or fold a piece of fabric once, gently, near the phone. Avoid speech and loud rustling.",target:"0.5–1.5 seconds."}
 ];
+const MOODS = [
+{key:"warm",title:"Warm / peaceful",plays:"Menu, home scenes, quiet celebrations and comfortable pauses."},
+{key:"romantic",title:"Romantic / love",plays:"Affection, connection, reunion and tender family moments."},
+{key:"dramatic",title:"Dramatic tension",plays:"Reveals, hard choices, suspense and uncertain moments."},
+{key:"cinematic",title:"Cinematic",plays:"Wide reveals, atmosphere and story transitions."},
+{key:"epic-victory",title:"Epic victory",plays:"Race wins, finales and big triumphant moments."},
+{key:"success",title:"Success / achievement",plays:"Completed goals, rewards, personal milestones and progress."},
+{key:"sad",title:"Sad / reflective",plays:"Loss, quiet reflection, rain and emotional scenes."},
+{key:"fighting",title:"Fighting / action",plays:"Action encounters and combat moments in the adventure world."},
+{key:"racing",title:"Racing",plays:"Race-day scenes, driving and fast-paced competition."}
+];
 sessionStorage.removeItem('ownerSoundSecret');
 let ACCESS_TOKEN = sessionStorage.getItem('ownerSoundAccessToken') || '';
 let LIVE = {};
+let MUSIC_LIVE = { playlists: {} };
 const esc = (t) => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function loadManifest() {
-  try {
-    const res = await fetch(REMOTE_BASE + '/manifest.json', { cache: 'no-store' });
-    if (res.ok) LIVE = (await res.json()).files || {};
-  } catch { LIVE = {}; }
+  const [soundResult, musicResult] = await Promise.allSettled([
+    fetch(REMOTE_BASE + '/manifest.json', { cache: 'no-store' }),
+    fetch(REMOTE_BASE + '/music-manifest.json', { cache: 'no-store' }),
+  ]);
+  if (soundResult.status === 'fulfilled' && soundResult.value.ok) {
+    try { LIVE = (await soundResult.value.json()).files || {}; } catch { LIVE = {}; }
+  }
+  if (musicResult.status === 'fulfilled' && musicResult.value.ok) {
+    try { MUSIC_LIVE = await musicResult.value.json(); } catch { MUSIC_LIVE = { playlists: {} }; }
+  }
+  if (!MUSIC_LIVE || typeof MUSIC_LIVE !== 'object' || !MUSIC_LIVE.playlists) MUSIC_LIVE = { playlists: {} };
   render();
 }
 function render() {
@@ -98,8 +127,114 @@ function render() {
   prog.textContent = unlocked ? ('🎧 ' + liveCount + ' / ' + SLOTS.length + ' live for all players') : '';
   const wrap = document.getElementById('slots');
   wrap.innerHTML = '';
+  const musicPanel = document.getElementById('musicPanel');
+  musicPanel.hidden = !unlocked;
+  document.getElementById('musicSlots').innerHTML = '';
   if (!unlocked) return;
   SLOTS.forEach((s, i) => wrap.appendChild(card(s, i)));
+  renderMusicSlots();
+}
+function musicAssetUrl(track) {
+  const path = String(track.path || '').split('/').map(encodeURIComponent).join('/');
+  return REMOTE_BASE + '/' + path + '?v=' + encodeURIComponent(track.updatedAt || '');
+}
+function renderMusicSlots() {
+  const wrap = document.getElementById('musicSlots');
+  MOODS.forEach((mood) => wrap.appendChild(musicCard(mood)));
+}
+function musicCard(mood) {
+  const tracks = Array.isArray(MUSIC_LIVE.playlists?.[mood.key]) ? MUSIC_LIVE.playlists[mood.key] : [];
+  const el = document.createElement('div');
+  el.className = 'card' + (tracks.length ? ' live' : '');
+  const trackMarkup = tracks.length
+    ? '<ol class="track-list">' + tracks.map((track) => '<li><b>' + esc(track.title || 'Untitled track') + '</b><audio controls preload="none" src="' + esc(musicAssetUrl(track)) + '"></audio></li>').join('') + '</ol>'
+    : '<span class="badge missing">No uploads yet — built-in score is used</span>';
+  el.innerHTML = '<h2>' + esc(mood.title) + '</h2>' +
+    '<div class="row"><span class="label">Used for:</span> ' + esc(mood.plays) + '</div>' +
+    '<div class="row"><span class="label">Playlist:</span> ' + tracks.length + ' / 10 tracks. Random track selection on matching scene changes.</div>' +
+    trackMarkup +
+    '<div class="row"><input type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a" aria-label="Add music to ' + esc(mood.title) + '"></div>' +
+    '<div class="row"><label><input class="music-rights" type="checkbox"> I own this track or have permission to publish it for all players.</label></div>' +
+    '<div class="row preview" hidden><span class="label">Preview your file:</span><audio controls></audio></div>' +
+    '<button disabled>' + (tracks.length >= 10 ? 'Playlist full' : 'Choose a file first') + '</button> ' +
+    '<div class="status" role="status" aria-live="polite"></div>';
+  const input = el.querySelector('input[type=file]');
+  const btn = el.querySelector('button');
+  const licenseCheck = el.querySelector('.music-rights');
+  const prevRow = el.querySelector('.preview');
+  const preview = prevRow.querySelector('audio');
+  const status = el.querySelector('.status');
+  let dataUrl = null, ext = '', fileName = '';
+  if (tracks.length >= 10) input.disabled = true;
+  licenseCheck.addEventListener('change', () => {
+    btn.disabled = !dataUrl || !licenseCheck.checked || tracks.length >= 10;
+  });
+  input.addEventListener('change', () => {
+    const file = input.files[0];
+    if (!file) return;
+    if (file.size > MAX_MUSIC_BYTES) {
+      status.innerHTML = '<span class="err">Too large (' + (file.size / 1048576).toFixed(1) + ' MB). Keep music under 12 MB.</span>';
+      input.value = '';
+      dataUrl = null;
+      btn.disabled = true;
+      prevRow.hidden = true;
+      return;
+    }
+    ext = (file.name.split('.').pop() || '').toLowerCase();
+    if (!['mp3', 'wav', 'ogg', 'm4a', 'webm'].includes(ext)) {
+      status.innerHTML = '<span class="err">Use MP3, WAV, OGG, M4A, or WebM.</span>';
+      input.value = '';
+      dataUrl = null;
+      btn.disabled = true;
+      prevRow.hidden = true;
+      return;
+    }
+    fileName = file.name;
+    const reader = new FileReader();
+    reader.onload = () => {
+      dataUrl = reader.result;
+      preview.src = dataUrl;
+      prevRow.hidden = false;
+      btn.disabled = !licenseCheck.checked;
+      btn.textContent = 'Add “' + fileName + '” to playlist';
+      status.textContent = '';
+    };
+    reader.readAsDataURL(file);
+  });
+  btn.addEventListener('click', async () => {
+    if (!dataUrl) return;
+    btn.disabled = true;
+    status.textContent = 'Uploading and publishing…';
+    try {
+      const res = await fetch(FUNCTION_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SUPABASE_PUBLIC_KEY,
+          Authorization: 'Bearer ' + ACCESS_TOKEN,
+        },
+        body: JSON.stringify({ type: 'music', mood: mood.key, title: fileName, ext, dataBase64: dataUrl.split(',')[1] }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (res.status === 401 || res.status === 403) {
+        ACCESS_TOKEN = '';
+        sessionStorage.removeItem('ownerSoundAccessToken');
+        render();
+        document.getElementById('gateMsg').textContent = 'This Google account is not authorized or the session expired. Sign in with the owner account.';
+        document.getElementById('signInBtn').focus();
+        return;
+      }
+      if (!res.ok) throw new Error(body.error || 'upload failed');
+      status.innerHTML = '<span class="ok">🎉 Added to the ' + esc(mood.title) + ' playlist for all players.</span>';
+      input.value = '';
+      dataUrl = null;
+      setTimeout(loadManifest, 700);
+    } catch (error) {
+      status.innerHTML = '<span class="err">Failed: ' + esc(error.message) + '</span>';
+      btn.disabled = !dataUrl || !licenseCheck.checked || tracks.length >= 10;
+    }
+  });
+  return el;
 }
 function card(s, i) {
   const live = LIVE[s.key];

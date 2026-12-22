@@ -135,7 +135,7 @@ export function buildEasyWorldScreen({ area, gameState, screens, speech, audio, 
         const fighting = !!world.state.monster;
         if (fighting !== lastFighting) {
           lastFighting = fighting;
-          bus.emit('scene:music', fighting ? { scene: 'forest', track: 'music-story-tension' } : { scene: 'forest', track: trackForScreen('forest') });
+          bus.emit('scene:music', fighting ? { scene: 'forest', track: 'music-mood-fighting' } : { scene: 'forest', track: trackForScreen('forest') });
         }
       }
       if (area !== 'ground' && world.state.speed > 0) {

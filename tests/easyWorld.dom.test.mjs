@@ -316,14 +316,14 @@ test('walking through the gates travels for real: city to forest and back', () =
   app.destroy();
 });
 
-test('forest fights switch the music to tension and restore it after', () => {
+test('forest fights switch to the fighting playlist and restore it after', () => {
   const { app } = boot(); const screen = start(app, 'forest');
   const tracks = [];
   const off = bus.on('scene:music', (p) => tracks.push(p.track));
   screen.world.state.distance = 23.8; screen.world.state.maxDistance = 23.8; screen.world.state.nextCoinAt = 100000;
   screen.world.pressStart(); screen.tick(0.5);
   assert.ok(screen.world.state.monster, 'a creature spawns');
-  assert.equal(tracks[tracks.length - 1], 'music-story-tension');
+  assert.equal(tracks[tracks.length - 1], 'music-mood-fighting');
   screen.world.state.monster.health = 25; screen.handleGesture('tap', {});
   screen.tick(0.1);
   assert.equal(screen.world.state.monster, null);

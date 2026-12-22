@@ -1,16 +1,22 @@
-// Owner sound publisher. Authentication is a Supabase Google session for the
-// single OWNER_UPLOAD_EMAIL allowlisted in project secrets; no client-side owner key.
+// Owner sound and music publisher. Auth is a Google session for the single
+// OWNER_UPLOAD_EMAIL allowlisted in project secrets; no client-side owner key.
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const SUPABASE_ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const OWNER_EMAIL = (Deno.env.get('OWNER_UPLOAD_EMAIL') ?? '').trim().toLowerCase();
 const BUCKET = 'real-sounds';
-const MAX_RAW_BYTES = 4 * 1024 * 1024;
+const MAX_SOUND_BYTES = 4 * 1024 * 1024;
+const MAX_MUSIC_BYTES = 12 * 1024 * 1024;
+const MAX_TRACKS_PER_MOOD = 10;
 const ALLOWED_SLOTS = new Set([
   'footstep-concrete-0', 'footstep-concrete-1', 'footstep-grass-0', 'footstep-wood-0',
   'cinematic-drums', 'cinematic-impact', 'cinematic-ticks', 'transition-whoosh',
   'water-splash', 'crowd-cheer', 'door-open', 'door-close', 'coins',
   'metal-click', 'paper-place', 'cloth',
+]);
+const ALLOWED_MOODS = new Set([
+  'warm', 'romantic', 'dramatic', 'cinematic', 'epic-victory',
+  'success', 'sad', 'fighting', 'racing',
 ]);
 const MIME: Record<string, string> = {
   mp3: 'audio/mpeg', wav: 'audio/wav', ogg: 'audio/ogg', m4a: 'audio/mp4', webm: 'audio/webm',
@@ -48,6 +54,33 @@ async function authorizedOwner(req: Request): Promise<boolean> {
     && Boolean(user.email_confirmed_at);
 }
 
+const storageAuth = () => ({
+  apikey: SERVICE_KEY,
+  Authorization: 'Bearer ' + SERVICE_KEY,
+  'x-upsert': 'true',
+});
+
+async function readManifest(path: string, fallback: Record<string, unknown>) {
+  try {
+    const cur = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
+      headers: { apikey: SERVICE_KEY, Authorization: 'Bearer ' + SERVICE_KEY },
+    });
+    if (cur.ok) return await cur.json();
+  } catch {
+    // First upload: no manifest yet.
+  }
+  return fallback;
+}
+
+async function writeManifest(path: string, value: unknown): Promise<boolean> {
+  const response = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
+    method: 'POST',
+    headers: { ...storageAuth(), 'content-type': 'application/json' },
+    body: JSON.stringify(value),
+  });
+  return response.ok;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.headers.get('origin') && req.headers.get('origin') !== ALLOWED_ORIGIN) {
@@ -68,7 +101,13 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'sign-in could not be verified; please sign in again' }, 401);
   }
   if (!isOwner) return json({ error: 'sign in with the authorized Google account' }, 403);
-  if (typeof body.slot !== 'string' || !ALLOWED_SLOTS.has(body.slot)) return json({ error: 'unknown slot' }, 400);
+
+  const isMusic = body.type === 'music';
+  const musicMood = isMusic && typeof body.mood === 'string' ? body.mood : '';
+  const soundSlot = typeof body.slot === 'string' ? body.slot : '';
+  if (isMusic ? !ALLOWED_MOODS.has(musicMood) : (!soundSlot || !ALLOWED_SLOTS.has(soundSlot))) {
+    return json({ error: isMusic ? 'unknown music mood' : 'unknown sound slot' }, 400);
+  }
 
   const ext = String(body.ext || '').toLowerCase();
   if (!MIME[ext]) return json({ error: 'bad format (mp3, wav, ogg, m4a, webm)' }, 400);
@@ -78,32 +117,62 @@ Deno.serve(async (req: Request) => {
   } catch {
     return json({ error: 'bad audio data' }, 400);
   }
-  if (!raw.length || raw.length > MAX_RAW_BYTES) return json({ error: 'audio must be between 1 byte and 4 MB' }, 400);
+  const maxBytes = isMusic ? MAX_MUSIC_BYTES : MAX_SOUND_BYTES;
+  if (!raw.length || raw.length > maxBytes) {
+    return json({ error: `audio must be between 1 byte and ${isMusic ? '12' : '4'} MB` }, 400);
+  }
 
-  const auth = { apikey: SERVICE_KEY, Authorization: 'Bearer ' + SERVICE_KEY, 'x-upsert': 'true' };
-  const path = body.slot + '.' + ext;
+  if (isMusic) {
+    const manifestPath = 'music-manifest.json';
+    const manifest = await readManifest(manifestPath, { playlists: {} }) as {
+      playlists?: Record<string, Array<{ id: string; path: string; title: string; updatedAt: string }>>;
+    };
+    if (!manifest.playlists || typeof manifest.playlists !== 'object') manifest.playlists = {};
+    const playlist = Array.isArray(manifest.playlists[musicMood]) ? manifest.playlists[musicMood] : [];
+    if (playlist.length >= MAX_TRACKS_PER_MOOD) {
+      return json({ error: `This playlist already has ${MAX_TRACKS_PER_MOOD} tracks. Remove one before adding another.` }, 409);
+    }
+
+    const id = crypto.randomUUID();
+    const title = String(body.title || 'Untitled music track')
+      .replace(/[\\/\u0000-\u001f<>]/g, '')
+      .trim()
+      .slice(0, 100) || 'Untitled music track';
+    const path = `music/${musicMood}/${id}.${ext}`;
+    const put = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
+      method: 'POST',
+      headers: { ...storageAuth(), 'content-type': MIME[ext] },
+      body: raw,
+    });
+    if (!put.ok) return json({ error: 'music upload failed' }, 502);
+
+    const entry = { id, path, title, updatedAt: new Date().toISOString() };
+    manifest.playlists[musicMood] = [...playlist, entry];
+    if (!await writeManifest(manifestPath, manifest)) {
+      await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
+        method: 'DELETE',
+        headers: { apikey: SERVICE_KEY, Authorization: 'Bearer ' + SERVICE_KEY },
+      }).catch(() => {});
+      return json({ error: 'music uploaded but playlist could not be published; please retry' }, 502);
+    }
+    return json({ ok: true, type: 'music', mood: musicMood, track: entry });
+  }
+
+  const path = soundSlot + '.' + ext;
   const put = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
     method: 'POST',
-    headers: { ...auth, 'content-type': MIME[ext] },
+    headers: { ...storageAuth(), 'content-type': MIME[ext] },
     body: raw,
   });
   if (!put.ok) return json({ error: 'storage upload failed' }, 502);
 
-  let manifest: { files: Record<string, { path: string; updatedAt: string }> } = { files: {} };
-  try {
-    const cur = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/manifest.json`, {
-      headers: { apikey: SERVICE_KEY, Authorization: 'Bearer ' + SERVICE_KEY },
-    });
-    if (cur.ok) manifest = await cur.json();
-  } catch {
-    // First upload: no manifest yet.
+  const manifest = await readManifest('manifest.json', { files: {} }) as {
+    files?: Record<string, { path: string; updatedAt: string }>;
+  };
+  if (!manifest.files || typeof manifest.files !== 'object') manifest.files = {};
+  manifest.files[soundSlot] = { path, updatedAt: new Date().toISOString() };
+  if (!await writeManifest('manifest.json', manifest)) {
+    return json({ error: 'sound uploaded but manifest could not be published; please retry' }, 502);
   }
-  if (!manifest || typeof manifest !== 'object' || !manifest.files) manifest = { files: {} };
-  manifest.files[body.slot] = { path, updatedAt: new Date().toISOString() };
-  await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/manifest.json`, {
-    method: 'POST',
-    headers: { ...auth, 'content-type': 'application/json' },
-    body: JSON.stringify(manifest),
-  });
-  return json({ ok: true, path });
+  return json({ ok: true, type: 'sound', path });
 });

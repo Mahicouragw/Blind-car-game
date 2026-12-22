@@ -11,6 +11,7 @@ import {
   eagerAudioNames,
   LAZY_AUDIO,
   MUSIC_CREDITS,
+  MUSIC_MOOD_FOR_TRACK,
   STORY_VOICE_CREDITS,
   musicAttributionLines,
 } from '../src/core/audio.js';
@@ -277,6 +278,37 @@ test('a music bed is fetched only when it is first played', async () => {
   // It runs on the music bus, so the settings volume and the speech duck apply.
   const musicGain = fake.gains[2];
   assert.ok(musicGain, 'the music group gain should exist');
+});
+
+test('the correct mood playlist is chosen randomly and does not repeat its last track immediately', async () => {
+  const fake = createFakeAudioContext();
+  const requested = [];
+  const playlist = {
+    playlists: {
+      racing: [
+        { id: 'r1', path: 'music/racing/one.mp3', updatedAt: '1' },
+        { id: 'r2', path: 'music/racing/two.mp3', updatedAt: '2' },
+      ],
+    },
+  };
+  const fetch = async (url) => {
+    requested.push(String(url));
+    if (String(url).endsWith('/music-manifest.json')) {
+      return { ok: true, status: 200, json: async () => playlist };
+    }
+    return { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(64) };
+  };
+  const audio = createAudio({ getSettings: () => ({ music: true }), AudioContext: fake.AudioContext, fetch });
+  await audio.unlock();
+  assert.equal(MUSIC_MOOD_FOR_TRACK['music-race'], 'racing');
+  assert.equal(await audio.music.play('music-race'), true);
+  const first = requested.find((url) => url.includes('/music/racing/'));
+  assert.ok(first, 'an uploaded racing playlist entry should be fetched');
+  audio.music.stop(0);
+  assert.equal(await audio.music.play('music-race'), true);
+  const tracks = requested.filter((url) => url.includes('/music/racing/'));
+  assert.equal(tracks.length, 2);
+  assert.notEqual(tracks[0], tracks[1], 'it avoids the last track when the playlist has alternatives');
 });
 
 test('playing an unloaded effect fetches it so the next play works', async () => {

@@ -16,6 +16,24 @@ The edge function validates the signed-in account against a server-side email
 allowlist before it accepts any upload; a publishable browser API key alone
 cannot publish sounds. Re-upload anytime to replace a sound.
 
+## Mood-based music playlists
+
+The same publisher accepts longer music files (up to 12 MB, ten tracks per mood). The owner page groups uploads into nine playlists: warm/peaceful, romantic/love, dramatic, cinematic, epic victory, success, sad/reflective, fighting/action, and racing. Upload at least one track to a mood; if its playlist is empty, the game's existing local score remains the fallback. When a matching scene starts, the player randomly selects an uploaded track from that mood, avoiding an immediate repeat when there is more than one choice. The selection crossfades through the existing music bus and respects the player's music volume setting.
+
+| Mood | Situations mapped in the game |
+|---|---|
+| Warm / peaceful | Main menu, home scenes, quiet celebrations, several Advent days |
+| Romantic / love | Family affection, gentle Sunday and reunion moments |
+| Dramatic tension | Story pressure, suspense, search and hard choices |
+| Cinematic | City reveals, transitions and December 21's community-hall story |
+| Epic victory | Race results, parade and major finales |
+| Success / achievement | Pay packet, progress, completed goals and rewards |
+| Sad / reflective | River, rain, night and reflective Advent scenes |
+| Fighting / action | Adventure-world combat encounters |
+| Racing | Race day and driving sessions |
+
+Only upload music that you own or are licensed to redistribute in the public game. Playlist files and their mood manifest are public so every player can stream them; the upload endpoint remains restricted to the signed-in owner.
+
 ## How the game picks recordings up
 
 - `src/core/audio.js` keeps `REMOTE_SOUND_BASE` + `REMOTE_SOUND_KEYS` (public

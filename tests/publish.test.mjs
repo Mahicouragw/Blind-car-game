@@ -135,7 +135,14 @@ test('audio manifest keys and paths are unique', () => {
   // These paths are shared ON PURPOSE: pause, resume and exit reuse the CC0
   // Kenney interface recordings (close, open, back) exactly as documented in
   // core/audio.js. Anything else sharing a file is a copy-paste mistake.
-  const ALIAS_OF = { 'ui-pause': 'ui-close', 'ui-resume': 'ui-open', 'ui-exit': 'ui-back', 'sword-hit': 'ui-tick', 'monster-hit': 'generic-light', 'loot-drop': 'coins-2', 'path-turn': 'cloth' };
+  const ALIAS_OF = {
+    'ui-pause': 'ui-close', 'ui-resume': 'ui-open', 'ui-exit': 'ui-back', 'sword-hit': 'ui-tick', 'monster-hit': 'generic-light', 'loot-drop': 'coins-2', 'path-turn': 'cloth',
+    'music-mood-warm': 'music-theme-menu', 'music-mood-romantic': 'music-story-family',
+    'music-mood-dramatic': 'music-story-tension', 'music-mood-cinematic': 'music-trailer-epic',
+    'music-mood-epic-victory': 'music-results', 'music-mood-success': 'music-results',
+    'music-mood-sad': 'music-story-river', 'music-mood-fighting': 'music-story-tension',
+    'music-mood-racing': 'music-race',
+  };
   const byPath = new Map();
   const shared = [];
   for (const [key, url] of Object.entries(AUDIO_MANIFEST)) {
