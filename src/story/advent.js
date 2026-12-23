@@ -65,6 +65,7 @@ export const ADVENT_ENTRIES = {
   advent20: 'advent20_start',
   advent21: 'advent21_start',
   advent22: 'advent22_start',
+  advent23: 'advent23_start',
 };
 
 export const adventId = (day) => `advent${String(day).padStart(2, '0')}`;
@@ -150,6 +151,10 @@ export const ADVENT_ART = {
   'wrapped-box': {
     src: 'assets/images/advent22-wrapped-box.png',
     alt: 'In the decorated workshop, Nila and Joseph sit beside a neatly wrapped red gift box. Three smooth wooden rhythm blocks made from workshop offcuts rest on the bench beside it, with the red bakery cart softly visible in the background.',
+  },
+  rehearsal: {
+    src: 'assets/images/advent23-rehearsal.png',
+    alt: 'A small group rehearses a carol in a circle of chairs in the neighborhood hall. Nila holds three wooden rhythm blocks; Leela and Joseph listen, and Arun keeps time from a chair beside a clear aisle. Song sheets rest on a low table.',
   },
 };
 

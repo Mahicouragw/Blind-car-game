@@ -28,6 +28,7 @@ export const KEYBOARD_MAP = {
   KeyD: 'steerRight',
   KeyU: 'requestUturn',
   KeyR: 'requestRespawn',
+  KeyC: 'chooseStraight',
   // interface
   Enter: 'activate',
   NumpadEnter: 'activate',
@@ -51,6 +52,7 @@ export function keyboardHelpLines() {
     'Brake: S or the down arrow, held.',
     'Handbrake: the space bar, held. The handbrake makes the car slide. The touch double-tap-and-hold now sounds the horn, not the handbrake.',
     'Steer gradually: A and D, or the left and right arrows. Steering is never instant.',
+    'In Easy Racing Ground, A or the left arrow chooses a left road, D or the right arrow chooses right, and C chooses straight at a junction.',
     'Request a U-turn: U. It only turns where the track allows it.',
     'Recover onto the track: R.',
     'Activate the focused control: Enter.',

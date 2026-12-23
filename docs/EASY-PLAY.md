@@ -50,12 +50,14 @@ menu reads that area's controls. There is no time limit or tutorial gate.
 - The car starts driving automatically at a gentle speed.
 - Hold **more than three seconds** to accelerate; release and it keeps driving.
 - Single tap, or hold one/two seconds and release, to stop and stay stopped.
-- Each default ground leg is 500 metres. One early call says **Turn left/right in 500 metres**; no automatic coin/distance chatter follows until **50 metres**, when it says **Turn left/right now**. Forest/city walking guidance is unchanged.
+- The route has spoken junctions with real left, straight and right choices; legs are 350–500 metres. At a multi-road junction, choose left/right with a swipe or A/D, or swipe up / press C to go straight. The car turns automatically at the junction. If only one road is open, it takes that road automatically. If a player reaches a multi-road junction without choosing, the car stops safely and waits rather than crashing. Directions are announced early and again at 50 metres. Forest/city walking guidance is unchanged.
 - **Double tap and hold the second press over one second** for a real recorded car horn. Release stops the horn. It is not acceleration or a handbrake; it does not trigger the short-hold stop on release. Single tap still brakes immediately. The first contact brakes for safety; the second contact restores the previous cruise for the compound horn gesture.
-- Swipe the announced direction to select the upcoming turn, even before reaching
-  it. The actual turn happens automatically at the junction, not at the swipe.
-- A wrong-direction swipe is explained so it can be corrected. Missing a junction
-  causes a barrier crash and stops the car. The menu selects **Try again** and waits indefinitely. Single tap only confirms it; double tap starts a new attempt. Back does not resume a wreck. Earned coins are kept.
+- Choose an available road at a multi-road junction before reaching it. The
+  actual turn happens automatically at the junction, not at the swipe. An
+  unavailable exit is rejected and the valid choice remains selected. If no
+  choice is made, the car stops safely at the junction and waits; choosing a
+  road resumes automatic driving. No crash or retry is required for a missed
+  route choice.
 - One coin every 25 metres, with no finite limit on the route. Pickup sounds play
   for every coin; automatic coin speech is silent in the ground to leave room for directions. Where am I reads the total on request.
 - Petrol burns with distance, not while paused or stationary. Low fuel is spoken.

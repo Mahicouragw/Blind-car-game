@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createEasyWorld, ACCELERATE_HOLD_MS, fairOpen } from '../src/play/easyWorld.js';
+import { createEasyWorld, ACCELERATE_HOLD_MS, fairOpen, GROUND_ROUTE } from '../src/play/easyWorld.js';
 import { coerceSave } from '../src/core/save.js';
 import { createGestureRecognizer } from '../src/input/gestures.js';
 import { PLAY_ZONE } from '../src/ui/easyWorldScreen.js';
@@ -36,42 +36,79 @@ test('cancelling a hold never accelerates', () => {
   const w = createEasyWorld(); w.tap(); w.pressStart(); w.pressEnd(4000, true);
   advance(w, 2); assert.equal(w.state.speed, 0);
 });
-test('a swipe selects a turn; the car turns only at the junction', () => {
-  const w = createEasyWorld(); w.swipe('right');
+test('a left/right choice selects a real branch; the assisted car turns at the junction', () => {
+  const w = createEasyWorld();
+  assert.deepEqual(w.segment().directions, ['left', 'straight', 'right']);
+  w.swipe('right');
   assert.equal(w.state.leg, 0); assert.equal(w.state.queuedTurn, 'right');
   w.state.remaining = 1; w.update(0.1);
-  assert.equal(w.state.leg, 1); assert.equal(w.state.turns, 1);
-  assert.equal(w.segment().direction, 'left'); assert.equal(w.state.queuedTurn, null);
+  assert.equal(w.state.leg, 3); assert.equal(w.state.turns, 1);
+  assert.deepEqual(w.segment().directions, ['straight', 'right']);
+  assert.equal(w.state.queuedTurn, null);
   assert.match(words(w), /Turning right/);
 });
-test('wrong-direction swipe is corrected, never silently accepted', () => {
-  const w = createEasyWorld(); w.swipe('left');
-  assert.equal(w.state.queuedTurn, null); assert.match(words(w), /Not left. Take right/);
+test('swipe up selects the straight road at a multi-road junction', () => {
+  const w = createEasyWorld(); w.swipe('up');
+  assert.equal(w.state.queuedTurn, 'straight');
+  w.state.remaining = 1; w.update(0.1);
+  assert.equal(w.state.leg, 2);
+  assert.match(words(w), /Continuing straight/);
 });
-test('missing a junction stops indefinitely; only manual retry restarts, keeping coins', () => {
+test('a single available road is taken automatically without a choice', () => {
+  const route = [
+    { metres: 10, directions: ['left'], next: { left: 1 } },
+    { metres: 10, directions: ['straight'], next: { straight: 0 } },
+  ];
+  const w = createEasyWorld({ route });
+  assert.equal(w.state.queuedTurn, 'left');
+  w.state.remaining = 1; w.update(0.1);
+  assert.equal(w.state.leg, 1); assert.equal(w.state.queuedTurn, 'straight');
+  assert.match(words(w), /Turning left/);
+  w.state.remaining = 1; w.update(0.1);
+  assert.equal(w.state.leg, 0);
+  assert.match(words(w), /Continuing straight/);
+});
+test('an unavailable exit is rejected while the only valid road stays queued', () => {
+  const w = createEasyWorld({ route: [{ metres: 500, directions: ['right'] }] });
+  w.swipe('left');
+  assert.equal(w.state.queuedTurn, 'right');
+  assert.match(words(w), /That exit is not available. Choose right/);
+});
+test('reaching a multi-road junction without choosing stops safely and waits', () => {
   const wallet={coins:9}; const w=createEasyWorld({wallet});
   w.state.remaining=1; w.update(0.1);
-  assert.equal(w.state.out,true); assert.equal(w.state.speed,0);
-  assert.equal(w.state.menu,true); assert.equal(w.state.paused,true);
-  assert.match(words(w),/Choose Try again/); advance(w,60);
-  assert.equal(w.state.out,true); assert.equal(w.state.speed,0);
-  assert.equal(w.closeMenu(),false); assert.equal(w.state.menu,true);
-  assert.equal(w.retry(),true); assert.equal(w.state.out,false);
-  assert.equal(w.state.speed,12); assert.equal(wallet.coins,9);
-  assert.equal(w.retry(),false,'retry is not available during live driving');
+  assert.equal(w.state.out,false); assert.equal(w.state.waitingAtJunction,true);
+  assert.equal(w.state.speed,0); assert.equal(w.state.menu,false);
+  assert.match(words(w),/Junction. Stopped safely. Junction now. Choose left, straight, or right/);
+  advance(w,60);
+  assert.equal(w.state.waitingAtJunction,true); assert.equal(wallet.coins,9);
+  w.swipe('up'); assert.equal(w.state.waitingAtJunction,false); assert.equal(w.state.speed,12);
+  w.update(0.1); assert.equal(w.state.leg,2); assert.equal(w.state.out,false);
 });
-test('turn calls once at 500m, complete routine silence until 50m, then turn now', () => {
-  const w=createEasyWorld(); w.update(0.1);
-  assert.match(words(w),/Turn right in 500 metres/);
+test('junction choices are announced early and again at the decision point', () => {
+  const w=createEasyWorld(); w.update(0.001);
+  assert.match(words(w),/Junction in 500 metres. Choose left, straight, or right/);
   for(const distance of [490,450,400,300,200,100,51]) {
     w.state.remaining=distance; advance(w,0.01); w.update(0.001);
     assert.equal(words(w),'',`silent at ${distance}m`);
   }
-  w.state.remaining=50; w.update(0.001); assert.match(words(w),/^Turn right now\./);
-  advance(w,1); assert.equal(words(w),'','no repeated urgent chatter');
+  w.state.remaining=50; w.update(0.001);
+  assert.match(words(w),/^Junction now. Choose left, straight, or right/);
   w.swipe('right'); w.drain(); w.state.remaining=1; w.update(0.1);
-  assert.match(words(w),/Turning right. Next: left in 500 metres/);
-  w.state.remaining=50; w.update(0.001); assert.match(words(w),/Turn left now/);
+  assert.match(words(w),/Turning right. Junction in 400 metres. Choose straight or right/);
+  w.state.remaining=50; w.update(0.001);
+  assert.match(words(w),/Junction now. Choose straight or right/);
+});
+test('every ground route leg has a real road and a valid branch map', () => {
+  for (const leg of GROUND_ROUTE) {
+    assert.ok(leg.metres >= 350 && leg.metres <= 500);
+    assert.ok(leg.directions.length >= 1);
+    for (const direction of leg.directions) assert.ok(['left', 'straight', 'right'].includes(direction));
+    for (const [direction, next] of Object.entries(leg.next)) {
+      assert.ok(leg.directions.includes(direction));
+      assert.ok(Number.isInteger(next) && next >= 0 && next < GROUND_ROUTE.length);
+    }
+  }
 });
 test('fuel really burns with distance; empty tank stops, pauses, and opens menu', () => {
   const w = createEasyWorld(); const initial = w.state.fuel; advance(w, 2);
@@ -200,12 +237,15 @@ test('default mix, one-time legacy-default migration, and custom-volume preserva
   assert.deepEqual(coerceSave(chosen).save,chosen,'migration is idempotent');
 });
 
-test('every default ground leg allows a truthful 500m first warning', () => {
+test('every default ground leg uses an honest first warning matching its real exits', () => {
   const w=createEasyWorld();
-  for(let i=0;i<8;i++) {
-    assert.equal(w.segment().metres,500);
-    w.swipe(w.segment().direction); w.state.remaining=1; w.update(0.1); w.drain();
-    advance(w,1); assert.equal(words(w),'','next-leg initial direction is not repeated');
+  for(let i=0;i<GROUND_ROUTE.length;i++) {
+    w.state.leg=i; w.state.remaining=GROUND_ROUTE[i].metres;
+    w.state.earlySaid=false; w.state.nowSaid=false;
+    w.update(0.01);
+    const announcement = words(w);
+    assert.match(announcement, new RegExp(`in ${GROUND_ROUTE[i].metres} metres`));
+    for(const direction of GROUND_ROUTE[i].directions) assert.match(announcement, new RegExp(direction));
   }
 });
 

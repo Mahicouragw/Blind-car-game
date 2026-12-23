@@ -49,6 +49,7 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(20, day(11, 25)), 'open', 'day twenty has finished content');
   assert.equal(adventDayStatus(21, day(11, 25)), 'open', 'day twenty-one has finished content');
   assert.equal(adventDayStatus(22, day(11, 25)), 'open', 'day twenty-two has finished content');
+  assert.equal(adventDayStatus(23, day(11, 25)), 'open', 'day twenty-three has finished content');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -880,6 +881,35 @@ test('day twenty-two is a complete accessible story with two no-pressure gift ro
 
 test('day twenty-two uses the warm random mood playlist', () => {
   assert.equal(trackForChapter('advent22'), 'music-mood-warm');
+});
+
+test('day twenty-three rehearses with two welcoming, accessible approaches', () => {
+  assert.equal(CHAPTER_ENTRIES.advent23, 'advent23_start');
+  assert.equal(adventLabel('advent23'), 'December 23rd. The Rehearsal');
+  assert.equal(trackForChapter('advent23'), 'music-mood-warm');
+  for (const [choice, flag, branch] of [[0, 'circle', 'advent23_circle'], [1, 'pairs', 'advent23_pairs']]) {
+    const engine = createStoryEngine({});
+    let node = engine.goto('advent23_start');
+    const seen = [];
+    let guard = 0;
+    while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+      seen.push(node.id);
+      assert.equal(node.kind, 'scene');
+      node = node.choices?.length ? engine.choose(choice) : engine.advance();
+    }
+    assert.equal(node?.id, 'advent23_end');
+    assert.equal(engine.state.flags.adventRehearsal, flag);
+    assert.ok(seen.includes(branch), `${branch} is reached for choice ${choice}`);
+    for (const id of [...seen, 'advent23_end']) {
+      const scene = STORY_NODES[id];
+      const key = storyVoiceKey(id);
+      assert.ok(key, `${id} has a recorded narrator or character voice`);
+      assert.ok(AUDIO_MANIFEST[key], `${id} recording resolves`);
+      assert.ok(adventArt(scene.art), `${id} has accessible art`);
+      const cues = scene.sfx == null ? [] : (Array.isArray(scene.sfx) ? scene.sfx : [scene.sfx]);
+      for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
+    }
+  }
 });
 
 test('day twenty uses the uploadable cloth and metal-click effect slots', () => {
