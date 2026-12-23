@@ -222,19 +222,23 @@ test('local sound controls independently change, clamp, announce and persist bot
   assert.equal(s.isMenu,true); app.destroy();
 });
 
-test('crash selects Try again; single tap anywhere only confirms; back cannot resume the wreck', () => {
+test('multi-road junction stops safely; a swipe resumes the auto-driving route', () => {
   const {app}=boot(10); const s=start(app); s.world.state.remaining=1; s.tick(0.1);
-  assert.equal(s.playing,false); assert.equal(s.isMenu,true); assert.equal(s.world.state.speed,0);
-  assert.equal(s.focusRing.current.label,'Try again');
-  for(let i=0;i<400;i++)s.tick(0.25);
-  assert.equal(s.world.state.out,true); assert.equal(s.world.state.speed,0);
-  const wrong=s.focusItems.find(b=>b.label==='Main menu').element;
-  bus.emit('gesture:tap',{zone:{role:'menu',element:wrong}});
-  assert.equal(s.focusRing.current.label,'Try again'); assert.equal(s.world.state.out,true);
-  s.closeMenu(); assert.equal(s.isMenu,true); assert.equal(s.world.state.out,true);
-  bus.emit('gesture:doubleTap',{zone:{role:'menu',element:wrong}});
-  assert.equal(s.world.state.out,false); assert.equal(s.playing,true); assert.equal(s.world.state.speed,12);
+  assert.equal(s.playing,true); assert.equal(s.isMenu,false); assert.equal(s.world.state.speed,0);
+  assert.equal(s.world.state.waitingAtJunction,true);
+  assert.match(window.speechSynthesis.spoken.join(' '),/Junction. Stopped safely. Junction now. Choose left, straight, or right/);
+  s.world.swipe('up'); s.tick(0.1);
+  assert.equal(s.playing,true); assert.equal(s.world.state.waitingAtJunction,false);
+  assert.equal(s.world.state.speed,12); assert.equal(s.world.state.leg,2);
   assert.equal(app.gameState.save.coins,10); app.destroy();
+});
+
+test('keyboard C selects straight at an Easy Racing Ground junction', () => {
+  const {app}=boot(); const s=start(app);
+  bus.emit('key:down',{action:'chooseStraight',code:'KeyC'});
+  assert.equal(s.world.state.queuedTurn,'straight');
+  assert.match(window.speechSynthesis.spoken.join(' '),/Straight selected/);
+  app.destroy();
 });
 
 test('PHONE horn: second press held >1s, release never stops or accelerates; single tap still brakes', () => {

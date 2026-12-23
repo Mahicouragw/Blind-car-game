@@ -10,7 +10,7 @@ export const PLAY_ZONE = {
 };
 const TITLES = { ground: 'Easy Racing Ground', forest: 'Forest Adventure', city: 'City Walk', christmas: 'Christmas Bolt Fair', house: 'Explore House' };
 export const EASY_CONTROLS = {
-  ground: 'The car drives automatically. Hold more than three seconds and release to accelerate and keep driving. Single tap, or hold one or two seconds and release, to stop. At 500 metres hear the direction, then no automatic chatter until 50 metres: turn now. Double tap and hold the second press over one second to sound the recorded car horn; release to stop the horn. Swipe left or right to select the next turn; the car turns at the junction. After a missed turn or crash the car stops. Choose Try again yourself; it never restarts automatically. Coins come as you drive. Petrol runs out; its menu opens automatically.',
+  ground: 'The car drives automatically. Hold more than three seconds and release to accelerate and keep driving. Single tap, or hold one or two seconds and release, to brake and stop. At a junction with several roads, swipe left or right to choose, or swipe up to go straight; the car turns there automatically. If there is only one road, it takes it automatically. If you reach a choice without selecting, the car stops safely and waits for you. On a keyboard, A or D chooses left or right and C chooses straight. Double tap and hold the second press over one second to sound the recorded car horn; release to stop the horn. Coins come as you drive. Petrol runs out; its menu opens automatically.',
   forest: 'Hold to walk; release to stop. Double tap to sit or stand. Swipe left or right to follow a path. Swipe down to walk backward, and again to walk forward. Swipe up at the forest entrance to return to the city. Monsters are announced ahead, left or right. Single tap to strike the announced nearby monster with your sword. Aiming is automatic; swipes can also aim. Triple tap to use a healing potion. You start with three potions. Spiders fall in one hit, goblins and wolves in two, moss imps in three. Your health is spoken after each attack.',
   city: 'Hold to walk; release to stop. Double tap to sit or stand. Swipe left or right to follow a path. Swipe down to walk backward, and again to walk forward. Collect coins as you walk. Walk the named streets: Harbour Gate, Market Square, the Palace Steps and the North Gate. Tap at the Palace Steps for the herald quest. Swipe up at the North Gate to walk the road to the forest. At Bolt Green the Christmas fair opens every December 1st. Shops announce their side and distance as you approach: swipe toward a shop, then tap to confirm and enter. Inside, tap to buy and swipe down to leave. Open the menu to buy healing potions, buy a city shop, visit the forest or enter racing. There is no timer and no combat in the city.',
   christmas: 'Hold to walk; release to stop. Double tap to sit or stand. Swipe left or right to follow a path. Swipe down to walk backward, and again to walk forward. Walk the full fair loop to finish the Starlight Quest for fifteen bonus coins. Swipe up at the Fair Gate to return to the city. There is no timer and no combat at the fair.',
@@ -32,9 +32,10 @@ export function buildEasyWorldScreen({ area, gameState, screens, speech, audio, 
   const head = document.createElement('h1'); head.className = 'screen-title'; head.textContent = TITLES[area];
   const caption = document.createElement('p'); caption.className = 'screen-subtitle';
   const visual = document.createElement('div'); visual.setAttribute('aria-hidden', 'true');
+  const groundRoadMarkup = '<path class="easy-road-left" d="M300 290V170Q300 105 235 105H60" fill="none" stroke="#374d69" stroke-width="90" stroke-linejoin="round"/><path class="easy-road-straight" d="M300 290V40" fill="none" stroke="#374d69" stroke-width="90"/><path class="easy-road-right" d="M300 290V170Q300 105 365 105H540" fill="none" stroke="#374d69" stroke-width="90" stroke-linejoin="round"/><path class="easy-centre-left" d="M300 290V170Q300 105 235 105H60" fill="none" stroke="#f8d36a" stroke-width="3" stroke-dasharray="14 15"/><path class="easy-centre-straight" d="M300 290V40" fill="none" stroke="#f8d36a" stroke-width="3" stroke-dasharray="14 15"/><path class="easy-centre-right" d="M300 290V170Q300 105 365 105H540" fill="none" stroke="#f8d36a" stroke-width="3" stroke-dasharray="14 15"/>';
+  const walkingRoadMarkup = `<path class="easy-road" d="M300 290V105H65" fill="none" stroke="${area === 'forest' ? '#6d6650' : '#5c6488'}" stroke-width="90" stroke-linejoin="round"/><path class="easy-centreline" d="M300 290V105H65" fill="none" stroke="#f8d36a" stroke-width="3" stroke-dasharray="14 15"/>`;
   visual.innerHTML = `<svg viewBox="0 0 600 280" style="width:100%;max-height:38vh;border-radius:22px;background:${area === 'ground' ? '#122033' : area === 'forest' ? '#102b21' : '#1d233b'}">
-    <path class="easy-road" d="M300 290V105H${area === 'ground' ? '540' : '65'}" fill="none" stroke="${area === 'ground' ? '#374d69' : area === 'forest' ? '#6d6650' : '#5c6488'}" stroke-width="90" stroke-linejoin="round"/>
-    <path class="easy-centreline" d="M300 290V105H540" fill="none" stroke="#f8d36a" stroke-width="3" stroke-dasharray="14 15"/>
+    ${area === 'ground' ? groundRoadMarkup : walkingRoadMarkup}
     ${area === 'forest' ? '<g fill="#245840"><path d="M55 200L100 90L145 200Z"/><path d="M435 235L480 125L525 235Z"/><path d="M145 265L175 185L205 265Z"/></g>' : area === 'city' ? '<g fill="#434e71" stroke="#8795b5" stroke-width="2"><rect x="55" y="125" width="100" height="135" rx="5"/><rect x="445" y="170" width="100" height="90" rx="5"/></g><g fill="#f4d878"><rect x="70" y="145" width="20" height="20"/><rect x="115" y="145" width="20" height="20"/><rect x="465" y="190" width="20" height="20"/></g>' : ''}
     <g class="monster-marker" style="display:none"><circle r="25" fill="#e27679"/><text y="8" text-anchor="middle" font-size="26" fill="#1c1020">!</text></g>
     <g fill="#ecd26e"><circle cx="300" cy="150" r="7"/><circle cx="300" cy="180" r="7"/><circle cx="355" cy="105" r="7"/></g>
@@ -56,7 +57,7 @@ export function buildEasyWorldScreen({ area, gameState, screens, speech, audio, 
   let lastFighting = false;
   let beforeTapSpeed = 0, secondPress = false;
   const api = {
-    id: area, title: TITLES[area], summary: `${area === 'ground' ? 'Automatic driving with spoken metre countdowns. Single tap stops. Hold over three seconds to accelerate. Swipe left or right to take a turn.' : area === 'forest' ? 'Hold to walk, release to stop. Single tap strikes a monster, double tap sits, triple tap heals. Swipe down walks backward. Swipe up at the entrance returns to the city.' : area === 'christmas' ? 'Walk the fair loop to finish the Starlight Quest for fifteen bonus coins. Swipe up at the Fair Gate returns to the city.' : 'Hold to walk, release to stop. Collect coins and open the menu for shops and racing. Swipe down walks backward. Shops announce their side; swipe toward one and tap to enter. Palace Steps hold the herald quest; swipe up at the North Gate walks to the forest.'} Down-left opens the menu. Up then left goes back. Choose Start when ready. How to play reads all controls.`,
+    id: area, title: TITLES[area], summary: `${area === 'ground' ? 'Automatic driving with spoken junction choices. Swipe left or right for a road, up for straight; a single available road is taken automatically.' : area === 'forest' ? 'Hold to walk, release to stop. Single tap strikes a monster, double tap sits, triple tap heals. Swipe down walks backward. Swipe up at the entrance returns to the city.' : area === 'christmas' ? 'Walk the fair loop to finish the Starlight Quest for fifteen bonus coins. Swipe up at the Fair Gate returns to the city.' : 'Hold to walk, release to stop. Collect coins and open the menu for shops and racing. Swipe down walks backward. Shops announce their side; swipe toward one and tap to enter. Palace Steps hold the herald quest; swipe up at the North Gate walks to the forest.'} Down-left opens the menu. Up then left goes back. Choose Start when ready. How to play reads all controls.`,
     element: root, focusItems: [], zone: area === 'ground' ? { ...PLAY_ZONE, immediateTap: true, deferDoubleTap: false, doubleTapHoldTarget: true, doubleTapHoldMs: 1000 } : PLAY_ZONE, world,
     get isMenu() { return world.state.menu; },
     get playing() { return started && !world.state.menu && !suspended && !destroyed; },
@@ -119,6 +120,7 @@ export function buildEasyWorldScreen({ area, gameState, screens, speech, audio, 
         }
         else if (d.action === 'steerLeft') world.swipe('left');
         else if (d.action === 'steerRight') world.swipe('right');
+        else if (d.action === 'chooseStraight' && area === 'ground') world.swipe('up');
         else if (d.action === 'handbrake') world.doubleTap();
         else if (d.action === 'requestRespawn') world.heal();
       } else if (d.action === 'accelerate') {
@@ -198,9 +200,20 @@ export function buildEasyWorldScreen({ area, gameState, screens, speech, audio, 
       ? `${Math.round(s.speed * 3.6)} km/h · Petrol ${Math.ceil(s.fuel)}% · ${gameState.save.coins} coins · ${s.turns} turns completed`
       : `Health ${s.health}/100 · ${world.inventory.potions} potions · ${gameState.save.coins} coins · XP ${gameState.save.xp} · Level ${gameState.save.level} · ${Math.floor(s.distance)} metres walked`;
     const left = world.segment().direction === 'left';
-    visual.querySelector('.turn-marker').textContent = left ? '←' : '→';
-    for (const path of visual.querySelectorAll('.easy-road, .easy-centreline')) path.setAttribute('d', `M300 290V105H${left ? 60 : 540}`);
-    visual.querySelector('.easy-centreline').setAttribute('stroke-dashoffset', String(-s.distance * 3));
+    if (area === 'ground') {
+      const exits = world.segment().directions ?? [world.segment().direction];
+      visual.querySelector('.turn-marker').textContent = [exits.includes('left') ? '←' : '', exits.includes('straight') ? '↑' : '', exits.includes('right') ? '→' : ''].filter(Boolean).join('  ');
+      for (const direction of ['left', 'straight', 'right']) {
+        const shown = exits.includes(direction) ? '' : 'none';
+        visual.querySelector(`.easy-road-${direction}`).style.display = shown;
+        visual.querySelector(`.easy-centre-${direction}`).style.display = shown;
+        visual.querySelector(`.easy-centre-${direction}`).setAttribute('stroke-dashoffset', String(-s.distance * 3));
+      }
+    } else {
+      visual.querySelector('.turn-marker').textContent = left ? '←' : '→';
+      for (const path of visual.querySelectorAll('.easy-road, .easy-centreline')) path.setAttribute('d', `M300 290V105H${left ? 60 : 540}`);
+      visual.querySelector('.easy-centreline').setAttribute('stroke-dashoffset', String(-s.distance * 3));
+    }
     const monster = visual.querySelector('.monster-marker');
     monster.style.display = s.monster ? '' : 'none';
     if (s.monster) monster.setAttribute('transform', `translate(${s.monster.side === 'left' ? 225 : s.monster.side === 'right' ? 375 : 300} 170)`);
@@ -225,7 +238,7 @@ export function buildEasyWorldScreen({ area, gameState, screens, speech, audio, 
     if (area === 'ground') button('Petrol', 'Fill for five coins. Free emergency refill if you cannot afford it.', () => { world.buyPetrol(); flush(); render(); });
     button('Where am I', 'Read current position, health and coins', () => { speech?.say(world.describe(), { hardInterrupt: true, replace: true, cooldownMs: 0 }); });
     button('Experience and level', 'Read your saved progress', () => speech?.say(`Experience ${gameState.save.xp}. Level ${gameState.save.level}. Monsters give 25 experience and five coins each.`, { hardInterrupt: true, replace: true, cooldownMs: 0 }));
-    button('How to play', 'Read the controls for this area', () => { speech?.say(`${EASY_CONTROLS[area]} Down-left opens this menu. Up then left goes back. Keyboard: W to hold, S to stop, strike, or walk backward when standing still, A and D to choose direction, Space to sit, R to heal.`, { hardInterrupt: true, replace: true, cooldownMs: 0 }); });
+    button('How to play', 'Read the controls for this area', () => { speech?.say(`${EASY_CONTROLS[area]} Down-left opens this menu. Up then left goes back. Keyboard: ${area === 'ground' ? 'hold W to accelerate, S to brake, A or D to choose left or right at a junction, C to choose straight, and P to pause.' : 'W to hold, S to stop, strike, or walk backward when standing still, A and D to choose direction, Space to sit, R to heal.'}`, { hardInterrupt: true, replace: true, cooldownMs: 0 }); });
     if (area === 'city') {
       button('Buy healing potion', 'Three coins. Use by triple tapping in the forest.', () => { world.buyPotion(); flush(); render(); });
       button('Buy city coin shop', '25 coins. Earn one coin per thirty seconds of city walking.', () => { world.buyShop(); flush(); render(); });

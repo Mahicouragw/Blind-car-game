@@ -6,13 +6,32 @@ import { levelForXp } from '../race/levels.js';
 
 export const ACCELERATE_HOLD_MS = 3000;
 export const GROUND_ROUTE = [
-  { metres: 500, direction: 'right' }, { metres: 500, direction: 'left' },
-  { metres: 500, direction: 'right' }, { metres: 500, direction: 'left' },
+  // Each leg ends at a spoken junction. Multiple exits invite a choice; a
+  // single exit is taken automatically, so a blind driver is never stranded
+  // at a fork that has no real decision to make. `next` makes each choice a
+  // real route branch rather than just changing the spoken confirmation.
+  { metres: 500, direction: 'right', directions: ['left', 'straight', 'right'], next: { left: 1, straight: 2, right: 3 } },
+  { metres: 350, direction: 'straight', directions: ['straight'], next: { straight: 4 } },
+  { metres: 450, direction: 'left', directions: ['left', 'right'], next: { left: 4, right: 5 } },
+  { metres: 400, direction: 'right', directions: ['straight', 'right'], next: { straight: 5, right: 1 } },
+  { metres: 500, direction: 'right', directions: ['right'], next: { right: 0 } },
+  { metres: 500, direction: 'left', directions: ['left'], next: { left: 0 } },
 ];
 export const WALK_ROUTE = [
   { metres: 40, direction: 'left' }, { metres: 35, direction: 'right' },
   { metres: 45, direction: 'right' }, { metres: 40, direction: 'left' },
 ];
+
+const ROUTE_DIRECTIONS = new Set(['left', 'straight', 'right']);
+function routeDirections(segment) {
+  if (Array.isArray(segment?.directions)) return segment.directions;
+  return segment?.direction ? [segment.direction] : [];
+}
+function routeWords(directions) {
+  if (directions.length === 1) return directions[0];
+  if (directions.length === 2) return `${directions[0]} or ${directions[1]}`;
+  return `${directions.slice(0, -1).join(', ')}, or ${directions.at(-1)}`;
+}
 /**
  * City shops, fixed to the walking loop. `at` is metres along each loop of
  * the route; the route repeats, so the shops repeat with it. Entry is
@@ -82,9 +101,12 @@ export function createEasyWorld({ area = 'ground', wallet = {}, inventory = {}, 
   if (!['ground', 'forest', 'city', 'christmas'].includes(area)) throw new Error('Unknown play area');
   const driving = area === 'ground';
   const path = route ?? (driving ? GROUND_ROUTE : WALK_ROUTE);
-  if (!path.length || path.some(p => !Number.isFinite(p.metres) || p.metres <= 0 || !['left', 'right'].includes(p.direction))) {
-    throw new Error('Invalid route');
-  }
+  if (!path.length || path.some((p) => {
+    const directions = routeDirections(p);
+    const invalidChoice = !directions.length || directions.some((d) => !ROUTE_DIRECTIONS.has(d));
+    const invalidNext = p.next && Object.entries(p.next).some(([d, index]) => !directions.includes(d) || !Number.isInteger(index) || index < 0 || index >= path.length);
+    return !Number.isFinite(p.metres) || p.metres <= 0 || invalidChoice || invalidNext;
+  })) throw new Error('Invalid route');
   inventory.potions = clamp(Math.floor(n(inventory.potions, 3)), 0, 99);
   inventory.shopOwned = inventory.shopOwned === true;
   inventory.questDone = inventory.questDone === true;
@@ -102,7 +124,7 @@ export function createEasyWorld({ area = 'ground', wallet = {}, inventory = {}, 
     backward: false, maxDistance: 0, backwardBlocked: false,
     pendingShop: null, confirmShop: null, inShop: null, lastShopGuideAt: -Infinity,
     pendingQuest: false, lastPlaceKey: null, starsAnnounced: false,
-    queuedTurn: null, turns: 0, collected: 0, kills: 0, out: false, restartIn: 0,
+    queuedTurn: null, waitingAtJunction: false, turns: 0, collected: 0, kills: 0, out: false, restartIn: 0,
     nextCoinAt: driving ? 25 : 10, nextMonsterAt: 24, attackClock: 0, shopClock: 0,
     lastGuideAt: -Infinity, lastNumber: null, lowFuelSaid: false, earlySaid: false, nowSaid: false,
   };
@@ -113,6 +135,32 @@ export function createEasyWorld({ area = 'ground', wallet = {}, inventory = {}, 
     state.collected += amount;
   }
   function segment() { return path[state.leg % path.length]; }
+  function automaticExit(p = segment()) {
+    const options = routeDirections(p);
+    return driving && options.length === 1 ? options[0] : null;
+  }
+  function selectedExit() {
+    return state.queuedTurn ?? automaticExit();
+  }
+  // Start on a single-exit leg with its only road preselected; forks still
+  // require a deliberate choice from the player.
+  state.queuedTurn = automaticExit();
+  function routePrompt(distance = metres(), now = false) {
+    const options = routeDirections(segment());
+    const when = now ? 'now' : `in ${distance} metres`;
+    if (options.length === 1) {
+      const only = options[0];
+      return only === 'straight'
+        ? `The road continues straight ${when}. The car will continue automatically.`
+        : `Turn ${only} ${when}. The car will take the only road automatically.`;
+    }
+    const keys = [options.includes('left') ? 'swipe left' : '', options.includes('straight') ? 'swipe up for straight' : '', options.includes('right') ? 'swipe right' : ''].filter(Boolean);
+    return `Junction ${now ? 'now' : `in ${distance} metres`}. Choose ${routeWords(options)}. ${keys.join(', ')}.`;
+  }
+  function nextLeg(exit) {
+    const mapped = segment().next?.[exit];
+    return Number.isInteger(mapped) ? mapped : (state.leg + 1) % path.length;
+  }
   const loopLength = path.reduce((sum, p) => sum + p.metres, 0);
   const shops = area === 'city' ? CITY_SHOPS.filter((s) => s.at < loopLength) : [];
   const places = (area === 'city' ? CITY_PLACES : area === 'christmas' ? CHRISTMAS_PLACES : []).filter((p) => p.at < loopLength);
@@ -141,11 +189,12 @@ export function createEasyWorld({ area = 'ground', wallet = {}, inventory = {}, 
   }
   function describe() {
     if (state.out) return driving ? 'The car is stopped after a crash. Choose Try again when you are ready. Your coins are safe.' : 'You are resting safely at the forest entrance.';
+    if (driving && state.waitingAtJunction) return `Stopped safely at a junction. Choose ${routeWords(routeDirections(segment()))} to continue.`;
     if (state.monster) {
       const foe = state.monster.name ? cap(state.monster.name) : 'Monster';
       return `${foe} ${state.monster.side}. ${foe} health ${state.monster.health}. Your health ${state.health}. Single tap to strike it. Triple tap to heal.`;
     }
-    if (driving) return `${state.speed > 0 ? 'Driving' : 'Stopped'}. Turn ${segment().direction} in ${metres()} metres. Petrol ${Math.ceil(state.fuel)} percent. ${wallet.coins} coins.`;
+    if (driving) return `${state.speed > 0 ? 'Driving automatically' : 'Stopped'}. ${routePrompt()} Petrol ${Math.ceil(state.fuel)} percent. ${wallet.coins} coins.`;
     if (state.inShop) {
       const shop = shopById(state.inShop);
       return `Inside the ${shop ? shop.name : 'shop'}. Tap to buy, swipe down to leave. ${wallet.coins} coins.`;
@@ -186,7 +235,7 @@ export function createEasyWorld({ area = 'ground', wallet = {}, inventory = {}, 
   }
   function reset() {
     Object.assign(state, {
-      remaining: path[0].metres, leg: 0, queuedTurn: null, speed: driving ? 12 : 0,
+      remaining: path[0].metres, leg: 0, queuedTurn: null, waitingAtJunction: false, speed: driving ? 12 : 0,
       cruiseSpeed: 12, holding: false, fuel: 100, health: 100, seated: false,
       monster: null, aim: 'ahead', out: false, restartIn: 0, lastGuideAt: -Infinity,
       backward: false, maxDistance: 0, backwardBlocked: false,
@@ -195,14 +244,9 @@ export function createEasyWorld({ area = 'ground', wallet = {}, inventory = {}, 
       lastNumber: null, lowFuelSaid: false, earlySaid: true, nowSaid: false, distance: 0, nextCoinAt: driving ? 25 : 10,
       nextMonsterAt: 24, attackClock: 0,
     });
+    state.queuedTurn = automaticExit();
     state.lastGuideAt = state.elapsed; state.lastNumber = metres();
-    emit(driving ? `New start. The car is driving automatically. Turn ${segment().direction} in ${metres()} metres.` : area === 'city' ? 'You are safe at the Harbour Gate. Health 100. Hold to walk.' : area === 'christmas' ? 'You are safe at the Fair Gate. Starlight Quest: walk the full fair loop for fifteen bonus coins. Hold to walk.' : 'You are safe at the forest entrance. Health 100. Hold to walk. Swipe up to return to the city.', 'ui-confirm', 4);
-  }
-  function crash() {
-    if (state.out) return;
-    state.out = true; state.restartIn = 0; state.speed = 0; state.holding = false;
-    api.menu();
-    emit('You missed the turn and hit the barrier. The car is stopped. Choose Try again when you are ready. Your coins are safe.', 'barrier-heavy', 4);
+    emit(driving ? `New start. The car is driving automatically. ${routePrompt()}` : area === 'city' ? 'You are safe at the Harbour Gate. Health 100. Hold to walk.' : area === 'christmas' ? 'You are safe at the Fair Gate. Starlight Quest: walk the full fair loop for fifteen bonus coins. Hold to walk.' : 'You are safe at the forest entrance. Health 100. Hold to walk. Swipe up to return to the city.', 'ui-confirm', 4);
   }
   function guide() {
     if (driving) {
@@ -210,10 +254,10 @@ export function createEasyWorld({ area = 'ground', wallet = {}, inventory = {}, 
       // Short legs announce their honest starting distance instead of a false 500m.
       if (state.remaining <= 50 && !state.nowSaid) {
         state.earlySaid = true; state.nowSaid = true;
-        emit(`Turn ${segment().direction} now.`, null, 4);
+        emit(routePrompt(0, true), null, 4);
       } else if (state.remaining <= 500 && !state.earlySaid) {
         state.earlySaid = true;
-        emit(`Turn ${segment().direction} in ${metres()} metres.`, null, 3);
+        emit(routePrompt(metres()), null, 3);
       }
       return;
     }
@@ -315,7 +359,7 @@ export function createEasyWorld({ area = 'ground', wallet = {}, inventory = {}, 
       state.menu = false; api.resume();
       state.lastGuideAt = state.elapsed; state.lastNumber = metres();
       if (driving && state.remaining <= 500) { state.earlySaid = true; if (state.remaining <= 50) state.nowSaid = true; }
-      emit(driving && state.remaining <= 50 ? `Turn ${segment().direction} now.` : describe());
+      emit(driving && state.remaining <= 50 ? routePrompt(0, true) : describe());
       return true;
     },
     pressStart() {
@@ -460,6 +504,21 @@ export function createEasyWorld({ area = 'ground', wallet = {}, inventory = {}, 
           return;
         }
       }
+      if (driving && ['left', 'right', 'up'].includes(direction)) {
+        const exit = direction === 'up' ? 'straight' : direction;
+        const options = routeDirections(segment());
+        if (!options.includes(exit)) {
+          emit(`That exit is not available. Choose ${routeWords(options)}.`, 'ui-error'); return;
+        }
+        state.queuedTurn = exit;
+        if (state.waitingAtJunction) {
+          state.waitingAtJunction = false;
+          state.holding = false;
+          state.speed = state.cruiseSpeed;
+        }
+        emit(`${cap(exit)} selected. The car will take that road automatically at the junction in ${metres()} metres.`, 'ui-select');
+        return;
+      }
       if (direction !== 'left' && direction !== 'right') { emit(describe()); return; }
       if (!driving && (state.pendingShop || state.confirmShop)) {
         const shop = shopById(state.confirmShop ?? state.pendingShop);
@@ -511,6 +570,7 @@ export function createEasyWorld({ area = 'ground', wallet = {}, inventory = {}, 
       state.elapsed += dt;
       if (state.out && driving) return;
       if (state.out) { state.restartIn -= dt; if (state.restartIn <= 0) reset(); return; }
+      if (driving && state.waitingAtJunction) return;
       if (state.monster) {
         state.speed = 0; state.attackClock += dt;
         if (state.attackClock >= 5) {
@@ -598,16 +658,26 @@ export function createEasyWorld({ area = 'ground', wallet = {}, inventory = {}, 
         if (state.shopClock >= 30) { state.shopClock -= 30; gain(1); emit('Your city shop earns one coin.', 'ui-pluck', 1); }
       }
       if (state.remaining <= 0) {
-        if (driving && !state.queuedTurn) { crash(); return; }
+        const direction = driving ? selectedExit() : state.queuedTurn;
+        if (driving && !direction) {
+          state.speed = 0; state.remaining = 0; state.holding = false; state.waitingAtJunction = true;
+          emit(`Junction. Stopped safely. ${routePrompt(0, true)}`, null, 4);
+          return;
+        }
         if (!driving && !state.queuedTurn) {
           state.speed = 0; state.remaining = 1; state.holding = false;
           emit(`Junction. Stopped safely. Swipe ${segment().direction} to select the path, then hold to walk.`); return;
         }
-        const direction = segment().direction;
-        state.leg++; state.turns++; state.remaining = segment().metres;
-        state.queuedTurn = null; state.lastGuideAt = state.elapsed; state.lastNumber = metres();
+        if (driving) state.leg = nextLeg(direction);
+        else state.leg++;
+        state.turns++;
+        state.remaining = segment().metres;
+        state.waitingAtJunction = false;
+        state.queuedTurn = automaticExit();
+        state.lastGuideAt = state.elapsed; state.lastNumber = metres();
         state.earlySaid = segment().metres <= 500; state.nowSaid = false;
-        emit(`${driving ? 'Turning' : 'Walking'} ${direction}. Next: ${segment().direction} in ${metres()} metres.`, 'path-turn', 4);
+        const turnText = direction === 'straight' ? 'Continuing straight' : `${driving ? 'Turning' : 'Walking'} ${direction}`;
+        emit(driving ? `${turnText}. ${routePrompt()}` : `${turnText}. Next: ${segment().direction} in ${metres()} metres.`, 'path-turn', 4);
       } else guide();
       if (!driving) shopGuide();
       if (area === 'city' || area === 'christmas') placeGuide();
