@@ -66,6 +66,7 @@ export const ADVENT_ENTRIES = {
   advent21: 'advent21_start',
   advent22: 'advent22_start',
   advent23: 'advent23_start',
+  advent24: 'advent24_start',
 };
 
 export const adventId = (day) => `advent${String(day).padStart(2, '0')}`;
@@ -155,6 +156,10 @@ export const ADVENT_ART = {
   rehearsal: {
     src: 'assets/images/advent23-rehearsal.png',
     alt: 'A small group rehearses a carol in a circle of chairs in the neighborhood hall. Nila holds three wooden rhythm blocks; Leela and Joseph listen, and Arun keeps time from a chair beside a clear aisle. Song sheets rest on a low table.',
+  },
+  'christmas-eve-table': {
+    src: 'assets/images/advent24-christmas-eve.png',
+    alt: 'On Christmas Eve morning, Joseph, Leela, Nila, Mithin and Arun prepare a small breakfast table in a warmly lit Indian neighborhood hall. Three wooden rhythm blocks and carol sheets sit nearby. The chairs leave a wide, clear aisle and an open path to the door.',
   },
 };
 

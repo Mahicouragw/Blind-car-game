@@ -50,6 +50,9 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(21, day(11, 25)), 'open', 'day twenty-one has finished content');
   assert.equal(adventDayStatus(22, day(11, 25)), 'open', 'day twenty-two has finished content');
   assert.equal(adventDayStatus(23, day(11, 25)), 'open', 'day twenty-three has finished content');
+  assert.equal(adventDayStatus(24, day(11, 24)), 'open', 'day twenty-four has finished content');
+  assert.equal(adventDayStatus(24, day(11, 23)), 'locked', 'day twenty-four stays locked until its date');
+  assert.equal(adventDayStatus(25, day(11, 25)), 'arriving', 'Christmas Day remains honest until its story is written');
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -906,6 +909,35 @@ test('day twenty-three rehearses with two welcoming, accessible approaches', () 
       assert.ok(key, `${id} has a recorded narrator or character voice`);
       assert.ok(AUDIO_MANIFEST[key], `${id} recording resolves`);
       assert.ok(adventArt(scene.art), `${id} has accessible art`);
+      const cues = scene.sfx == null ? [] : (Array.isArray(scene.sfx) ? scene.sfx : [scene.sfx]);
+      for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
+    }
+  }
+});
+
+test('day twenty-four follows both Christmas Eve welcome choices with carol music', () => {
+  assert.equal(CHAPTER_ENTRIES.advent24, 'advent24_start');
+  assert.equal(adventLabel('advent24'), 'December 24th. Christmas Eve Morning');
+  assert.equal(trackForChapter('advent24'), 'music-advent-carol');
+  assert.ok(AUDIO_MANIFEST['music-advent-carol'], 'Christmas Eve carol score is available');
+  for (const [choice, flag, branch] of [[0, 'table', 'advent24_quiet'], [1, 'takeaway', 'advent24_takeaway']]) {
+    const engine = createStoryEngine({});
+    let node = engine.goto('advent24_start');
+    const seen = [];
+    let guard = 0;
+    while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+      seen.push(node.id);
+      assert.equal(node.kind, 'scene');
+      node = node.choices?.length ? engine.choose(choice) : engine.advance();
+    }
+    assert.equal(node?.id, 'advent24_end');
+    assert.equal(engine.state.flags.advent24Welcome, flag);
+    assert.ok(seen.includes(branch), `${branch} is reached for choice ${choice}`);
+    for (const id of [...seen, 'advent24_end']) {
+      const scene = STORY_NODES[id];
+      assert.ok(storyVoiceKey(id), `${id} has a recorded voice`);
+      assert.ok(AUDIO_MANIFEST[storyVoiceKey(id)], `${id} recording resolves`);
+      assert.ok(adventArt(scene.art), `${id} has accessible scene art`);
       const cues = scene.sfx == null ? [] : (Array.isArray(scene.sfx) ? scene.sfx : [scene.sfx]);
       for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
     }
