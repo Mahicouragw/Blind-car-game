@@ -7,6 +7,7 @@ import {
   adventId,
   adventLabel,
   adventArt,
+  christmasDayGreeting,
 } from '../src/story/advent.js';
 import { STORY_NODES, CHAPTER_ENTRIES } from '../src/story/storyData.js';
 import { createStoryEngine } from '../src/story/storyEngine.js';
@@ -52,7 +53,14 @@ test('day status combines the date with written content', () => {
   assert.equal(adventDayStatus(23, day(11, 25)), 'open', 'day twenty-three has finished content');
   assert.equal(adventDayStatus(24, day(11, 24)), 'open', 'day twenty-four has finished content');
   assert.equal(adventDayStatus(24, day(11, 23)), 'locked', 'day twenty-four stays locked until its date');
-  assert.equal(adventDayStatus(25, day(11, 25)), 'arriving', 'Christmas Day remains honest until its story is written');
+  assert.equal(adventDayStatus(25, day(11, 25)), 'open', 'Christmas Day opens its finished finale');
+});
+
+test('the Christmas Day boot greeting is seasonal and only spoken on December 25', () => {
+  assert.equal(christmasDayGreeting(day(10, 25)), null);
+  assert.equal(christmasDayGreeting(day(11, 24)), null);
+  assert.match(christmasDayGreeting(day(11, 25)), /final day of our December story journey/i);
+  assert.match(christmasDayGreeting(day(11, 25)), /Merry Christmas/i);
 });
 
 test('all twenty-five days have unique titles', () => {
@@ -938,6 +946,38 @@ test('day twenty-four follows both Christmas Eve welcome choices with carol musi
       assert.ok(storyVoiceKey(id), `${id} has a recorded voice`);
       assert.ok(AUDIO_MANIFEST[storyVoiceKey(id)], `${id} recording resolves`);
       assert.ok(adventArt(scene.art), `${id} has accessible scene art`);
+      const cues = scene.sfx == null ? [] : (Array.isArray(scene.sfx) ? scene.sfx : [scene.sfx]);
+      for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
+    }
+  }
+});
+
+test('day twenty-five closes the story series through both inclusive Christmas finales', () => {
+  assert.equal(CHAPTER_ENTRIES.advent25, 'advent25_start');
+  assert.equal(adventLabel('advent25'), 'December 25th. Christmas Night');
+  assert.equal(adventDayStatus(25, day(11, 25)), 'open');
+  assert.equal(trackForChapter('advent25'), 'music-advent-carol');
+  assert.ok(AUDIO_MANIFEST['music-advent-carol'], 'the original in-repo Christmas score is available');
+
+  for (const [choice, flag, branch] of [[0, 'verse', 'advent25_verse'], [1, 'wishes', 'advent25_wishes']]) {
+    const engine = createStoryEngine({});
+    let node = engine.goto('advent25_start');
+    const seen = [];
+    let guard = 0;
+    while (node && node.kind !== 'chapter_end' && guard++ < 20) {
+      seen.push(node.id);
+      assert.equal(node.kind, 'scene');
+      node = node.choices?.length ? engine.choose(choice) : engine.advance();
+    }
+    assert.equal(node?.id, 'advent25_end');
+    assert.equal(engine.state.flags.advent25Finale, flag);
+    assert.ok(seen.includes(branch), `${branch} is reached for choice ${choice}`);
+    for (const id of [...seen, 'advent25_end']) {
+      const scene = STORY_NODES[id];
+      const key = storyVoiceKey(id);
+      assert.ok(key, `${id} has a recorded voice`);
+      assert.ok(AUDIO_MANIFEST[key], `${id} recording resolves`);
+      assert.ok(adventArt(scene.art), `${id} has accessible illustration`);
       const cues = scene.sfx == null ? [] : (Array.isArray(scene.sfx) ? scene.sfx : [scene.sfx]);
       for (const cue of cues) assert.ok(AUDIO_MANIFEST[cue] || SFX_ALIASES[cue], `${id} effect ${cue} resolves`);
     }

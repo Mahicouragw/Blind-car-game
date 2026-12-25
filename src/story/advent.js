@@ -67,9 +67,16 @@ export const ADVENT_ENTRIES = {
   advent22: 'advent22_start',
   advent23: 'advent23_start',
   advent24: 'advent24_start',
+  advent25: 'advent25_start',
 };
 
 export const adventId = (day) => `advent${String(day).padStart(2, '0')}`;
+
+/** A short spoken welcome for the final story day; null on every other date. */
+export function christmasDayGreeting(today = new Date()) {
+  if (today.getMonth() !== 11 || today.getDate() !== 25) return null;
+  return 'Merry Christmas. Today is the final day of our December story journey. Let’s share one last warm moment together.';
+}
 
 /**
  * True once December `day` has arrived (local time). Resets every January.
@@ -160,6 +167,10 @@ export const ADVENT_ART = {
   'christmas-eve-table': {
     src: 'assets/images/advent24-christmas-eve.png',
     alt: 'On Christmas Eve morning, Joseph, Leela, Nila, Mithin and Arun prepare a small breakfast table in a warmly lit Indian neighborhood hall. Three wooden rhythm blocks and carol sheets sit nearby. The chairs leave a wide, clear aisle and an open path to the door.',
+  },
+  'christmas-night-circle': {
+    src: 'assets/images/advent25-christmas-night.png',
+    alt: 'On Christmas night, a small group welcomes a tired bus worker through the open doorway of a warmly lit Indian neighborhood hall. A handmade paper star glows above a clear aisle; wooden rhythm blocks and a little brass bell rest on a table as the neighbors gather for one last gentle carol.',
   },
 };
 

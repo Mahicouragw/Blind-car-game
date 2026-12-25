@@ -47,6 +47,7 @@ import {
 import { buildStoryScreen } from './ui/storyScreen.js';
 import { buildTrailerScreen } from './ui/trailerScreen.js';
 import { buildEasyWorldScreen } from './ui/easyWorldScreen.js';
+import { christmasDayGreeting } from './story/advent.js';
 import { buildFreeRoamScreen } from './ui/freeRoamScreen.js';
 
 const FIRST_RUN_KEY = 'vettaru.firstrun.v1';
@@ -1228,8 +1229,10 @@ export function bootApp(config = {}) {
     } catch {
       seen = false;
     }
+    const seasonalGreeting = christmasDayGreeting();
     const lines = [
       'Welcome to Vettaru, The Blind Driver.',
+      ...(seasonalGreeting ? [seasonalGreeting] : []),
       'This game has its own spoken guidance called Game TalkBack. It does not need TalkBack or any screen reader on your phone to be switched on.',
       speech.explainStatus(),
       'Controls. Press and hold anywhere on the driving surface to accelerate, and release to coast. Tap once to brake. A quick double tap brakes too. Drag left or right to steer, or swipe left or right once for steering that stays on, and swipe up to straighten. The steering is gradual, never instant. Draw a circle to ask for a U-turn, which the game only performs where the track allows it. On a keyboard, hold the space bar for the handbrake, which makes the car slide.',

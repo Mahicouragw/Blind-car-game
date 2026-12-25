@@ -6,6 +6,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { createDom } from './helpers/dom.mjs';
 
 const env = createDom({ speech: true, audio: false });
@@ -110,6 +111,18 @@ test('skipping the trailer returns to the menu underneath', () => {
     app.screens.openTrailer({ autoplay: false });
     assert.equal(app.screens.current.id, 'trailer');
     click('Skip trailer');
+    assert.equal(app.screens.current.id, 'menu');
+  } finally {
+    app.destroy();
+  }
+});
+
+test('the production game starts without an autoplaying trailer', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /bootApp\(\{ trailerAutoplay: false \}\)/);
+  const app = boot({ trailerAutoplay: false, welcomeDelay: 10 });
+  try {
+    await sleep(50);
     assert.equal(app.screens.current.id, 'menu');
   } finally {
     app.destroy();
