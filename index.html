@@ -48,10 +48,9 @@
 
     <script type="module">
       import { bootApp } from "./src/main.js";
-      // The trailer opens itself over the menu shortly after boot and tries
-      // to play; on phones the browser holds sound until the first tap, and
-      // the trailer offers one big Play button instead.
-      window.vettaru = bootApp({ trailerAutoplay: true });
+      // Start directly in the game menu. The player can still choose the
+      // trailer manually; Christmas Day gets its own spoken welcome instead.
+      window.vettaru = bootApp({ trailerAutoplay: false });
     </script>
   </body>
 </html>

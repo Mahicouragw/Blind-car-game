@@ -108,6 +108,8 @@ export function trackForChapter(chapterId) {
   // Christmas Eve carries the existing Advent carol score throughout the
   // chapter; uploaded warm-mood tracks still take precedence when available.
   if (chapterId === 'advent24') return 'music-advent-carol';
+  // The final day resolves the December arc with the same in-repo Christmas carol score.
+  if (chapterId === 'advent25') return 'music-advent-carol';
   if (typeof chapterId === 'string' && chapterId.startsWith('advent')) return 'music-theme-menu';
   const id = Number(chapterId);
   if (!Number.isFinite(id)) return 'music-story-city';
