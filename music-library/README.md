@@ -11,6 +11,8 @@ from the original OGG/MP3 files.
 
 | Preview # | File | Track | Artist | Duration | Story use | Source |
 |---|---|---|---|---|---|---|
+| 2 ⭐ | `02-warm-family-home.mp3` | A Place I Call Home | Juhani Junkala | 0:46 | Warm family home, piano & marimba | https://opengameart.org/content/jrpg-pack-4-calm |
+| 10 ⭐ | `10-sad-story.mp3` | Sadness | Kistol | 0:25 | Sad / emotional piano story moment | https://opengameart.org/content/sadness |
 | 28 ⭐ | `28-fantasy-orchestral.mp3` | Fantasy Orchestral Theme | Joth | 3:12 | Epic adventure / main journey | https://opengameart.org/content/fantasy-orchestral-theme |
 | 29 ⭐ | `29-jrpg-trailer.mp3` | JRPG Theme [Loop Ready] | Juhani Junkala | 1:39 | Epic trailer / main theme | https://opengameart.org/content/jrpg-trailer-theme |
 | 30 ⭐ | `30-fall-nightmares.mp3` | Fall of Nightmares [orchestral] | nene | 1:28 | Dark epic / danger | https://opengameart.org/content/fall-of-nightmares-epic-orchestral |
@@ -19,16 +21,18 @@ from the original OGG/MP3 files.
 | 59 ⭐ | `59-time-stands-still.mp3` | Where Time Stands Still | Juhani Junkala | 1:16 | Calm dialogue / nostalgia | https://opengameart.org/content/jrpg-pack-2-towns |
 | 61 ⭐ | `61-preparing-battle.mp3` | Preparing For Battle | Juhani Junkala | 0:55 | Battle preparation / fighting tension | https://opengameart.org/content/jrpg-pack-5-action |
 | 63 ⭐ | `63-flute-strings-tune.mp3` | Minimalistic Flute & Strings Tune | Spring Spring | 3:15 | Gentle dialogue / friendship & home warmth | https://opengameart.org/content/minimalistic-flute-strings-tune |
+| 69 ⭐ | `69-sunshine-coast.mp3` | Sunshine Coast | Juhani Junkala | 1:52 | Happy coast town / travel | https://opengameart.org/content/jrpg-pack-2-towns |
+| 75 ⭐ | `75-witches-encounter.mp3` | Encounter With The Witches | Juhani Junkala | 1:54 | Dark battle encounter / fighting tension | https://opengameart.org/content/jrpg-pack-5-action |
 
 ## Notes for agents
 
 - The user's favourite list was updated on 2026-12-26: preview songs 19 and
-  23 had their stars removed; songs 57, 59, 61 and 63 were newly starred.
-- The full 79-track listening library lives in the local `music-preview/`
+  23 had their stars removed; songs 57, 59, 61 and 63 were newly starred, then songs 2, 10, 69 and 75 were starred later the same day (59 was already starred).
+- The full 87-track listening library lives in the local `music-preview/`
   folder (player page + `LIST.md` with every source). Only the user's
   selected favourites are committed here, so the repository stays focused on
   music actually needed for the story.
-- New preview candidates 65–79 ("more like your favourites") are pending the
+- New preview candidates 80–87 (plus unselected 65–68, 70–74 and 76–79 from the previous batch) ("more like your favourites") are pending the
   user's next picks. After the user confirms good numbers, copy those MP3s
   into this folder and add rows to the table above.
 - This folder is development material for agents working on the story. It is
