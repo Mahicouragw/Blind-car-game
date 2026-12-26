@@ -23,16 +23,18 @@ from the original OGG/MP3 files.
 | 63 ⭐ | `63-flute-strings-tune.mp3` | Minimalistic Flute & Strings Tune | Spring Spring | 3:15 | Gentle dialogue / friendship & home warmth | https://opengameart.org/content/minimalistic-flute-strings-tune |
 | 69 ⭐ | `69-sunshine-coast.mp3` | Sunshine Coast | Juhani Junkala | 1:52 | Happy coast town / travel | https://opengameart.org/content/jrpg-pack-2-towns |
 | 75 ⭐ | `75-witches-encounter.mp3` | Encounter With The Witches | Juhani Junkala | 1:54 | Dark battle encounter / fighting tension | https://opengameart.org/content/jrpg-pack-5-action |
+| 81 ⭐ | `81-dispirited-epic.mp3` | A Dispirited Epic | Eldritch Grim | 0:48 | Epic battle adventure, strings & drums | https://opengameart.org/content/a-dispirited-epic |
+| 86 ⭐ | `86-cold-silence.mp3` | Cold Silence | Eponasoft | 5:55 | Silent lands, dark ambient suspense | https://opengameart.org/content/cold-silence |
 
 ## Notes for agents
 
 - The user's favourite list was updated on 2026-12-26: preview songs 19 and
-  23 had their stars removed; songs 57, 59, 61 and 63 were newly starred, then songs 2, 10, 69 and 75 were starred later the same day (59 was already starred).
-- The full 87-track listening library lives in the local `music-preview/`
+  23 had their stars removed; songs 57, 59, 61 and 63 were newly starred, then songs 2, 10, 69 and 75 were starred later the same day (59 was already starred); later songs 81 (epic) and 86 (cold silence) were starred.
+- The full 94-track listening library lives in the local `music-preview/`
   folder (player page + `LIST.md` with every source). Only the user's
   selected favourites are committed here, so the repository stays focused on
   music actually needed for the story.
-- New preview candidates 80–87 (plus unselected 65–68, 70–74 and 76–79 from the previous batch) ("more like your favourites") are pending the
+- New preview candidates 88–94 (plus unselected 80, 82–85 and 87 from the previous batch) ("more like your favourites") are pending the
   user's next picks. After the user confirms good numbers, copy those MP3s
   into this folder and add rows to the table above.
 - This folder is development material for agents working on the story. It is
