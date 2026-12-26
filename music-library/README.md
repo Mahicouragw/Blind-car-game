@@ -24,17 +24,18 @@ from the original OGG/MP3 files.
 | 69 ⭐ | `69-sunshine-coast.mp3` | Sunshine Coast | Juhani Junkala | 1:52 | Happy coast town / travel | https://opengameart.org/content/jrpg-pack-2-towns |
 | 75 ⭐ | `75-witches-encounter.mp3` | Encounter With The Witches | Juhani Junkala | 1:54 | Dark battle encounter / fighting tension | https://opengameart.org/content/jrpg-pack-5-action |
 | 81 ⭐ | `81-dispirited-epic.mp3` | A Dispirited Epic | Eldritch Grim | 0:48 | Epic battle adventure, strings & drums | https://opengameart.org/content/a-dispirited-epic |
+| 85 ⭐ | `85-lonely-echoes.mp3` | Lonely Echoes | Tsorthan Grove | 1:17 | Lonely piano & guitar loop, emotional sad | https://opengameart.org/content/lonely-echoes |
 | 86 ⭐ | `86-cold-silence.mp3` | Cold Silence | Eponasoft | 5:55 | Silent lands, dark ambient suspense | https://opengameart.org/content/cold-silence |
 
 ## Notes for agents
 
 - The user's favourite list was updated on 2026-12-26: preview songs 19 and
-  23 had their stars removed; songs 57, 59, 61 and 63 were newly starred, then songs 2, 10, 69 and 75 were starred later the same day (59 was already starred); later songs 81 (epic) and 86 (cold silence) were starred.
+  23 had their stars removed; songs 57, 59, 61 and 63 were newly starred, then songs 2, 10, 69 and 75 were starred later the same day (59 was already starred); later songs 81 (epic) and 86 (cold silence) were starred, then song 85 (lonely echoes) was starred.
 - The full 94-track listening library lives in the local `music-preview/`
   folder (player page + `LIST.md` with every source). Only the user's
   selected favourites are committed here, so the repository stays focused on
   music actually needed for the story.
-- New preview candidates 88–94 (plus unselected 80, 82–85 and 87 from the previous batch) ("more like your favourites") are pending the
+- New preview candidates 88–94 (plus unselected 80, 82–84 and 87 from the previous batch) ("more like your favourites") are pending the
   user's next picks. After the user confirms good numbers, copy those MP3s
   into this folder and add rows to the table above.
 - This folder is development material for agents working on the story. It is
